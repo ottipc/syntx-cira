@@ -108,8 +108,7 @@ describe("[CP7] barrier as light and shadow, D3 lens, demo", () => {
     for (const x of DEMO00.steps) {
       const e = TERMS[x.key as TermKey] as unknown as { en: string; de: string };
       expect(e.en.split(/\s+/).length, x.key).toBeLessThanOrEqual(25); expect(e.de.length).toBeGreaterThan(0);
-      expect(x.tick).toBeGreaterThanOrEqual(0); expect(x.tick).toBeLessThanOrEqual(5);
-      if (x.focus) expect(x.focus).toMatch(/^cell:[aor]\/attr:n\d{2}\/state$/);
+      expect(["bench", "shell"]).toContain(x.gui);
     }
     expect(demoNext(7)).toBeNull(); expect(demoNext(0)).toBe(1);
   });

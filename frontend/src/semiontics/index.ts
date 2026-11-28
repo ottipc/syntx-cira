@@ -39,5 +39,5 @@ export type { VClass } from "./generated/sem";
 export { OmegaText, OmegaTspans } from "./primitives/OmegaText";
 export * as calyx from "./organism/calyx";
 export * as grammar from "./organism/grammar";
-export { DEMO00, DEMO_TOTAL_MS, demoClockText, demoNext, phaseLeft, stepAt, stepStartMs, type Demo00Step } from "./organism/demo00";
+export { actionsBefore, DEMO00, DEMO_ACTIONS, DEMO_TOTAL_MS, demoClockText, demoNext, dueActions, phaseLeft, stepAt, stepStartMs, type Demo00Step, type DemoAction } from "./organism/demo00";
 export { restPhases, couplingSpec } from "./organism/phase";

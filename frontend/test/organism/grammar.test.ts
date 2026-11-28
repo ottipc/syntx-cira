@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as C from "../../src/semiontics/organism/calyx";
 import * as G from "../../src/semiontics/organism/grammar";
-import { DEMO00, DEMO_TOTAL_MS, demoClockText, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
+import { actionsBefore, DEMO00, DEMO_ACTIONS, DEMO_TOTAL_MS, demoClockText, dueActions, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
+import { benchUrl } from "../../src/session/params";
 import { TERMS, type TermKey } from "../../src/language/generated/terms";
 import { membraneSkins, membranePx } from "../../src/semiontics/organism/membrane";
 
@@ -115,5 +116,33 @@ describe("[v1.3.1] presentation legibility", () => {
       expect(e.en.startsWith("Watch:")).toBe(true); expect(e.de.startsWith("Achte auf:")).toBe(true); expect(e.en.split(/\s+/).length).toBeLessThanOrEqual(22); }
     const read = [1, 2, 3, 4, 5, 6].map((n) => (TERMS[`bench.read.${n}` as TermKey] as unknown as { en: string }).en.split(" — ")[0]);
     expect(new Set(read).size).toBe(6);
+  });
+});
+
+describe("[v1.3.2] glow rims, bidirectional navigation, joint demo", () => {
+  it("[glow] rims swell and contract without rotation; strength follows the organ's vigor and the Auras slider", () => {
+    const k = /@keyframes vital-glowrim \{([\s\S]*?\})\s*\}/.exec(block)![1]!;
+    expect(k).not.toMatch(/rotate/); expect(k).toMatch(/--og-vigor/); expect(k).toMatch(/--og-aura/);
+    expect(block).not.toMatch(/\.og-glowrim[^{]*\{[^}]*vital-rot/);
+    const cells = (n: number, live: number) => Array.from({ length: n }, (_, i) => ({ sem: (i < live ? "SEM-004" : "SEM-006") as never, epi: null }));
+    expect([G.vigorOf(cells(10, 10)), G.vigorOf(cells(10, 6)), G.vigorOf(cells(10, 0)), G.vigorOf([])]).toEqual([10, 6, 0, 0]);
+    for (let v = 0; v <= 10; v++) expect(block).toContain(`.bench-lobe[data-vigor="${v}"]`);
+  });
+  it("[nav] the way back keeps experiment, moment and language", () => {
+    expect(benchUrl({ experimentId: "exp:abc-0", tick: 5, lang: "de" })).toBe("/bench/living/exp:abc-0?tick=5&lang=de");
+    expect(benchUrl({ experimentId: "exp:abc-0", tick: 0, lang: "en" })).toBe("/bench/living/exp:abc-0?tick=0");
+    expect(benchUrl({ experimentId: null, tick: 0, lang: "en" })).toBeNull();
+  });
+  it("[demo] exactly 80 s across both GUIs: ordered actions inside their phases; one door out (Approve) and one back", () => {
+    expect(DEMO_TOTAL_MS).toBe(80000);
+    const at = DEMO_ACTIONS.map((a) => a.at); expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const a of DEMO_ACTIONS) { expect(a.at).toBeGreaterThan(0); expect(a.at).toBeLessThan(DEMO_TOTAL_MS); }
+    expect(DEMO00.steps.map((s0) => s0.gui)).toEqual(["bench", "bench", "bench", "bench", "shell", "shell", "shell", "shell"]);
+    const clicks = DEMO_ACTIONS.filter((a) => a.kind === "click").map((a) => ("sel" in a ? a.sel : ""));
+    expect(clicks.filter((c) => c.includes("approve"))).toHaveLength(1); expect(clicks.filter((c) => c.includes("organism-return"))).toHaveLength(1);
+    // every click and focus is preceded by the pointer travelling to the same target
+    DEMO_ACTIONS.forEach((a, i) => { if (a.kind === "click" || a.kind === "focusEl") { const p = DEMO_ACTIONS[i - 1]!; expect(p.kind).toBe("point"); expect("sel" in p && p.sel).toBe(a.sel); } });
+    expect(dueActions(12000, [])).toEqual([0, 1, 2]); expect(dueActions(12000, [0, 1])).toEqual([2]); expect(actionsBefore(10500)).toEqual([0]);
+    for (const s0 of DEMO00.steps) { const e = TERMS[s0.key as TermKey] as unknown as { en: string }; expect(e.en.split(/\s+/).length).toBeLessThanOrEqual(14); }
   });
 });

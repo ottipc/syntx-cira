@@ -523,14 +523,14 @@
 | `bench.demo.pause` | ui | Pause demo | Demo anhalten | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
 | `bench.demo.resume` | ui | Resume demo | Demo fortsetzen | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
 | `bench.demo.stop` | ui | Stop demo | Demo beenden | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.1` | ui | This is CIRA, a living synthetic system. One heart beats, and its pulse reaches every field and every organ. | Das ist CIRA, ein lebendes synthetisches System. Ein Herz schlägt, und sein Puls erreicht jedes Feld und jedes Organ. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.2` | ui | The reference changes at node five. A light impulse carries it through the only window into the observation. | Die Referenz ändert sich an Knoten fünf. Ein Lichtimpuls trägt es durch das einzige Fenster in die Beobachtung. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.3` | ui | What the window cannot see breathes dark and slow. Absence has its own pulse — honest, never mistaken for data. | Was das Fenster nicht sieht, atmet dunkel und langsam. Abwesenheit hat ihren eigenen Puls — ehrlich, nie mit Daten verwechselbar. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.4` | ui | The engine reconstructs node eight from observations alone. Forward and inverse paths turn against each other, then merge. | Die Engine rekonstruiert Knoten acht allein aus Beobachtungen. Vorwärts- und Inverspfad drehen gegeneinander und werden zusammengeführt. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.5` | ui | Every pulse dies at the barrier. Only the window lets light through. The engine is blind to the reference by construction. | Jeder Puls erlischt an der Barriere. Nur das Fenster lässt Licht durch. Die Engine ist für die Referenz konstruktionsbedingt blind. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.6` | ui | Evaluation stands outside the wall and reads both sides. Exact fractions for distance, accuracy and coverage. No overall score. | Die Bewertung steht außerhalb der Wand und liest beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.7` | ui | Here the heart holds its beat: a human decides. Approve or reject, and a new round begins. | Hier hält das Herz seinen Schlag an: Ein Mensch entscheidet. Freigeben oder ablehnen, und eine neue Runde beginnt. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
-| `bench.demo.8` | ui | When nothing more is reconstructable, the orbits come to rest. Hypotheses stay marked, nothing is invented, every state is reproducible. | Wenn nichts mehr rekonstruierbar ist, kommen die Orbits zur Ruhe. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.1` | ui | One heart sets the beat. Information flows only along declared paths. | Ein Herz gibt den Takt. Information fließt nur auf deklarierten Wegen. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.2` | ui | Select an information packet: its partners in all three spaces resonate. | Ein Informationspaket auswählen: Seine Partner in allen drei Räumen schwingen mit. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.3` | ui | Every time step is a heartbeat. States change; values never move. | Jeder Zeitschritt ist ein Herzschlag. Zustände ändern sich, Werte bewegen sich nie. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.4` | ui | The engine only proposes. A human decides and opens the analytic view. | Die Engine schlägt nur vor. Ein Mensch entscheidet und öffnet die analytische Sicht. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.5` | ui | Exact fractions with numerator and denominator. No overall score. | Exakte Brüche mit Zähler und Nenner. Kein Gesamtscore. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.6` | ui | Topology: where a node sits and which relations carry it. | Topologie: wo ein Knoten sitzt und welche Relationen ihn tragen. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.7` | ui | One attribute, three spaces: reference, observed, reconstructed. | Ein Attribut, drei Räume: Referenz, Beobachtung, Rekonstruktion. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
+| `bench.demo.8` | ui | Back to the living organism: same experiment, same moment. | Zurück zum lebenden Organismus: dasselbe Experiment, derselbe Moment. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
 | `bench.lens.og` | ui | Organism intensity | Organismus-Intensität | View 00 calibration lens, organism intensity (addendum v1.3) |
 | `bench.lens.og.heart` | ui | Heart | Herz | View 00 calibration lens, organism intensity (addendum v1.3) |
 | `bench.lens.og.aura` | ui | Auras | Auren | View 00 calibration lens, organism intensity (addendum v1.3) |
@@ -545,22 +545,22 @@
 | `bench.lens.preset.studio` | ui | Studio | Studio | View 00 (addendum v1.3.1) |
 | `bench.lens.preset.screen` | ui | Screen | Leinwand | View 00 (addendum v1.3.1) |
 | `bench.lens.preset.calm` | ui | Calm | Ruhig | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.1` | ui | Heart | Herz | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.2` | ui | Reference | Referenz | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.3` | ui | Silence | Stille | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.4` | ui | Engine | Engine | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.5` | ui | Barrier | Barriere | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.6` | ui | Evaluation | Bewertung | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.7` | ui | Human | Mensch | View 00 (addendum v1.3.1) |
-| `bench.demo.phase.8` | ui | Rest | Ruhe | View 00 (addendum v1.3.1) |
-| `bench.demo.watch.1` | ui | Watch: the heart beats twice, a ring of light runs out and stops at the red barrier. | Achte auf: Das Herz schlägt doppelt, ein Lichtring läuft hinaus und endet an der roten Barriere. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.2` | ui | Watch: node five lights up in all three organs; a light line runs to the heart and on to its partners. | Achte auf: Knoten fünf leuchtet in allen drei Organen; eine Lichtlinie läuft zum Herz und weiter zu den Partnern. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.3` | ui | Watch: the dashed, dark cells in the observed organ — they breathe slowly and stay dark. | Achte auf: die gestrichelten, dunklen Zellen im beobachteten Organ — sie atmen langsam und bleiben dunkel. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.4` | ui | Watch: the two rings around the heart turn in opposite directions; node eight shows its three values. | Achte auf: Die zwei Ringe ums Herz drehen gegeneinander; Knoten acht zeigt seine drei Werte. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.5` | ui | Watch: red flashes where the light hits the wall; only the window at the top lets light through. | Achte auf: rote Blitze, wo das Licht auf die Wand trifft; nur das Fenster oben lässt Licht durch. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.6` | ui | Watch: light flows from reference and reconstruction down into the three fractions. | Achte auf: Licht fließt aus Referenz und Rekonstruktion hinunter in die drei Brüche. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.7` | ui | Watch: the heart stands still while the decision is open. | Achte auf: Das Herz steht still, solange die Entscheidung offen ist. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.8` | ui | Watch: the rings come to rest; the organism keeps breathing. | Achte auf: Die Ringe kommen zur Ruhe; der Organismus atmet weiter. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.phase.1` | ui | Organism | Organismus | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.2` | ui | Resonance | Resonanz | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.3` | ui | Time | Zeit | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.4` | ui | Decision | Entscheidung | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.5` | ui | Metrics | Metriken | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.6` | ui | Topology | Topologie | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.7` | ui | Relations | Relationen | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.8` | ui | Return | Rückkehr | View 00 (addendum v1.3.1) |
+| `bench.demo.watch.1` | ui | Watch: the heartbeat, the ring of light, impulses on the lanes. | Achte auf: den Herzschlag, den Lichtring, die Impulse auf den Bahnen. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.2` | ui | Watch: the pointer selects node five, then node eight; lines run to the heart and the partners. | Achte auf: Der Zeiger wählt Knoten fünf, dann Knoten acht; Linien laufen zum Herz und zu den Partnern. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.3` | ui | Watch: the time spiral; every step sends a wave through the organism. | Achte auf: die Zeitspirale; jeder Schritt schickt eine Welle durch den Organismus. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.4` | ui | Watch: the pointer on Approve; the analytic view opens. | Achte auf: den Zeiger auf Freigeben; die analytische Sicht öffnet sich. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.5` | ui | Watch: distance and accuracy share one denominator. | Achte auf: Distanz und Genauigkeit teilen einen Nenner. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.6` | ui | Watch: node eight and its relations light up. | Achte auf: Knoten acht und seine Relationen leuchten auf. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.7` | ui | Watch: the row of node eight across the three spaces. | Achte auf: die Zeile von Knoten acht über die drei Räume. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.8` | ui | Watch: the pointer on Living organism; back to the heart. | Achte auf: den Zeiger auf Lebender Organismus; zurück zum Herz. | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read` | ui | Reading the motion | Bewegung lesen | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.1` | ui | Heartbeat — the system clock | Herzschlag — der Systemtakt | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.2` | ui | Light impulse — information flows | Lichtimpuls — Information fließt | View 00 presentation legibility (addendum v1.3.1) |
@@ -568,6 +568,7 @@
 | `bench.read.4` | ui | Dark, slow breath — not observed | Dunkler, langsamer Atem — nicht beobachtet | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.5` | ui | Red double rings — a rule is violated | Rote Doppelringe — eine Regel ist verletzt | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.6` | ui | Red line — barrier; only the window lets light through | Rote Linie — Barriere; nur das Fenster lässt Licht durch | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.return` | ui | Living organism | Lebender Organismus | joint demo / bidirectional navigation (addendum v1.3.2) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |

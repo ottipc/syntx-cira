@@ -1012,3 +1012,52 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .og-read [data-read="5"] i { width: var(--space-12); border: var(--border-width-emphasis) double var(--col-eval-violation); }
 .og-read [data-read="6"] i { height: var(--space-12); width: var(--bp-2); border-radius: 0; margin-left: var(--space-8); background: var(--col-eval-violation); }
 .living-bench .bench-particle { display: none; }
+/* ===== Addendum v1.3.2 · glow rims, bidirectional navigation, joint demo director (G15 pointer) ===== */
+/* glow rims: integrated luminous seams that swell and contract (no rotation); strength = organ vigor × Auras slider */
+.bench-lobe[data-vigor="0"] { --og-vigor: 0.0; }
+.bench-lobe[data-vigor="1"] { --og-vigor: 0.1; }
+.bench-lobe[data-vigor="2"] { --og-vigor: 0.2; }
+.bench-lobe[data-vigor="3"] { --og-vigor: 0.3; }
+.bench-lobe[data-vigor="4"] { --og-vigor: 0.4; }
+.bench-lobe[data-vigor="5"] { --og-vigor: 0.5; }
+.bench-lobe[data-vigor="6"] { --og-vigor: 0.6; }
+.bench-lobe[data-vigor="7"] { --og-vigor: 0.7; }
+.bench-lobe[data-vigor="8"] { --og-vigor: 0.8; }
+.bench-lobe[data-vigor="9"] { --og-vigor: 0.9; }
+.bench-lobe[data-vigor="10"] { --og-vigor: 1.0; }
+.og-glowrim { transform-box: fill-box; transform-origin: center; stroke-linejoin: round; }
+.lobe-a .og-glowrim { fill: url(#og-skin-A); stroke: var(--col-space-actual); } .lobe-o .og-glowrim { fill: url(#og-skin-O); stroke: var(--col-space-observed); }
+.lobe-r .og-glowrim { fill: url(#og-skin-R); stroke: var(--col-space-reconstructed); }
+.og-glowrim.s0 { --rim-k: 0.6; stroke-width: 2; stroke-opacity: 0.55; } .og-glowrim.s1 { --rim-k: 0.8; stroke-width: 1.4; stroke-opacity: 0.3; fill-opacity: 0.7; }
+.og-glowrim.s2 { --rim-k: 1; stroke-width: 1; stroke-opacity: 0.16; fill-opacity: 0.45; }
+.shell[data-organism-level="VL2"] .living-bench .og-glowrim, .shell[data-organism-level="VL3"] .living-bench .og-glowrim {
+  animation: vital-glowrim 14s var(--og-ease) infinite; }
+.shell[data-organism-level] .living-bench .lobe-o .og-glowrim { animation-duration: 7s; } .shell[data-organism-level] .living-bench .lobe-r .og-glowrim { animation-duration: 3.5s; }
+@keyframes vital-glowrim { 0%, 100% { transform: scale(1); opacity: calc(0.6 - 0.25 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.012 + 0.04 * var(--og-vigor)) * var(--og-aura) * var(--rim-k))); opacity: 1; } }
+/* the heart holds while the human decides (demo phase 4) */
+html[data-demo-phase="4"] .living-bench :is(.og-beat, .og-pulse) { animation-play-state: paused; }
+/* bidirectional navigation: back to the living organism, immediately visible in Zone A */
+.organism-return { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12); border-radius: var(--space-16);
+  border: var(--border-width-emphasis) solid var(--col-brand-core); color: var(--ink-1); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.organism-return i { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--col-brand-core); }
+.organism-return:hover { background: color-mix(in srgb, var(--col-brand-core) 18%, transparent); }
+/* the director overlay: time stream, short text, watch line, controls — above both GUIs */
+.og-director { position: fixed; left: 50%; bottom: var(--space-12); transform: translateX(-50%); width: min(72vw, calc(var(--space-32) * 36)); z-index: var(--z-demo);
+  padding: var(--space-12) var(--space-16) var(--space-8); background: color-mix(in srgb, var(--col-surface-void) 88%, transparent);
+  border: var(--border-width-base) solid color-mix(in srgb, var(--col-brand-core) 45%, transparent); border-left: var(--border-width-emphasis) solid var(--col-brand-core);
+  --og-clockw: calc(var(--space-32) * 6); --og-ease: cubic-bezier(0.37, 0, 0.63, 1); }
+.og-director .og-stream { height: calc(var(--space-16) * 2.6); margin-bottom: var(--space-4); }
+.og-dir-body { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-16); }
+.og-dir-text { margin: 0; font-size: var(--bp-26); line-height: 1.25; color: var(--ink-1); }
+.og-director .og-watch { margin: var(--space-4) 0 0; font-size: var(--bp-14); color: var(--col-brand-core); }
+.og-dir-ctl { display: flex; gap: var(--space-8); flex: 0 0 auto; }
+/* G15 pointer: shows where the demo interacts (one meaning: "here something is selected") */
+.og-pointer { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: var(--z-demo); pointer-events: none; }
+.og-pointer-core, .og-pointer-ripple { position: absolute; left: calc(var(--space-16) * -1); top: calc(var(--space-16) * -1); width: var(--space-32); height: var(--space-32); border-radius: 50%; }
+.og-pointer-core { border: var(--border-width-emphasis) solid var(--ink-1); background: radial-gradient(circle, color-mix(in srgb, var(--ink-1) 55%, transparent) 0, transparent 60%);
+  animation: vital-pointer 1.75s var(--og-ease) infinite; }
+.og-pointer-ripple { border: var(--border-width-emphasis) solid var(--col-brand-core); opacity: 0; }
+@keyframes vital-pointer { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+/* while the demo runs, the analytic workspace can scroll its content clear of the overlay */
+html[data-demo-phase] .shell:not(.bench) main.zone-c { padding-bottom: 30vh; scroll-padding-bottom: 30vh; }

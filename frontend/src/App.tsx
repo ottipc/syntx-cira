@@ -2,7 +2,7 @@
 import { ep, useProjection } from "./access";
 import type { ComparisonsResponse, ExperimentsResponse } from "./access";
 import { ControlDrawer, ExportAction } from "./control";
-import { DemoBar, type DemoConfig } from "./demo";
+import { DemoBar, DemoDirector, type DemoConfig } from "./demo";
 import { LanguageProvider } from "./language";
 import { OrganismContext } from "./semiontics";
 import { ProvenanceProvider } from "./provenance";
@@ -76,6 +76,8 @@ function Bench({ s }: { s: SessionKey }) {
 
 export function App() {
   const bench = typeof window !== "undefined" ? benchKey(window.location.pathname, window.location.search) : null;
-  return bench ? <Bench s={bench} /> : <Shell />;
+  // the joint 80 s demo runs above both GUIs (addendum v1.3.2)
+  const lang = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lang") === "de" ? "de" : "en";
+  return (<>{bench ? <Bench s={bench} /> : <Shell />}<LanguageProvider lang={lang}><DemoDirector /></LanguageProvider></>);
 }
 export default App;

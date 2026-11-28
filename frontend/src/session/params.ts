@@ -91,3 +91,11 @@ export function sessionUrl(s: SessionKey): string {
   if (s.demoStep !== null) q.set("demoStep", String(s.demoStep));
   return `/exp/${s.experimentId}/${s.view}?${q.toString()}`;
 }
+
+/** The living organism (View 00) for the same experiment, moment and language (addendum v1.3.2 bidirectional navigation). */
+export function benchUrl(s: Pick<SessionKey, "experimentId" | "tick" | "lang">): string | null {
+  if (s.experimentId === null) return null;
+  const q = new URLSearchParams({ tick: String(s.tick) });
+  if (s.lang !== "en") q.set("lang", s.lang);
+  return `/bench/living/${s.experimentId}?${q.toString()}`;
+}

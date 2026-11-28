@@ -156,3 +156,6 @@ export const LOCKED_R = 1;
 export const nodeState = (j: number, i: number): "done" | "now" | "next" => (j < i ? "done" : j === i ? "now" : "next");
 export const demoPrev = (i: number): number => Math.max(0, i - 1);
 export const demoFwd = (i: number): number => Math.min(7, i + 1);
+
+/** v1.3.2 glow rim: the organ's vigor 0–10 = share of living signs (state-driven pulse strength; the Auras slider multiplies). */
+export const vigorOf = (cs: readonly { sem: SemId; epi: string | null }[]): number => (cs.length ? Math.round((10 * livingCount(cs)) / cs.length) : 0);

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ep, useProjection } from "../../access";
 import type { ExperimentViewResponse, FieldsResponse, GovernanceProjection, MetricsProjection, ObservationProjection, ResultsProjection, StateProjection } from "../../access";
 import { useT, type TermKey } from "../../language";
-import { calyx, couplingSpec, DEMO00, DEMO_TOTAL_MS, demoClockText, ExecPill, grammar, FocusScope, membranePx, membraneSkins, phaseLeft, stepAt, stepStartMs, OmegaText, OmegaTspans, OriginBadge, restPhases, SEM, semAttrs, useFocusHandle, useFocusItem, useOrganism, MANIFEST } from "../../semiontics";
+import { calyx, couplingSpec, ExecPill, grammar, FocusScope, membranePx, membraneSkins, OmegaText, OmegaTspans, OriginBadge, restPhases, SEM, semAttrs, useFocusHandle, useFocusItem, useOrganism, MANIFEST } from "../../semiontics";
 import { sessionUrl, type SessionKey, type ViewKey } from "../../session";
 import { GuardedAll } from "../_common";
 import { bridge, fieldRing, lobeCouplings, lobes, resolveResonance, resonanceVM, slots, violations, type LobeCell, type Lobes } from "./model";
@@ -48,10 +48,9 @@ function Organ({ k, l, psi, onHover }: { k: K; l: Lobes; psi: number; onHover: (
   const skins = useMemo(() => membraneSkins(l[k].map((cell, i) => ({ id: cell.id, at: G.sites[i]!, r: G.r, open: cell.open })),
     G.others.map((at, i) => ({ id: `x:${i}`, at, r: G.r, open: false })), calyx.PITCH.x, grammar.SKIN_GROW), [l, k, G]);
   return (
-    <g className={`bench-lobe lobe-${k.toLowerCase()}`} data-space={k} data-demo-zone={`organ-${k.toLowerCase()}`} role="group" aria-label={t(short)}>
+    <g className={`bench-lobe lobe-${k.toLowerCase()}`} data-space={k} data-vigor={grammar.vigorOf(l[k])} role="group" aria-label={t(short)}>
       <g data-vit-psi={psi.toFixed(6)}>
-        {m.plan.draw ? <>{calyx.auraPsi(psi).map((w, j) => <g key={j} className={`og-wobble w${j}`} data-vit-psi={w.toFixed(6)}><g className={`og-ellipse e${j}`}>
-          <path className={`bench-skin-glow aura s${j}`} d={skins[j] ?? m.body} fill={`url(#og-skin-${k})`} /></g></g>)}
+        {m.plan.draw ? <>{calyx.auraPsi(psi).map((w, j) => <g key={j} data-vit-psi={w.toFixed(6)}><path className={`og-glowrim s${j}`} d={skins[j] ?? m.body} /></g>)}
           <path className="bench-organ-body" d={m.body} /><path className="og-rim" d={m.body} stroke={`url(#og-rim-${k})`} /><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
           : <rect className="bench-frame" x={G.frame.x} y={G.frame.y} width={G.frame.w} height={G.frame.h} data-membrane-frame={k} />}
       </g>
@@ -69,34 +68,8 @@ function Organ({ k, l, psi, onHover }: { k: K; l: Lobes; psi: number; onHover: (
 export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: string; controls?: ReactNode }) {
   const t = useT(), o = useOrganism(), root = useRef<HTMLElement>(null);
   const [tick, setTick] = useState(s.tick), [focus, setFocus] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null);
-  // View 00 demo (80 s, 1:10–2:30 of the presentation): ?demo=1 starts it; Escape or Stop ends it (WCAG 2.2.2)
-  const [demo, setDemo] = useState<{ i: number; on: boolean } | null>(() => (new URLSearchParams(window.location.search).get("demo") === "1" ? { i: 0, on: true } : null));
-  const step = demo ? DEMO00.steps[demo.i] ?? null : null;
-  useEffect(() => { if (step) { setTick(step.tick); setFocus(step.focus); } }, [step]);
-  // G14 time stream: one master clock (a Web Animation on the stream's light front) drives step, clock and progress
-  const anim = useRef<Animation | null>(null), [ms, setMs] = useState(0);
-  const attachStream = useCallback((el: HTMLDivElement | null) => {
-    if (!el || anim.current) return;
-    const a = el.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0%)" }], { duration: DEMO_TOTAL_MS, easing: "linear", fill: "forwards" });
-    a.onfinish = () => setDemo((d) => (d ? { i: d.i, on: false } : d));
-    anim.current = a;
-  }, []);
-  useEffect(() => {
-    if (!demo) { anim.current?.cancel(); anim.current = null; setMs(0); return undefined; }
-    if (demo.on) anim.current?.play(); else anim.current?.pause();
-    const id = window.setInterval(() => { const t0 = Number(anim.current?.currentTime ?? 0), i = stepAt(t0); setMs(t0); setDemo((d) => (d && d.i !== i ? { i, on: d.on } : d)); }, 250);
-    return () => window.clearInterval(id);
-  }, [demo]);
-  const seek = (i: number) => { if (anim.current) anim.current.currentTime = stepStartMs(i); setMs(stepStartMs(i)); setDemo((d) => (d ? { i, on: d.on } : d)); };
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDemo(null);
-      if (e.key === "ArrowRight") setDemo((d) => { if (d && anim.current) anim.current.currentTime = stepStartMs(grammar.demoFwd(d.i)); return d ? { i: grammar.demoFwd(d.i), on: d.on } : d; });
-      if (e.key === "ArrowLeft") setDemo((d) => { if (d && anim.current) anim.current.currentTime = stepStartMs(grammar.demoPrev(d.i)); return d ? { i: grammar.demoPrev(d.i), on: d.on } : d; });
-    };
-    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
-  }, []);
-  const clk = demoClockText(ms);
+  // the joint 80 s demo (addendum v1.3.2) is run by the director above both GUIs; it acts on this page through its UI
+  const startDemo = () => window.dispatchEvent(new CustomEvent("cira:demo", { detail: "start" }));
   const [lv, setLv] = useState<Record<string, number>>({ "--manifest-amp": MANIFEST.amp, "--manifest-ring-alpha": MANIFEST.ring_alpha, "--manifest-lum-delta": MANIFEST.lum_delta, "--manifest-ring-px": MANIFEST.ring_px, ...grammar.LENS_DEFAULTS });
   const k = { ...s, tick };
   const ex = useProjection<ExperimentViewResponse>(ep.experiment(k));
@@ -115,7 +88,7 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = "cira-calibration-manifest.json"; a.click();
   };
   return (
-    <section ref={root} className="living-bench" data-bench="living" data-profile="manifest" data-demo-step={step?.n} data-demo-zone={step ? calyx.DEMO_ZONES[step.n] : undefined}>
+    <section ref={root} className="living-bench" data-bench="living" data-profile="manifest">
       <GuardedAll vs={[ex, fd, st, ob, rs, mt, gv] as const}>{([e, f, a, obs, r, m, g]) => {
         const x = e.experiment, l = lobes(a, obs, r.reconstruction), vm = resonanceVM(l), ids = [...l.A, ...l.O, ...l.R].map((c) => c.id);
         const couplings = lobeCouplings(l), rest = restPhases(couplingSpec(ids, (q) => resolveResonance(q, vm), "v00", couplings));
@@ -144,7 +117,7 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 <ol className="bench-cascade">{x.stage_status.map((q) => <li key={q.stage} data-status={q.status}><i /><span>{t(`stage.${q.stage.toLowerCase()}` as TermKey)}</span><em>{t(`exec.${q.status.toLowerCase()}` as TermKey)}</em></li>)}</ol>
                 <h3 className="bench-h3">{t("bench.hitl")}</h3>
                 <p className="bench-p">{t("bench.hitl.text")}</p>
-                <div className="bench-pair"><a className="btn" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.approve")}</a><a className="btn" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.reject")}</a></div>
+                <div className="bench-pair"><a className="btn" data-action="approve" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.approve")}</a><a className="btn" data-action="reject" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.reject")}</a></div>
                 <p className="bench-note">{t("bench.hitl.equal")}</p>
                 <h3 className="bench-h3">{t("bench.legend")}</h3>
                 <ul className="bench-legend">{LEGEND.map(([c, term]) => <li key={c} data-class={c}><i /><b>{c}</b><span>{t(term)}</span></li>)}</ul>
@@ -217,7 +190,7 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 </g>
                 <g className="bench-spiral">
                   <path d={calyx.spiralPath(x.ticks.first, x.ticks.last)} className="bench-spiral-line" />
-                  {tk.map((q) => (<g key={q.tick} role="button" tabIndex={0} aria-pressed={q.now} className={`bench-tick${q.now ? " now" : ""}`} onClick={() => setTick(q.tick)}>
+                  {tk.map((q) => (<g key={q.tick} role="button" tabIndex={0} aria-pressed={q.now} className={`bench-tick${q.now ? " now" : ""}`} data-tick={q.tick} onClick={() => setTick(q.tick)}>
                     <circle cx={q.at.x} cy={q.at.y} r={q.r} /><text x={q.text.x} y={q.text.y}>{q.label}</text></g>))}
                   <text className="bench-kicker" x={calyx.TIME_KICKER.x} y={calyx.TIME_KICKER.y}>{t("bench.time").toUpperCase()}</text>
                 </g>
@@ -307,15 +280,6 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   <text className="t2" x={P.t3.x} y={P.t3.y}>{t("bench.periphery.r4")}</text>
                 </g>
               </svg>
-              {step && demo ? <div className="bench-narration" {...semAttrs("SEM-033", "demo.step")}>
-                <div className="og-stream" role="group" aria-label={t("bench.demo.stream")}>
-                  <div className="og-stream-track"><div className="og-stream-fill" ref={attachStream} /></div>
-                  {DEMO00.steps.map((st, j) => <button key={st.n} type="button" className={`og-node n${j} ${grammar.nodeState(j, demo.i)}`} data-phase={st.n} onClick={() => seek(j)}
-                    aria-current={j === demo.i ? "step" : undefined}><i className="og-nodecore" data-vit-psi="0" /><span>{t(`bench.demo.phase.${st.n}` as TermKey)}</span></button>)}
-                  <span className="og-clock mono-value">{clk.elapsed} / {clk.total} · {clk.pres}</span>
-                </div>
-                <p aria-live="polite">{t(step.key as TermKey)}</p>
-                <p className="og-watch">{t(`bench.demo.watch.${step.n}` as TermKey)}</p></div> : null}
               </div>
             </FocusScope>
             <aside className="bench-right">
@@ -353,9 +317,7 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 </details>
                 <h3 className="bench-h3">{t("bench.demo")}</h3>
                 <div className="bench-pair">
-                  {demo ? <button type="button" className="btn" onClick={() => setDemo({ i: demo.i, on: !demo.on })}>{t(demo.on ? "bench.demo.pause" : "bench.demo.resume")}</button>
-                    : <button type="button" className="btn" data-term="bench.demo" onClick={() => setDemo({ i: 0, on: true })}>{t("bench.demo")}</button>}
-                  {demo ? <button type="button" className="btn" onClick={() => setDemo(null)}>{t("bench.demo.stop")}</button> : null}
+                  <button type="button" className="btn" data-term="bench.demo" onClick={startDemo}>{t("bench.demo")}</button>
                 </div>
                 {controls}
                 <p className="bench-note">{t("bench.escape")}</p>

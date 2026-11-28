@@ -2661,43 +2661,43 @@ terms:
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.1
   internal: ui
-  en: 'This is CIRA, a living synthetic system. One heart beats, and its pulse reaches every field and every organ.'
-  de: 'Das ist CIRA, ein lebendes synthetisches System. Ein Herz schlägt, und sein Puls erreicht jedes Feld und jedes Organ.'
+  en: 'One heart sets the beat. Information flows only along declared paths.'
+  de: 'Ein Herz gibt den Takt. Information fließt nur auf deklarierten Wegen.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.2
   internal: ui
-  en: 'The reference changes at node five. A light impulse carries it through the only window into the observation.'
-  de: 'Die Referenz ändert sich an Knoten fünf. Ein Lichtimpuls trägt es durch das einzige Fenster in die Beobachtung.'
+  en: 'Select an information packet: its partners in all three spaces resonate.'
+  de: 'Ein Informationspaket auswählen: Seine Partner in allen drei Räumen schwingen mit.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.3
   internal: ui
-  en: 'What the window cannot see breathes dark and slow. Absence has its own pulse — honest, never mistaken for data.'
-  de: 'Was das Fenster nicht sieht, atmet dunkel und langsam. Abwesenheit hat ihren eigenen Puls — ehrlich, nie mit Daten verwechselbar.'
+  en: 'Every time step is a heartbeat. States change; values never move.'
+  de: 'Jeder Zeitschritt ist ein Herzschlag. Zustände ändern sich, Werte bewegen sich nie.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.4
   internal: ui
-  en: 'The engine reconstructs node eight from observations alone. Forward and inverse paths turn against each other, then merge.'
-  de: 'Die Engine rekonstruiert Knoten acht allein aus Beobachtungen. Vorwärts- und Inverspfad drehen gegeneinander und werden zusammengeführt.'
+  en: 'The engine only proposes. A human decides and opens the analytic view.'
+  de: 'Die Engine schlägt nur vor. Ein Mensch entscheidet und öffnet die analytische Sicht.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.5
   internal: ui
-  en: 'Every pulse dies at the barrier. Only the window lets light through. The engine is blind to the reference by construction.'
-  de: 'Jeder Puls erlischt an der Barriere. Nur das Fenster lässt Licht durch. Die Engine ist für die Referenz konstruktionsbedingt blind.'
+  en: 'Exact fractions with numerator and denominator. No overall score.'
+  de: 'Exakte Brüche mit Zähler und Nenner. Kein Gesamtscore.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.6
   internal: ui
-  en: 'Evaluation stands outside the wall and reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.'
-  de: 'Die Bewertung steht außerhalb der Wand und liest beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.'
+  en: 'Topology: where a node sits and which relations carry it.'
+  de: 'Topologie: wo ein Knoten sitzt und welche Relationen ihn tragen.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.7
   internal: ui
-  en: 'Here the heart holds its beat: a human decides. Approve or reject, and a new round begins.'
-  de: 'Hier hält das Herz seinen Schlag an: Ein Mensch entscheidet. Freigeben oder ablehnen, und eine neue Runde beginnt.'
+  en: 'One attribute, three spaces: reference, observed, reconstructed.'
+  de: 'Ein Attribut, drei Räume: Referenz, Beobachtung, Rekonstruktion.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.8
   internal: ui
-  en: 'When nothing more is reconstructable, the orbits come to rest. Hypotheses stay marked, nothing is invented, every state is reproducible.'
-  de: 'Wenn nichts mehr rekonstruierbar ist, kommen die Orbits zur Ruhe. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.'
+  en: 'Back to the living organism: same experiment, same moment.'
+  de: 'Zurück zum lebenden Organismus: dasselbe Experiment, derselbe Moment.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.lens.og
   internal: ui
@@ -2771,83 +2771,83 @@ terms:
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.1
   internal: ui
-  en: 'Heart'
-  de: 'Herz'
+  en: 'Organism'
+  de: 'Organismus'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.2
   internal: ui
-  en: 'Reference'
-  de: 'Referenz'
+  en: 'Resonance'
+  de: 'Resonanz'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.3
   internal: ui
-  en: 'Silence'
-  de: 'Stille'
+  en: 'Time'
+  de: 'Zeit'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.4
   internal: ui
-  en: 'Engine'
-  de: 'Engine'
+  en: 'Decision'
+  de: 'Entscheidung'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.5
   internal: ui
-  en: 'Barrier'
-  de: 'Barriere'
+  en: 'Metrics'
+  de: 'Metriken'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.6
   internal: ui
-  en: 'Evaluation'
-  de: 'Bewertung'
+  en: 'Topology'
+  de: 'Topologie'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.7
   internal: ui
-  en: 'Human'
-  de: 'Mensch'
+  en: 'Relations'
+  de: 'Relationen'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.phase.8
   internal: ui
-  en: 'Rest'
-  de: 'Ruhe'
+  en: 'Return'
+  de: 'Rückkehr'
   meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.demo.watch.1
   internal: ui
-  en: 'Watch: the heart beats twice, a ring of light runs out and stops at the red barrier.'
-  de: 'Achte auf: Das Herz schlägt doppelt, ein Lichtring läuft hinaus und endet an der roten Barriere.'
+  en: 'Watch: the heartbeat, the ring of light, impulses on the lanes.'
+  de: 'Achte auf: den Herzschlag, den Lichtring, die Impulse auf den Bahnen.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.2
   internal: ui
-  en: 'Watch: node five lights up in all three organs; a light line runs to the heart and on to its partners.'
-  de: 'Achte auf: Knoten fünf leuchtet in allen drei Organen; eine Lichtlinie läuft zum Herz und weiter zu den Partnern.'
+  en: 'Watch: the pointer selects node five, then node eight; lines run to the heart and the partners.'
+  de: 'Achte auf: Der Zeiger wählt Knoten fünf, dann Knoten acht; Linien laufen zum Herz und zu den Partnern.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.3
   internal: ui
-  en: 'Watch: the dashed, dark cells in the observed organ — they breathe slowly and stay dark.'
-  de: 'Achte auf: die gestrichelten, dunklen Zellen im beobachteten Organ — sie atmen langsam und bleiben dunkel.'
+  en: 'Watch: the time spiral; every step sends a wave through the organism.'
+  de: 'Achte auf: die Zeitspirale; jeder Schritt schickt eine Welle durch den Organismus.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.4
   internal: ui
-  en: 'Watch: the two rings around the heart turn in opposite directions; node eight shows its three values.'
-  de: 'Achte auf: Die zwei Ringe ums Herz drehen gegeneinander; Knoten acht zeigt seine drei Werte.'
+  en: 'Watch: the pointer on Approve; the analytic view opens.'
+  de: 'Achte auf: den Zeiger auf Freigeben; die analytische Sicht öffnet sich.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.5
   internal: ui
-  en: 'Watch: red flashes where the light hits the wall; only the window at the top lets light through.'
-  de: 'Achte auf: rote Blitze, wo das Licht auf die Wand trifft; nur das Fenster oben lässt Licht durch.'
+  en: 'Watch: distance and accuracy share one denominator.'
+  de: 'Achte auf: Distanz und Genauigkeit teilen einen Nenner.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.6
   internal: ui
-  en: 'Watch: light flows from reference and reconstruction down into the three fractions.'
-  de: 'Achte auf: Licht fließt aus Referenz und Rekonstruktion hinunter in die drei Brüche.'
+  en: 'Watch: node eight and its relations light up.'
+  de: 'Achte auf: Knoten acht und seine Relationen leuchten auf.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.7
   internal: ui
-  en: 'Watch: the heart stands still while the decision is open.'
-  de: 'Achte auf: Das Herz steht still, solange die Entscheidung offen ist.'
+  en: 'Watch: the row of node eight across the three spaces.'
+  de: 'Achte auf: die Zeile von Knoten acht über die drei Räume.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.demo.watch.8
   internal: ui
-  en: 'Watch: the rings come to rest; the organism keeps breathing.'
-  de: 'Achte auf: Die Ringe kommen zur Ruhe; der Organismus atmet weiter.'
+  en: 'Watch: the pointer on Living organism; back to the heart.'
+  de: 'Achte auf: den Zeiger auf Lebender Organismus; zurück zum Herz.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.read
   internal: ui
@@ -2884,6 +2884,11 @@ terms:
   en: 'Red line — barrier; only the window lets light through'
   de: 'Rote Linie — Barriere; nur das Fenster lässt Licht durch'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
+- key: bench.return
+  internal: ui
+  en: 'Living organism'
+  de: 'Lebender Organismus'
+  meaning: 'joint demo / bidirectional navigation (addendum v1.3.2)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions
