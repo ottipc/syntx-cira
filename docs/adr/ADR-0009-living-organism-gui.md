@@ -1,6 +1,6 @@
 # ADR-0009 — Organismische GUI (Living NSFE v1.2.0)
 
-Status: ACCEPTED (Rahmen) · Einträge je Einheit L0–L9
+Status: ACCEPTED · Einheiten L0–L9 umgesetzt, Gate bestanden (`docs/test-reports/lnsfe-gate-l9.json`)
 Datum: 2026-11-28 · Branch `feature/living-nsfe` ab `4e08ec7` · Klasse F2 (Gestaltung ohne Semantikwirkung, E-07) mit einer
 Gesetzesrevision der GUI-Architektur v2.0.3 (05.14), beschlossen im Architecture Freeze (DQ-02)
 Grundlage: `docs/architecture/living-nsfe/…_v1.2.0_FROZEN.md`, Freeze-Vermerk `ARCHITECTURE_FREEZE_LNSFE_v1.2.0.md`.

@@ -3,7 +3,7 @@
 ## Organismische GUI (Branch `feature/living-nsfe`, ADR-0009)
 
 Architektur Living NSFE v1.2.0 FROZEN (`docs/architecture/living-nsfe/`), Owner IMPLEMENTATION GO 2026-11-28.
-Einheiten L0–L9 seriell (Freeze-Vermerk). Stand: **L0–L8 erledigt, CP-L3** (`lnsfe-cp-l3`). Nächste Einheit: L9 VL3 experimentell, Leistung, Gate (CP-L4). Kalibrierbefunde aus L8 siehe ADR-0009.
+Einheiten L0–L9 seriell (Freeze-Vermerk). Stand: **L0–L9 erledigt, Gate bestanden, CP-L4** (`lnsfe-cp-l4`; Bericht `docs/test-reports/lnsfe-gate-l9.json`, 1147 Tests, 0/0). Offen: Prüfstand PE-01…PE-21 mit Menschen (extern), Referenzhardware (DEP-V3-05), L27 Frame-Audit K1–K7, View-00-Restteile (Pipeline-Bogen, Spirale, Siegel, DEC-09-Textur, Klammer M01–M11), Kalibrierbefunde L8 (Flächenschranke für Gewebe, Z0-Kompaktform für ORBIT/HYPER); CR-ORG-01/02 erst nach Prüfstand (F3). Push und Merge-Entscheid beim Owner.
 Ab `4e08ec7`; `main` und Präsentation unberührt; Übergabe je Checkpoint (CP-L1…CP-L4) als Git-Bundle.
 
 ## GUI-Generation v2 (Branch `feature/semiontic-gui-v2`, ADR-0008)
