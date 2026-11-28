@@ -553,6 +553,21 @@
 | `bench.demo.phase.6` | ui | Evaluation | Bewertung | View 00 (addendum v1.3.1) |
 | `bench.demo.phase.7` | ui | Human | Mensch | View 00 (addendum v1.3.1) |
 | `bench.demo.phase.8` | ui | Rest | Ruhe | View 00 (addendum v1.3.1) |
+| `bench.demo.watch.1` | ui | Watch: the heart beats twice, a ring of light runs out and stops at the red barrier. | Achte auf: Das Herz schlägt doppelt, ein Lichtring läuft hinaus und endet an der roten Barriere. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.2` | ui | Watch: node five lights up in all three organs; a light line runs to the heart and on to its partners. | Achte auf: Knoten fünf leuchtet in allen drei Organen; eine Lichtlinie läuft zum Herz und weiter zu den Partnern. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.3` | ui | Watch: the dashed, dark cells in the observed organ — they breathe slowly and stay dark. | Achte auf: die gestrichelten, dunklen Zellen im beobachteten Organ — sie atmen langsam und bleiben dunkel. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.4` | ui | Watch: the two rings around the heart turn in opposite directions; node eight shows its three values. | Achte auf: Die zwei Ringe ums Herz drehen gegeneinander; Knoten acht zeigt seine drei Werte. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.5` | ui | Watch: red flashes where the light hits the wall; only the window at the top lets light through. | Achte auf: rote Blitze, wo das Licht auf die Wand trifft; nur das Fenster oben lässt Licht durch. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.6` | ui | Watch: light flows from reference and reconstruction down into the three fractions. | Achte auf: Licht fließt aus Referenz und Rekonstruktion hinunter in die drei Brüche. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.7` | ui | Watch: the heart stands still while the decision is open. | Achte auf: Das Herz steht still, solange die Entscheidung offen ist. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.8` | ui | Watch: the rings come to rest; the organism keeps breathing. | Achte auf: Die Ringe kommen zur Ruhe; der Organismus atmet weiter. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read` | ui | Reading the motion | Bewegung lesen | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.1` | ui | Heartbeat — the system clock | Herzschlag — der Systemtakt | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.2` | ui | Light impulse — information flows | Lichtimpuls — Information fließt | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.3` | ui | Turning rings — reconstruction forward and inverse | Drehende Ringe — Rekonstruktion vorwärts und invers | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.4` | ui | Dark, slow breath — not observed | Dunkler, langsamer Atem — nicht beobachtet | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.5` | ui | Red double rings — a rule is violated | Rote Doppelringe — eine Regel ist verletzt | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.read.6` | ui | Red line — barrier; only the window lets light through | Rote Linie — Barriere; nur das Fenster lässt Licht durch | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |

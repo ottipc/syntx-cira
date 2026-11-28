@@ -22,6 +22,7 @@ Leuchthäute laufen phasenversetzt nach außen. Satelliten starten auf Feldwinke
 | H6 | **Tick-Ereignis:** ein Zeitschritt löst einmalig einen starken Schlag und eine Welle aus (Ereignisband, keine Zyklik) |
 | H7 | **Kohärenzring (Kuramoto):** zieht sich zusammen, wenn die Resonanzmenge einrastet; r in Ruhe und eingerastet im Inspektor |
 | H8 | **Lupen-Presets** Studio · Leinwand · Ruhig innerhalb der Reglerbereiche; Studio = Standard |
+| H9 | **Lesbarkeit für die Präsentation** (Owner, 2026-11-28): jeder Demo-Schritt sagt, worauf man achten soll („Achte auf …“); Legende „Bewegung lesen“ (eine Zeile je Bewegungsform); ruhigerer Grund ohne funkelnde Dekor-Partikel |
 
 ## G14 · Zeitstrom der Demo
 

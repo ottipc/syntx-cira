@@ -550,6 +550,21 @@ export type TermKey =
   | "bench.demo.phase.6"
   | "bench.demo.phase.7"
   | "bench.demo.phase.8"
+  | "bench.demo.watch.1"
+  | "bench.demo.watch.2"
+  | "bench.demo.watch.3"
+  | "bench.demo.watch.4"
+  | "bench.demo.watch.5"
+  | "bench.demo.watch.6"
+  | "bench.demo.watch.7"
+  | "bench.demo.watch.8"
+  | "bench.read"
+  | "bench.read.1"
+  | "bench.read.2"
+  | "bench.read.3"
+  | "bench.read.4"
+  | "bench.read.5"
+  | "bench.read.6"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1137,6 +1152,21 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.demo.phase.6": { en: "Evaluation", de: "Bewertung", params: [] },
   "bench.demo.phase.7": { en: "Human", de: "Mensch", params: [] },
   "bench.demo.phase.8": { en: "Rest", de: "Ruhe", params: [] },
+  "bench.demo.watch.1": { en: "Watch: the heart beats twice, a ring of light runs out and stops at the red barrier.", de: "Achte auf: Das Herz schlägt doppelt, ein Lichtring läuft hinaus und endet an der roten Barriere.", params: [] },
+  "bench.demo.watch.2": { en: "Watch: node five lights up in all three organs; a light line runs to the heart and on to its partners.", de: "Achte auf: Knoten fünf leuchtet in allen drei Organen; eine Lichtlinie läuft zum Herz und weiter zu den Partnern.", params: [] },
+  "bench.demo.watch.3": { en: "Watch: the dashed, dark cells in the observed organ — they breathe slowly and stay dark.", de: "Achte auf: die gestrichelten, dunklen Zellen im beobachteten Organ — sie atmen langsam und bleiben dunkel.", params: [] },
+  "bench.demo.watch.4": { en: "Watch: the two rings around the heart turn in opposite directions; node eight shows its three values.", de: "Achte auf: Die zwei Ringe ums Herz drehen gegeneinander; Knoten acht zeigt seine drei Werte.", params: [] },
+  "bench.demo.watch.5": { en: "Watch: red flashes where the light hits the wall; only the window at the top lets light through.", de: "Achte auf: rote Blitze, wo das Licht auf die Wand trifft; nur das Fenster oben lässt Licht durch.", params: [] },
+  "bench.demo.watch.6": { en: "Watch: light flows from reference and reconstruction down into the three fractions.", de: "Achte auf: Licht fließt aus Referenz und Rekonstruktion hinunter in die drei Brüche.", params: [] },
+  "bench.demo.watch.7": { en: "Watch: the heart stands still while the decision is open.", de: "Achte auf: Das Herz steht still, solange die Entscheidung offen ist.", params: [] },
+  "bench.demo.watch.8": { en: "Watch: the rings come to rest; the organism keeps breathing.", de: "Achte auf: Die Ringe kommen zur Ruhe; der Organismus atmet weiter.", params: [] },
+  "bench.read": { en: "Reading the motion", de: "Bewegung lesen", params: [] },
+  "bench.read.1": { en: "Heartbeat — the system clock", de: "Herzschlag — der Systemtakt", params: [] },
+  "bench.read.2": { en: "Light impulse — information flows", de: "Lichtimpuls — Information fließt", params: [] },
+  "bench.read.3": { en: "Turning rings — reconstruction forward and inverse", de: "Drehende Ringe — Rekonstruktion vorwärts und invers", params: [] },
+  "bench.read.4": { en: "Dark, slow breath — not observed", de: "Dunkler, langsamer Atem — nicht beobachtet", params: [] },
+  "bench.read.5": { en: "Red double rings — a rule is violated", de: "Rote Doppelringe — eine Regel ist verletzt", params: [] },
+  "bench.read.6": { en: "Red line — barrier; only the window lets light through", de: "Rote Linie — Barriere; nur das Fenster lässt Licht durch", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },

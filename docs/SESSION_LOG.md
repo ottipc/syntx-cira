@@ -104,3 +104,4 @@
 - O1 Verify 1: rot (trace_check: ADR-0010 ohne Status-Zeile im Registerformat und nicht im Register, F1) → Status ACCEPTED, Registereintrag.
 - O1-Gate: Verify 2 grün (929/929, EXIT 0); Gate auf `d8a8d0a` bestanden (1176 Tests, 0/0, `sha256:e7bbe5d4…`). Tag `lnsfe-organism-cp8`. Aufnahmen: Organismus, Resonanz, Demo EN/DE, Lupe.
 - O2 (CP9, Addendum v1.3.1): Harmonie, Plastizität, Phasenfeld, Leuchthäute, Kometen, Tick-Ereignis, Kohärenzring, Presets, Zeitstrom G14. Befunde: Hover schaltete Taktdauern um (Phasensprünge, eigener Befund aus CP8) → Resonanzkorona statt Tempowechsel; Bandtest erfasste Einmal-Ereignisse → Ereignisband ausgenommen; Inverse-Satelliten lagen nicht auf Feldwinkeln (F1); Zeitstrom-Knoten 1 am Rand abgeschnitten (F1).
+- O2 Verify 1 grün (936/936). O2b: Lesbarkeit für die Präsentation (Owner): „Achte auf“-Zeilen, Legende „Bewegung lesen“, ruhigerer Grund.

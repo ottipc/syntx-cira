@@ -148,6 +148,8 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 <p className="bench-note">{t("bench.hitl.equal")}</p>
                 <h3 className="bench-h3">{t("bench.legend")}</h3>
                 <ul className="bench-legend">{LEGEND.map(([c, term]) => <li key={c} data-class={c}><i /><b>{c}</b><span>{t(term)}</span></li>)}</ul>
+                <h3 className="bench-h3">{t("bench.read")}</h3>
+                <ul className="og-read">{(["1", "2", "3", "4", "5", "6"] as const).map((n0) => <li key={n0} data-read={n0}><i /><span>{t(`bench.read.${n0}` as TermKey)}</span></li>)}</ul>
               </Panel>
             </aside>
             <FocusScope focus={focus} vm={vm} ids={ids} resolveResonance={resolveResonance} restCouplings={couplings} onFocus={setFocus}>
@@ -312,7 +314,8 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                     aria-current={j === demo.i ? "step" : undefined}><i className="og-nodecore" data-vit-psi="0" /><span>{t(`bench.demo.phase.${st.n}` as TermKey)}</span></button>)}
                   <span className="og-clock mono-value">{clk.elapsed} / {clk.total} · {clk.pres}</span>
                 </div>
-                <p aria-live="polite">{t(step.key as TermKey)}</p></div> : null}
+                <p aria-live="polite">{t(step.key as TermKey)}</p>
+                <p className="og-watch">{t(`bench.demo.watch.${step.n}` as TermKey)}</p></div> : null}
               </div>
             </FocusScope>
             <aside className="bench-right">

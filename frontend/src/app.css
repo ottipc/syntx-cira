@@ -1000,3 +1000,15 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .og-node.n7 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.875); }
 .og-clock { position: absolute; right: 0; top: 0; font-size: var(--bp-14); color: var(--ink-1); letter-spacing: 0.06em; }
 .living-bench[data-demo-step] .bench-canvas { max-height: calc(100vh - var(--space-32) * 8); }
+/* presentation legibility (v1.3.1): what to watch in each demo step; a legend of the motion; a calmer ground */
+.bench-narration .og-watch { margin-top: var(--space-4); font-size: var(--bp-14); color: var(--col-brand-core); letter-spacing: 0.02em; }
+.og-read { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.og-read li { display: grid; grid-template-columns: var(--space-24) 1fr; align-items: center; gap: var(--space-8); color: var(--ink-2); font-size: var(--bp-12); }
+.og-read i { display: block; height: var(--space-12); border-radius: 50%; }
+.og-read [data-read="1"] i { background: radial-gradient(circle, var(--ink-1) 0, var(--col-brand-core) 45%, transparent 70%); }
+.og-read [data-read="2"] i { height: var(--bp-2); border-radius: 0; background: linear-gradient(90deg, transparent, var(--col-space-actual) 70%, var(--ink-1)); }
+.og-read [data-read="3"] i { border: var(--border-width-emphasis) dashed var(--col-brand-core); width: var(--space-12); }
+.og-read [data-read="4"] i { width: var(--space-12); border: var(--border-width-emphasis) solid var(--og-void); background: var(--col-surface-void); }
+.og-read [data-read="5"] i { width: var(--space-12); border: var(--border-width-emphasis) double var(--col-eval-violation); }
+.og-read [data-read="6"] i { height: var(--space-12); width: var(--bp-2); border-radius: 0; margin-left: var(--space-8); background: var(--col-eval-violation); }
+.living-bench .bench-particle { display: none; }

@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as C from "../../src/semiontics/organism/calyx";
 import * as G from "../../src/semiontics/organism/grammar";
-import { DEMO_TOTAL_MS, demoClockText, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
+import { DEMO00, DEMO_TOTAL_MS, demoClockText, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
+import { TERMS, type TermKey } from "../../src/language/generated/terms";
 import { membraneSkins, membranePx } from "../../src/semiontics/organism/membrane";
 
 const CSS = readFileSync(join(__dirname, "..", "..", "src", "app.css"), "utf-8");
@@ -105,5 +106,14 @@ describe("[v1.3.1] harmony, plasticity, time stream", () => {
     expect(stepStartMs(3)).toBe(30000); expect(demoClockText(42500)).toEqual({ elapsed: "0:42", total: "1:20", pres: "1:52", sec: 42 });
     expect(["done", "now", "next"]).toEqual([G.nodeState(1, 2), G.nodeState(2, 2), G.nodeState(3, 2)]);
     expect(block).toMatch(/@keyframes vital-nodebeat/); expect(block).toMatch(/\.og-node\.n7 \{ left: calc/);
+  });
+});
+
+describe("[v1.3.1] presentation legibility", () => {
+  it("every demo step says what to watch (EN/DE, short), and the motion legend names each form once", () => {
+    for (const st of DEMO00.steps) { const e = TERMS[`bench.demo.watch.${st.n}` as TermKey] as unknown as { en: string; de: string };
+      expect(e.en.startsWith("Watch:")).toBe(true); expect(e.de.startsWith("Achte auf:")).toBe(true); expect(e.en.split(/\s+/).length).toBeLessThanOrEqual(22); }
+    const read = [1, 2, 3, 4, 5, 6].map((n) => (TERMS[`bench.read.${n}` as TermKey] as unknown as { en: string }).en.split(" — ")[0]);
+    expect(new Set(read).size).toBe(6);
   });
 });
