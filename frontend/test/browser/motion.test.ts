@@ -510,3 +510,66 @@ describe("[L4][LF-12][SK-04] halo", () => {
     expect(r.after).toBe(0);
   }, 90000);
 });
+
+// L5 (ADR-0009): phase resonance in the running app (LF-05, MOT23/24, AC-05).
+describe("[L5][LF-05] phase resonance", () => {
+  const toVL3 = async (p: Page) => {
+    await p.click('[data-term="action.control"]');
+    await p.click('input[name="organism-level"][value="VL3"]');
+    await p.click('[data-term="action.control"]');
+    await p.waitForTimeout(300);
+  };
+  const phases = (p: Page) => p.evaluate(() => {
+    const P = 14000, out: Record<string, number[]> = {};
+    for (const a of document.getAnimations()) {
+      if ((a as CSSAnimation).animationName !== "vital-scale") continue;
+      const item = ((a.effect as KeyframeEffect).target as Element).closest<HTMLElement>("[data-focus-id]");
+      if (item) (out[item.dataset.focusId!] ??= []).push(((Number(a.currentTime) % P) + P) % P);
+    }
+    return out;
+  });
+  const dist = (a: number, b: number) => { const d = Math.abs(a - b) % 14000; return Math.min(d, 14000 - d); };
+
+  it("[AC-05][L13] VL3 rest in view 02: equal phase only inside a coupling component or on the ground; bodies ≥ 30° apart", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    await toVL3(p);
+    const items = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-focus-id][data-vit-psi]")]
+      .map((e) => ({ id: e.dataset.focusId!, psi: Number(e.dataset.vitPsi), ground: e.dataset.vitGround !== undefined })));
+    const ph = await phases(p);
+    await p.context().close();
+    expect(items.length).toBeGreaterThan(5);
+    const bodies = [...new Set(items.filter((i) => !i.ground).map((i) => i.psi.toFixed(6)))].map(Number);
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++)
+      expect((Math.min(Math.abs(bodies[i]! - bodies[j]!), 2 * Math.PI - Math.abs(bodies[i]! - bodies[j]!)) * 180) / Math.PI).toBeGreaterThanOrEqual(30 - 1e-6);
+    // every halo inside an item runs at its item's phase (relative to one reference item, sampled in the same instant)
+    const ref = items.find((i) => ph[i.id]?.length)!, t0 = ph[ref.id]![0]!;
+    for (const it of items) for (const t of ph[it.id] ?? []) expect(dist(t - t0, ((it.psi - ref.psi) / (2 * Math.PI)) * 14000), it.id).toBeLessThan(80);
+  }, 90000);
+
+  it("[MOT23][MOT24] VL3 focus: partners relax onto the focus phase within band Φ and return after Escape", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    await toVL3(p);
+    const rest = await phases(p);
+    await p.evaluate(() => document.querySelector('[data-node="node:n08"]')!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await p.waitForTimeout(80);
+    const early = await phases(p);
+    await p.waitForTimeout(1400);
+    const locked = await phases(p);
+    const partners = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-focus-state="resonant"]')].map((e) => e.dataset.focusId!));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(1400);
+    const back = await phases(p);
+    await p.context().close();
+    const f = locked["node:n08"]![0]!;
+    const living = partners.filter((x) => locked[x]?.length);
+    expect(living.length).toBeGreaterThan(0);
+    let moving = 0;
+    for (const x of living) {
+      for (const t of locked[x]!) expect(dist(t, f), `${x} locked`).toBeLessThan(80);
+      if (dist(rest[x]![0]!, rest["node:n08"]![0]!) > 500 && dist(early[x]![0]!, early["node:n08"]![0]!) > 200) moving++;
+      for (let k = 0; k < back[x]!.length; k++)
+        expect(dist(back[x]![k]! - back["node:n08"]![0]!, rest[x]![k]! - rest["node:n08"]![0]!), `${x} back`).toBeLessThan(80);
+    }
+    expect(moving, "the lock is a motion, not a jump").toBeGreaterThan(0);
+  }, 90000);
+});

@@ -2,4 +2,5 @@
 export * from "./clock";
 export * from "./context";
 export * from "./vital";
+export * from "./phase";
 export * as organismMath from "./math";

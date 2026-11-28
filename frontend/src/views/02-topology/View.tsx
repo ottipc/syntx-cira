@@ -7,7 +7,7 @@ import { useSession } from "../../session";
 import { GuardedAll, ProvButton, ViewFrame } from "../_common";
 import { layout } from "./layout";
 import { Legend } from "./Legend";
-import { couplings, nodeStates, resolveResonance, resonanceVM } from "./model";
+import { couplings, nodeStates, resolveResonance, resonanceVM, restCouplings } from "./model";
 import { FocusScope } from "../../semiontics";
 import { OverlayToolbar } from "./OverlayToolbar";
 import { TopologyCanvas } from "./TopologyCanvas";
@@ -29,6 +29,7 @@ export function TopologyView() {
       <GuardedAll vs={[tp, st, ob, rs, mt] as const}>{([p, s, o, r, m]) => (
         <>
           <FocusScope focus={session.focus} vm={resonanceVM(p.topology)} resolveResonance={resolveResonance} onFocus={setFocus}
+            restCouplings={restCouplings(p.topology, couplings(r.reconstruction))}
             ids={[...p.topology.nodes.map((n) => n.node_id), ...p.topology.relations.map((x) => x.relation_id)]}>
           <TopologyCanvas l={layout(p.topology)} focus={session.focus} show={show} coupling={couplings(r.reconstruction)}
             nodes={nodeStates(s, o, r.reconstruction, m)} />

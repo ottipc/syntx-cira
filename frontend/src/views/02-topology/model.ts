@@ -44,6 +44,12 @@ export function nodeStates(st: StateProjection | null, ob: ObservationProjection
   return m;
 }
 
+/** Rest couplings of view 02 (ADR-0009, LF-05 #6): a relation whose reconstructed coupling status is EFFECTIVE couples
+ *  its endpoints through itself. Selection on ids and enum status only (TX26). */
+export function restCouplings(t: { relations: readonly { relation_id: string; source: string; target: string }[] }, c: ReadonlyMap<string, string>): [string, string][] {
+  return t.relations.filter((r) => c.get(r.relation_id) === "EFFECTIVE").flatMap((r) => [[r.source, r.relation_id], [r.relation_id, r.target]] as [string, string][]);
+}
+
 export function couplings(rec: BlockReconstructionResult | null): Map<string, string> {
   return new Map((rec?.content?.output.relations ?? []).map((r) => [r.relation_key, r.coupling_status] as const));
 }

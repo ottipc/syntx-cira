@@ -6,10 +6,13 @@ import { useT } from "../../language";
 import { MOTION } from "../generated/tokens";
 import { FocusFrame } from "../primitives/FocusFrame";
 import { ResonanceMark } from "../primitives/ResonanceMark";
+import { useOrganism } from "../organism/context";
+import { couplingSpec, focusPhases, restPhases } from "../organism/phase";
 
 export type FocusState = "focused" | "resonant" | "attenuated";
-interface Ctx { active: boolean; state: (id: string) => FocusState | undefined; toggle: (id: string) => void; focus: string | null }
-const FocusCtx = createContext<Ctx>({ active: false, state: () => undefined, toggle: () => undefined, focus: null });
+interface Phase { psi: number; ground: boolean }
+interface Ctx { active: boolean; state: (id: string) => FocusState | undefined; toggle: (id: string) => void; focus: string | null; phase: (id: string) => Phase | undefined }
+const FocusCtx = createContext<Ctx>({ active: false, state: () => undefined, toggle: () => undefined, focus: null, phase: () => undefined });
 
 export interface FocusScopeProps<VM> {
   focus: string | null;
@@ -18,17 +21,25 @@ export interface FocusScopeProps<VM> {
   /** pure, deterministic, selection only (TX26): ids linked to `focus` by a documented field of the projection */
   resolveResonance: (focus: string, vm: VM) => readonly string[];
   onFocus: (id: string | null) => void;
+  /** declared couplings of the rest graph G_R (ADR-0009, LF-05): items that breathe as one body; default none */
+  restCouplings?: readonly (readonly [string, string])[];
   /** quarantine anywhere in the view suspends the scope (no attenuation) */
   suspended?: boolean;
   children: ReactNode;
 }
 
-export function FocusScope<VM>({ focus, vm, ids, resolveResonance, onFocus, suspended = false, children }: FocusScopeProps<VM>) {
+const NONE: readonly (readonly [string, string])[] = [];
+export function FocusScope<VM>({ focus, vm, ids, resolveResonance, restCouplings = NONE, onFocus, suspended = false, children }: FocusScopeProps<VM>) {
   const t = useT();
   const present = focus !== null && ids.includes(focus);
   const active = present && !suspended;
   const resonant = useMemo(() => new Set(active && focus !== null ? resolveResonance(focus, vm).filter((x) => x !== focus && ids.includes(x)) : []),
     [active, focus, vm, ids, resolveResonance]);
+  // LF-01/LF-05 (ADR-0009): while signs breathe (VL3), the declared coupling of this view — exactly its resolver set —
+  // gives every item a rest phase (golden spread, degradation to the ground); partners of the focus take its phase.
+  const breathing = useOrganism().level === "VL3";
+  const rest = useMemo(() => (breathing ? restPhases(couplingSpec(ids, (f) => resolveResonance(f, vm), "resolver", restCouplings)) : null), [breathing, ids, vm, resolveResonance, restCouplings]);
+  const phases = useMemo(() => (rest ? focusPhases(rest, active ? focus : null, resonant) : null), [rest, active, focus, resonant]);
   useEffect(() => {
     if (!focus) return undefined;
     // Escape inside an open modal dialog belongs to the dialog, not to the focus field
@@ -52,7 +63,8 @@ export function FocusScope<VM>({ focus, vm, ids, resolveResonance, onFocus, susp
     active, focus,
     state: (id) => (!active ? undefined : id === focus ? "focused" : resonant.has(id) ? "resonant" : "attenuated"),
     toggle: (id) => onFocus(focus === id ? null : id),
-  }), [active, focus, resonant, onFocus]);
+    phase: (id) => (phases?.has(id) ? { psi: phases.get(id)!, ground: rest!.ground.has(id) } : undefined),
+  }), [active, focus, resonant, onFocus, phases, rest]);
   return (
     <FocusCtx.Provider value={ctx}>
       <div ref={root} className="focus-scope" data-focus-scope={active ? "active" : "idle"} {...(carry ? { "data-carry": "" } : {})} onClick={active ? (e: MouseEvent) => { if (isEmpty(e.target)) onFocus(null); } : undefined}>
@@ -81,10 +93,13 @@ export function FocusHandle({ id, children }: { id: string; children: ReactNode 
   );
 }
 
-/** Attributes of a focusable item: `data-focus-id` (04.2 rule 1) and its state while a scope is active. */
-export function useFocusItem(id: string): { state: FocusState | undefined; attrs: { "data-focus-id": string; "data-focus-state"?: FocusState } } {
-  const state = useFocusState(id);
-  return { state, attrs: { "data-focus-id": id, ...(state ? { "data-focus-state": state } : {}) } };
+/** Attributes of a focusable item: `data-focus-id` (04.2 rule 1), its state while a scope is active, and — while signs
+ *  breathe (VL3, ADR-0009) — its breath phase `data-vit-psi` (rad) and `data-vit-ground` for the ground. */
+export function useFocusItem(id: string): { state: FocusState | undefined; attrs: { "data-focus-id": string; "data-focus-state"?: FocusState; "data-vit-psi"?: string; "data-vit-ground"?: string } } {
+  const c = useContext(FocusCtx);
+  const state = c.state(id), ph = c.phase(id);
+  return { state, attrs: { "data-focus-id": id, ...(state ? { "data-focus-state": state } : {}),
+    ...(ph ? { "data-vit-psi": ph.psi.toFixed(6), ...(ph.ground ? { "data-vit-ground": "" } : {}) } : {}) } };
 }
 
 /** Frame elements of a box-shaped item: SEM-034 geometry when focused, SEM-038 when resonant (nothing otherwise).

@@ -5,7 +5,7 @@
 //  · MOT26: a carrier whose class changes breathes in again from silence (480 ms); never on exempt carriers.
 // Reads only layout and data attributes; no projection, tick or value.
 import { useEffect } from "react";
-import { MASTER_PERIOD_MS, haloPlan, homeostasisTarget, nearestGap, type Box, type ClockState, type Level } from "../semiontics";
+import { MASTER_PERIOD_MS, haloPlan, homeostasisTarget, lockSchedule, nearestGap, type Box, type ClockState, type Level } from "../semiontics";
 import type { SemId, VClass } from "../semiontics";
 
 const HOST = "[data-vit]";
@@ -20,7 +20,9 @@ function plan(zone: HTMLElement, h: number): void {
   const signs = [...zone.querySelectorAll(SIGNS)].filter((e) => e.getClientRects().length > 0).map(boxOf);
   for (const el of hosts) {
     const b = boxOf(el);
-    const p = haloPlan(el.dataset.sem as SemId, el.dataset.vit as VClass, b, nearestGap(b, signs.filter((s) => s.x !== b.x || s.y !== b.y || s.w !== b.w || s.h !== b.h)), h);
+    // the ground breathes with amplitude v₁ (9.4.4)
+    const cls = el.closest("[data-vit-ground]") && el.dataset.vit !== "V1" ? "V1" : el.dataset.vit as VClass;
+    const p = haloPlan(el.dataset.sem as SemId, cls, b, nearestGap(b, signs.filter((s) => s.x !== b.x || s.y !== b.y || s.w !== b.w || s.h !== b.h)), h);
     // the halo sits on the border box (inset is measured from the padding box)
     if (!(el instanceof SVGElement)) {
       const cs = getComputedStyle(el);
@@ -33,14 +35,20 @@ function plan(zone: HTMLElement, h: number): void {
   }
 }
 
+/** Phase of a carrier: its item's breath phase, or the current point of a running lock (MOT23/24). */
+const lockNow = new WeakMap<Element, number>();
+const phaseOf = (t: Element | null): number => {
+  const item = t?.closest("[data-vit-psi]") ?? null;
+  return item ? (lockNow.get(item) ?? (Number((item as HTMLElement).dataset.vitPsi) || 0)) : 0;
+};
+
 /** Align halo animations: progress(τ) = τ/P + ψ/2π for every carrier, whenever it mounted. */
 function align(): void {
   const P = MASTER_PERIOD_MS;
   if (typeof document.getAnimations !== "function") return;
   for (const a of document.getAnimations()) {
     if (!VITAL_ANIMS.has((a as CSSAnimation).animationName ?? "") || a.playState === "paused") continue;
-    const t = (a.effect as KeyframeEffect | null)?.target as HTMLElement | SVGElement | null;
-    const psi = Number(t?.dataset.vitPhase ?? 0) || 0;
+    const psi = phaseOf((a.effect as KeyframeEffect | null)?.target ?? null);
     const want = -((psi / (2 * Math.PI)) * P);
     if (a.startTime === null || Math.abs(Number(a.startTime) - want) > 0.5) a.startTime = want;
   }
@@ -66,13 +74,27 @@ export function useVitalSync(level: Level, clock: ClockState): void {
       el.dataset.vitShift = "";
       requestAnimationFrame(() => requestAnimationFrame(() => { delete el.dataset.vitShift; }));
     };
+    // MOT23/MOT24: an item whose phase changes relaxes on the closed curve (12 planned points, band Φ); no script per frame
+    const timers = new Map<Element, number[]>();
+    const lock = (item: Element, from: number, to: number) => {
+      for (const id of timers.get(item) ?? []) window.clearTimeout(id);
+      lockNow.set(item, from);
+      timers.set(item, lockSchedule(from, to).map((step, i, all) => window.setTimeout(() => {
+        if (i === all.length - 1) { lockNow.delete(item); timers.delete(item); } else lockNow.set(item, step.psi);
+        align();
+      }, step.t)));
+    };
     const mo = new MutationObserver((recs) => {
       for (const r of recs) if (r.type === "attributes" && r.attributeName === "data-vit" && r.oldValue !== null
         && r.oldValue !== (r.target as Element).getAttribute("data-vit")) shift(r.target as HTMLElement);
+      for (const r of recs) if (r.type === "attributes" && r.attributeName === "data-vit-psi" && r.oldValue !== null) {
+        const now = (r.target as HTMLElement).dataset.vitPsi;
+        if (now !== undefined && now !== r.oldValue) lock(r.target as Element, lockNow.get(r.target as Element) ?? Number(r.oldValue), Number(now));
+      }
       if (recs.some((r) => r.type === "childList" || r.attributeName !== "data-vit-shift")) run();
     });
     mo.observe(zone, { subtree: true, childList: true, attributes: true, attributeOldValue: true,
-      attributeFilter: ["data-vit", "data-vit-phase", "data-focus-scope", "class", "hidden"] });
+      attributeFilter: ["data-vit", "data-vit-psi", "data-vit-ground", "data-focus-scope", "class", "hidden"] });
     const holds = new WeakMap<Element, number>();
     const hostsOf = (t: Element): Element[] => [...(t.matches(HOST) ? [t] : []), ...t.querySelectorAll(HOST), ...(t.parentElement?.closest(HOST) ? [t.parentElement.closest(HOST)!] : [])];
     const onStart = (e: AnimationEvent) => {
@@ -89,7 +111,7 @@ export function useVitalSync(level: Level, clock: ClockState): void {
     window.addEventListener("resize", run);
     run();
     return () => {
-      mo.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", run);
+      mo.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", run); timers.forEach((ids) => ids.forEach((id) => window.clearTimeout(id)));
       document.removeEventListener("animationstart", onStart, true); document.removeEventListener("animationend", onEnd, true);
       document.removeEventListener("animationcancel", onEnd, true);
       zone.querySelectorAll<HTMLElement>("[data-vit-hold], [data-vit-shift]").forEach((e) => { delete e.dataset.vitHold; delete e.dataset.vitShift; });
