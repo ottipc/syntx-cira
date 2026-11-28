@@ -45,7 +45,7 @@ function Organ({ k, l, psi }: { k: K; l: Lobes; psi: number }) {
   return (
     <g className={`bench-lobe lobe-${k.toLowerCase()}`} data-space={k} role="group" aria-label={t(short)}>
       <g data-vit-psi={psi.toFixed(6)}>
-        {m.plan.draw ? <><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
+        {m.plan.draw ? <><path className="bench-organ-body" d={m.body} /><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
           : <rect className="bench-frame" x={G.frame.x} y={G.frame.y} width={G.frame.w} height={G.frame.h} data-membrane-frame={k} />}
       </g>
       <text className={`bench-lobe-title lobe-${k.toLowerCase()}`} x={G.title.x} y={G.title.y} textAnchor={G.title.anchor}><OmegaTspans text={`${om} · `} /><tspan>{t(short).toUpperCase()}</tspan></text>
@@ -117,13 +117,23 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   <filter id="bh-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                   <filter id="bh-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
                   <filter id="bh-tissue" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="3" seed="9" /><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .94  0 0 0 0 .96  0 0 0 9 -4.6" /></filter>
+                  {(["A", "O", "R"] as K[]).map((kk) => { const f = calyx.litFocus(calyx.LOBE[kk]); return (
+                    <radialGradient key={kk} id={`bh-lit-${kk}`} fx={f.fx} fy={f.fy} r=".62"><stop offset="0" className={`g-space-${kk.toLowerCase()}`} stopOpacity=".34" />
+                      <stop offset=".55" className={`g-tint-${kk.toLowerCase()}`} stopOpacity=".9" /><stop offset="1" className="g-void" stopOpacity=".95" /></radialGradient>); })}
+                  {ring.map((q, i) => { const f = calyx.litFocus(q.at); return (
+                    <radialGradient key={q.id} id={`bh-lit-f${i}`} fx={f.fx} fy={f.fy} r=".7"><stop offset="0" className="g-brand" stopOpacity=".28" />
+                      <stop offset=".6" className="g-surface" stopOpacity="1" /><stop offset="1" className="g-void" stopOpacity="1" /></radialGradient>); })}
+                  <radialGradient id="bh-vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" className="g-void" stopOpacity="0" /><stop offset="1" className="g-void" stopOpacity=".85" /></radialGradient>
+                  <radialGradient id="bh-edge" cx=".5" cy=".45" r=".72"><stop offset=".78" stopColor="black" /><stop offset="1" stopColor="white" /></radialGradient>
+                  <mask id="bh-edge-mask"><rect x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="url(#bh-edge)" /></mask>
                   <pattern id="bh-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" className="hatch-line" /></pattern>
                 </defs>
                 <g className="bench-decor" aria-hidden="true">
-                  <rect className="bench-ground" x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} filter="url(#bh-tissue)" />
+                  <rect className="bench-ground" x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} filter="url(#bh-tissue)" mask="url(#bh-edge-mask)" />
                   {calyx.ORBITS.map((rr, i) => <circle key={rr} className={`bench-orbit o${i}`} cx={calyx.HEART.x} cy={calyx.HEART.y} r={rr} />)}
                   {parts.map((p, i) => <circle key={i} className={`bench-particle anim ${p.cls}`} cx={p.at.x} cy={p.at.y} r={p.r} opacity={p.o} />)}
                 </g>
+                <rect className="bench-vignette" x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="url(#bh-vignette)" aria-hidden="true" />
                 <g className="bench-heart" aria-hidden="true" data-vit-psi="0">
                   <circle className="bench-heart-glow anim" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.glow} fill="url(#bh-heart)" />
                   <circle className="bench-heart-core" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.core} />
@@ -146,9 +156,11 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 </g>
                 {calyx.ringChain().map((d, i) => <path key={i} d={d} className="bench-chain" />)}
                 {ring.map((q) => (<g key={q.id} className={`bench-field${q.gate ? " gate" : ""}`} data-field={q.id}>
-                  <circle cx={q.at.x} cy={q.at.y} r={27} /><circle className="inner" cx={q.at.x} cy={q.at.y} r={21} />
+                  <circle className="body" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} fill={`url(#bh-lit-f${ring.indexOf(q)})`} />
+                  <circle className="inner" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.inner} />
                   <text className="bench-field-id" x={q.idAt.x} y={q.idAt.y} textAnchor="middle">{q.label}</text>
-                  <text className="bench-field-name" x={q.name.x} y={q.name.y} textAnchor={q.anchor}>{t(q.gate ? "bench.window" : (`layer.${q.id.slice(6)}` as TermKey))}</text></g>))}
+                  <path id={`bh-farc-${q.label}`} className="bench-field-arc" d={q.arc} />
+                  <text className="bench-field-name"><textPath href={`#bh-farc-${q.label}`} startOffset="50%" textAnchor="middle">{t(q.gate ? "bench.window" : (`layer.${q.id.slice(6)}` as TermKey))}</textPath></text></g>))}
                 <g className="bench-wall-group">
                   {calyx.wallLines().map((w, i) => <line key={i} className="bench-wall" {...(i === 0 ? semAttrs("SEM-019", "barrier") : {})} {...w} />)}
                   <text className="bench-wall-label" x={calyx.WALL_LABEL.title.x} y={calyx.WALL_LABEL.title.y} textAnchor="middle">{t("bench.barrier").toUpperCase()}</text>
@@ -159,9 +171,13 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                     <circle cx={p.c.x} cy={p.c.y} r={p.field} fill="url(#bh-tension)" /><circle className="ring" cx={p.c.x} cy={p.c.y} r={p.ring} />
                     {i === 0 && j === 0 ? <text className="bench-tension-label" x={calyx.TENSION_LABEL.x} y={calyx.TENSION_LABEL.y} textAnchor="start">{v.rule} · {t("bench.violated").toUpperCase()}</text> : null}
                   </g>); }))}
+                <g className="bench-stream" aria-hidden="true">
+                  {calyx.conduits().map((c0) => <g key={c0.id} className={`bench-conduit space-${c0.space.toLowerCase()}`} data-conduit={c0.id}>
+                    <path className="glow" d={c0.d} /><path className="core" d={c0.d} /></g>)}
+                </g>
                 {(["A", "O", "R"] as K[]).map((kk) => <Organ key={kk} k={kk} l={l} psi={psi(kk)} />)}
                 {z1 ? (["A", "O", "R"] as K[]).map((kk) => {
-                  const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at);
+                  const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at, calyx.LOBE[kk]);
                   const v = kk === "A" ? z1.a ?? "—" : kk === "O" ? (z1.o?.value ?? t(z1.o?.status === "UNKNOWN" || !z1.o ? "obs.unknown" : "app.na")) : (z1.r?.value ?? "—");
                   return (<g key={kk} className="bench-slot"><rect x={p.box.x} y={p.box.y} width={p.box.w} height={p.box.h} />
                     <text className="v" x={p.value.x} y={p.value.y} textAnchor="middle">{v}</text><text className="n" x={p.note.x} y={p.note.y} textAnchor="middle">{t("bench.slot")}</text></g>);

@@ -2,7 +2,7 @@
 
 ## Visuelle Manifestation M1 (Branch `review/lnsfe-visual`, Addendum v1.2.1)
 
-Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: **P1–P4 erledigt, Gate bestanden** (1155/0/0, `lnsfe-visual-cp4`). Offen: D3-Endwerte aus der Lupe, M2–M5, Z2, Anziehung ≤ 8 px.
+Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: **P1–P5 erledigt** (P5: Licht, Körper, Kelch-Strom, DEC-09 nur am Rand; Gate `lnsfe-visual-cp5`). Offen: D3-Endwerte aus der Lupe, M2–M5, Z2, Anziehung ≤ 8 px.
 
 ## Organismische GUI (Branch `feature/living-nsfe`, ADR-0009)
 

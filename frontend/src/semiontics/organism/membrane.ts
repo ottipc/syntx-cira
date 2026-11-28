@@ -48,18 +48,20 @@ export function insideContour(p: MembranePlan, q: Pt): boolean {
 
 /** Membrane in pixel space: the field is evaluated in units of `unit` px (addendum D2: unit = cell pitch; σ, λ unit-free);
  *  returns the plan and the smooth contour as an SVG path with its gaps left open. */
-export function membranePx(members: readonly MemberBox[], others: readonly MemberBox[], unit: number, a = 0.3): { plan: MembranePlan; d: string } {
+export function membranePx(members: readonly MemberBox[], others: readonly MemberBox[], unit: number, a = 0.3): { plan: MembranePlan; d: string; body: string } {
   const s = (m: MemberBox): MemberBox => ({ ...m, at: { x: m.at.x / unit, y: m.at.y / unit }, r: m.r / unit });
   const plan = membranePlan(members.map(s), others.map(s), a);
-  if (!plan.draw) return { plan, d: "" };
+  if (!plan.draw) return { plan, d: "", body: "" };
   const inGap = (ang: number) => plan.gaps.some(([lo, hi]) => { const w = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     const t = w(ang - lo); return t <= w(hi - lo); });
   const n = plan.radii.length, P = plan.radii.map((r, k) => { const ang = (2 * Math.PI * k) / n;
     return { x: (plan.centroid.x + r * Math.cos(ang)) * unit, y: (plan.centroid.y + r * Math.sin(ang)) * unit, gap: inGap(ang) }; });
   const seg = (i: number) => { const p0 = P[(i - 1 + n) % n]!, p1 = P[i]!, p2 = P[(i + 1) % n]!, p3 = P[(i + 2) % n]!;
     return `C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} `; };
+  // body: the closed contour (tissue, filled); d: the skin, open where open signs sit (9.6.3)
+  let body = `M ${P[0]!.x.toFixed(1)} ${P[0]!.y.toFixed(1)} `; for (let i = 0; i < n; i++) body += seg(i); body += "Z";
+  if (!P.some((p) => p.gap)) return { plan, d: body, body };
   let d = "";
-  if (!P.some((p) => p.gap)) { d = `M ${P[0]!.x.toFixed(1)} ${P[0]!.y.toFixed(1)} `; for (let i = 0; i < n; i++) d += seg(i); return { plan, d: `${d}Z` }; }
   const start = P.findIndex((p) => p.gap);
   let pen = false;
   for (let k = 1; k <= n; k++) {
@@ -68,5 +70,5 @@ export function membranePx(members: readonly MemberBox[], others: readonly Membe
     if (!pen) { d += `M ${P[i]!.x.toFixed(1)} ${P[i]!.y.toFixed(1)} `; pen = true; }
     d += seg(i);
   }
-  return { plan, d: d.trim() };
+  return { plan, d: d.trim(), body };
 }

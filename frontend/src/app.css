@@ -669,7 +669,7 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .bench-tick { cursor: pointer; } .bench-tick circle { fill: var(--surface-block); stroke: var(--ink-2); stroke-width: 1.2; }
 .bench-tick.now circle { fill: var(--ink-1); } .bench-tick text { font-family: var(--font-mono); font-size: var(--bp-9); fill: var(--ink-3); } .bench-tick.now text { fill: var(--ink-1); }
 .bench-chain { fill: none; stroke: var(--col-border-strong); stroke-width: 1.5; }
-.bench-field circle { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
+.bench-field circle:not(.body) { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
 .bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.25; }
 .bench-field.gate circle:not(.inner) { stroke: var(--col-eval-violation); stroke-width: 1.8; }
 .bench-field-id { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--ink-1); }
@@ -726,3 +726,32 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 /* clock: pause and suspension freeze, test mode and reduced motion show the still form (LF-03) */
 .shell:not([data-organism-clock="RUNNING"]) .living-bench .anim, .shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-membrane { animation-play-state: paused; }
 .shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench :is(.anim, .bench-membrane, .bench-skin-glow) { animation: none; }
+/* M1 · light, bodies and stream (addendum v1.2.1): the heart is the only light source; bodies are lit toward it; the
+   Kelch-Strom runs on quiet lanes along the declared relations; DEC-09 only at the outer edge (2–3 %). */
+.living-bench .bench-ground { opacity: 0.03; }
+.bench-canvas .g-space-a { stop-color: var(--col-space-actual); } .bench-canvas .g-space-o { stop-color: var(--col-space-observed); }
+.bench-canvas .g-space-r { stop-color: var(--col-space-reconstructed); }
+.bench-canvas .g-tint-a { stop-color: var(--tint-a); } .bench-canvas .g-tint-o { stop-color: var(--tint-o); } .bench-canvas .g-tint-r { stop-color: var(--tint-r); }
+.bench-canvas .g-void { stop-color: var(--col-surface-void); } .bench-canvas .g-surface { stop-color: var(--surface-block); }
+.bench-vignette { pointer-events: none; }
+.bench-field circle.body { stroke: var(--col-brand-core); stroke-opacity: 0.38; stroke-width: 1.2; filter: url(#bh-glow); }
+.bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.22; stroke-dasharray: 2 4; }
+.bench-field.gate circle.body { stroke: var(--col-eval-violation); stroke-opacity: 0.9; stroke-width: 1.8; }
+.bench-field .bench-field-id { font-size: var(--bp-13); }
+.bench-conduit path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bench-conduit .core { stroke-width: 1.6; stroke-opacity: 0.6; }
+.bench-conduit .glow { stroke-width: 7; stroke-opacity: 0.12; filter: url(#bh-soft); }
+.bench-conduit.space-a path { stroke: var(--col-space-actual); } .bench-conduit.space-o path { stroke: var(--col-space-observed); }
+.bench-conduit.space-r path { stroke: var(--col-space-reconstructed); }
+.lobe-a .bench-membrane { fill: url(#bh-lit-A); } .lobe-o .bench-membrane { fill: url(#bh-lit-O); } .lobe-r .bench-membrane { fill: url(#bh-lit-R); }
+.living-bench .bench-membrane { fill-opacity: 1; stroke-width: 1.5; stroke-opacity: 0.9; }
+.lobe-a .bench-membrane { stroke: var(--col-space-actual); } .lobe-o .bench-membrane { stroke: var(--col-space-observed); } .lobe-r .bench-membrane { stroke: var(--col-space-reconstructed); }
+.living-bench .bench-skin-glow { stroke-width: 16; stroke-opacity: 0.2; }
+@keyframes vital-membrane { 0%, 100% { transform: scale(1); opacity: 0.82; } 50% { transform: scale(calc(1 + var(--manifest-amp) * 0.25)); opacity: 1; } }
+.living-bench .bench-lobe-title { font-size: var(--bp-12); }
+.living-bench .bench-tension .ring { stroke-width: 2; }
+.living-bench .bench-lobe .bench-membrane { fill: none; }
+.living-bench .lobe-a .bench-organ-body { fill: url(#bh-lit-A); } .living-bench .lobe-o .bench-organ-body { fill: url(#bh-lit-O); } .living-bench .lobe-r .bench-organ-body { fill: url(#bh-lit-R); }
+.living-bench .bench-lobe .bench-organ-body { stroke: none; opacity: 0.92; }
+.bench-field-arc { fill: none; stroke: none; }
+.living-bench .bench-field-name { font-size: var(--bp-9_5); letter-spacing: 0.04em; fill: var(--ink-2); paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 3; }

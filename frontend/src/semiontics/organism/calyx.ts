@@ -5,9 +5,12 @@ import type { P2 } from "./potential";
 
 export const STAGE = { x: 360, y: 66, w: 1200, h: 1000 } as const;
 export const HEART: P2 = { x: 960, y: 505 };
-export const RING_R = 168, ARC_R = 330, CELL = 38, PITCH = { x: 54, y: 52 } as const;
+export const RING_R = 180, ARC_R = 330, CELL = 26, PITCH = { x: 48, y: 48 } as const;
+/** Field bodies (VX spheres), organ orbit and organ radius: one heart, one orbit, three bodies (15.3). */
+export const FIELD_BODY = 40, ORGAN_ORBIT = 420, ORGAN_R = 125, ORGAN_ANGLES = { A: 165, O: 90, R: 15 } as const;
 /** Fixed places (15.3): Ω_A left, Ω_O bottom, Ω_R right — the same for every experiment. */
-export const LOBE: Readonly<Record<"A" | "O" | "R", P2>> = { A: { x: 598, y: 642 }, O: { x: 960, y: 884 }, R: { x: 1322, y: 642 } };
+export const LOBE: Readonly<Record<"A" | "O" | "R", P2>> = { A: { x: 960 + 420 * Math.cos((165 * Math.PI) / 180), y: 505 + 420 * Math.sin((165 * Math.PI) / 180) },
+  O: { x: 960, y: 925 }, R: { x: 960 + 420 * Math.cos((15 * Math.PI) / 180), y: 505 + 420 * Math.sin((15 * Math.PI) / 180) } };
 /** F01…F07 around the heart; F04 (observation) sits in the wall as the only window. */
 export const FIELD_ANGLES = [150, 188, 226, 268, 312, 352, 30] as const;
 export const WALLS = [{ a: 269.5, r1: 150, r2: 365 }, { a: 127, r1: 150, r2: 392 }] as const;
@@ -18,14 +21,14 @@ export const polar = (a: number, r: number, c: P2 = HEART): P2 => ({ x: c.x + r 
 export function fieldRing(ids: readonly string[]): { id: string; at: P2; label: P2; anchor: "start" | "middle" | "end" }[] {
   return ids.slice(0, 7).map((id, i) => {
     const a = FIELD_ANGLES[i]!, c = Math.cos((a * Math.PI) / 180);
-    return { id, at: polar(a, RING_R), label: polar(a, RING_R + 44), anchor: Math.abs(c) < 0.35 ? "middle" : c > 0 ? "start" : "end" };
+    return { id, at: polar(a, RING_R), label: polar(a, RING_R + FIELD_BODY + 18), anchor: Math.abs(c) < 0.35 ? "middle" : c > 0 ? "start" : "end" };
   });
 }
 /** Ring chain segments (cascade order F01 → F07) as arcs between neighbours. */
 export function ringChain(): string[] {
   return FIELD_ANGLES.slice(0, 6).map((a, i) => {
     let b: number = FIELD_ANGLES[i + 1]!; if (b < a) b += 360;
-    const p = polar(a + 8, RING_R), q = polar(b - 8, RING_R);
+    const p = polar(a + 14, RING_R), q = polar(b - 14, RING_R);
     return `M ${p.x.toFixed(1)} ${p.y.toFixed(1)} A ${RING_R} ${RING_R} 0 0 1 ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
   });
 }
@@ -42,13 +45,11 @@ export function wallLines(): { x1: number; y1: number; x2: number; y2: number }[
 }
 export const wallEnd = (): P2 => polar(WALLS[1].a, WALLS[1].r2 + 6);
 
-/** Cell sites of a lobe: rows 3·4·3 (then alternating 4·5) in id order, centred on the lobe. */
+/** Cell sites of an organ: Vogel phyllotaxis (golden angle) from the centre outward in id order — growth, not a grid.
+ *  Nearest neighbours ≈ √π·c = PITCH apart (D2 unit). */
 export function cellSites(space: "A" | "O" | "R", n: number): P2[] {
-  const rows: number[] = [];
-  for (let left = n, k = 0; left > 0; k++) { const r = Math.min(left, n <= 10 ? [3, 4, 3][k % 3]! : [4, 5][k % 2]!); rows.push(r); left -= r; }
-  const c = LOBE[space], out: P2[] = [], y0 = c.y + 18 - ((rows.length - 1) * PITCH.y) / 2;
-  rows.forEach((r, k) => { for (let i = 0; i < r; i++) out.push({ x: c.x + (i - (r - 1) / 2) * PITCH.x, y: y0 + k * PITCH.y }); });
-  return out;
+  const c = LOBE[space], k0 = PITCH.x / Math.sqrt(Math.PI), g = Math.PI * (3 - Math.sqrt(5));
+  return Array.from({ length: n }, (_, k) => { const r = k0 * Math.sqrt(k + 0.5), a = k * g - Math.PI / 2; return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }; });
 }
 /** Register silhouettes (11.11): Ω_A sharp square, Ω_O chamfered, Ω_R octagon. */
 export function cellPath(space: "A" | "O" | "R", p: P2, s: number = CELL): string {
@@ -80,12 +81,11 @@ export function particles(occupied: readonly Rect[], seed = 7, n = 46, margin = 
 /** Occupied rectangles of M1 (texts, cells, bodies, panels of the stage) — decor stays out (R10). */
 export function occupancy(): Rect[] {
   const box = (p: P2, w: number, h: number): Rect => ({ x: p.x - w / 2, y: p.y - h / 2, w, h });
-  const r: Rect[] = [box(HEART, 240, 260)];
-  for (const k of ["A", "O", "R"] as const) r.push(box({ x: LOBE[k].x, y: LOBE[k].y + 18 }, 330, 280), box({ x: LOBE[k].x, y: LOBE[k].y - 130 }, 420, 60));
-  r.push(box({ x: LOBE.O.x + 260, y: LOBE.O.y }, 300, 60));
-  FIELD_ANGLES.forEach((a) => { r.push(box(polar(a, RING_R), 70, 70), box(polar(a, RING_R + 44), 200, 30)); });
+  const r: Rect[] = [box(HEART, 260, 280)];
+  for (const k of ["A", "O", "R"] as const) r.push(box(LOBE[k], 2 * ORGAN_R + 30, 2 * ORGAN_R + 30), box({ x: LOBE[k].x, y: LOBE[k].y + (k === "O" ? -ORGAN_R - 14 : ORGAN_R + 28) }, 360, 44));
+  FIELD_ANGLES.forEach((a) => { r.push(box(polar(a, RING_R), 2 * FIELD_BODY + 20, 2 * FIELD_BODY + 20), box(polar(a, RING_R + FIELD_BODY + 18), 200, 30)); });
   for (let i = 0; i < 9; i++) r.push(box(polar(ARC_A0 + ARC_STEP * i, ARC_R + 10), 130, 50));
-  r.push({ x: 380, y: 130, w: 240, h: 200 }, { x: 380, y: 880, w: 420, h: 190 }, { x: 1160, y: 900, w: 400, h: 160 }, box(wallEnd(), 260, 50));
+  r.push({ x: 380, y: 130, w: 240, h: 200 }, { x: 380, y: 880, w: 420, h: 190 }, { x: 1180, y: 920, w: 380, h: 150 }, box(wallEnd(), 260, 50));
   return r;
 }
 
@@ -97,12 +97,14 @@ export function cellGeom(space: "A" | "O" | "R", at: P2): CellGeom {
   return { face: cellPath(space, at), halo: cellPath(space, at, CELL + 10), hatch: cellPath(space, at, CELL - 4), mark: cellPath(space, at, CELL + 18),
     glyph: { x: at.x, y: at.y + 4 }, id: { x: at.x, y: at.y + CELL / 2 + 11 } };
 }
-export interface OrganGeom { sites: P2[]; others: P2[]; r: number; title: P2 & { anchor: "start" | "end" }; sub: P2; frame: Rect }
+export interface OrganGeom { sites: P2[]; others: P2[]; r: number; title: P2 & { anchor: "start" | "middle" | "end" }; sub: P2; frame: Rect }
 /** One organ: cell sites, the other organs' sites (non-members), sign-area radius (half diagonal + g_min), title, frame. */
 export function organGeom(space: "A" | "O" | "R", counts: Readonly<Record<"A" | "O" | "R", number>>): OrganGeom {
   const c = LOBE[space], others = (["A", "O", "R"] as const).filter((k) => k !== space).flatMap((k) => cellSites(k, counts[k]));
-  const title = space === "O" ? { x: c.x + 172, y: c.y - 6, anchor: "start" as const } : space === "A" ? { x: c.x - 150, y: c.y - 146, anchor: "start" as const } : { x: c.x + 142, y: c.y - 146, anchor: "end" as const };
-  return { sites: cellSites(space, counts[space]), others, r: (CELL / 2) * Math.SQRT2 + 3, title, sub: { x: title.x, y: title.y + 16 }, frame: { x: c.x - 150, y: c.y - 110, w: 300, h: 260 } };
+  // titles outside the tissue: A/R above the body, Ω_O on its right shoulder (the stream enters O from above)
+  const title = space === "O" ? { x: c.x + ORGAN_R - 18, y: c.y - ORGAN_R + 12, anchor: "start" as const } : { x: c.x, y: c.y - ORGAN_R - 18, anchor: "middle" as const };
+  const sub = space === "O" ? { x: title.x, y: title.y + 16 } : { x: c.x, y: c.y + ORGAN_R + 22 };
+  return { sites: cellSites(space, counts[space]), others, r: (CELL / 2) * Math.SQRT2 + 3, title, sub, frame: { x: c.x - ORGAN_R, y: c.y - ORGAN_R, w: 2 * ORGAN_R, h: 2 * ORGAN_R } };
 }
 export const HEART_GEOM = { glow: 230, core: 74, ring: 88, emblem: { x: HEART.x - 62, y: HEART.y - 64, w: 124, h: 124 }, caption: { x: HEART.x, y: HEART.y + 105 } } as const;
 export const ARC_KICKER: P2 = { x: polar(232, 300).x + 6, y: polar(232, 300).y + 8 };
@@ -112,26 +114,66 @@ export function ticks(first: number, last: number, now: number): { tick: number;
   return s.points.map((p, i) => ({ tick: first + i, label: `t${first + i}`, at: p, text: { x: p.x + 9, y: p.y + 4 }, r: first + i === now ? 6 : 4, now: first + i === now }));
 }
 export const spiralPath = (first: number, last: number): string => spiral(last - first + 1).path;
-export function ringGeom(ids: readonly string[]): { id: string; label: string; at: P2; name: P2; anchor: "start" | "middle" | "end"; gate: boolean; idAt: P2 }[] {
-  return fieldRing(ids).map((q, i) => ({ id: q.id, label: q.id.slice(6).toUpperCase(), at: q.at, gate: i === 3, idAt: { x: q.at.x, y: q.at.y + 4 },
+/** Label path of a field body: an arc around the body's outer side, always read left to right (upper half clockwise on
+ *  the baseline radius, lower half counter-clockwise one glyph height further out), staying inside the inner stream lane. */
+export function fieldArc(at: P2, deg: number): string {
+  const up = Math.sin((deg * Math.PI) / 180) < 0, r = up ? FIELD_BODY + 6 : FIELD_BODY + 13;
+  const pt = (a: number) => { const t = (a * Math.PI) / 180; return `${(at.x + r * Math.cos(t)).toFixed(1)} ${(at.y + r * Math.sin(t)).toFixed(1)}`; };
+  return up ? `M ${pt(deg - 88)} A ${r} ${r} 0 0 1 ${pt(deg + 88)}` : `M ${pt(deg + 88)} A ${r} ${r} 0 0 0 ${pt(deg - 88)}`;
+}
+export function ringGeom(ids: readonly string[]): { id: string; label: string; at: P2; name: P2; anchor: "start" | "middle" | "end"; gate: boolean; idAt: P2; arc: string }[] {
+  return fieldRing(ids).map((q, i) => ({ id: q.id, label: q.id.slice(6).toUpperCase(), at: q.at, gate: i === 3, idAt: { x: q.at.x, y: q.at.y + 4 }, arc: fieldArc(q.at, FIELD_ANGLES[i]!),
     name: i === 3 ? { x: q.label.x - 14, y: q.label.y + 3 } : { x: q.label.x, y: q.label.y + 3 }, anchor: i === 3 ? "end" : q.anchor }));
 }
 export const WALL_LABEL = { title: { x: wallEnd().x - 6, y: wallEnd().y + 16 }, sub: { x: wallEnd().x - 6, y: wallEnd().y + 30 } } as const;
 /** One label for the violated rules, under the Ω_A title (outside the tissue). */
-export const TENSION_LABEL: P2 = { x: LOBE.A.x - 150, y: LOBE.A.y - 114 };
+export const TENSION_LABEL: P2 = { x: LOBE.A.x, y: LOBE.A.y + ORGAN_R + 38 };
 export const tensionGeom = (p: P2) => ({ c: p, field: 48, ring: 33, label: { x: p.x, y: p.y - 40 } });
-export const slotGeom = (p: P2) => ({ box: { x: p.x - 58, y: p.y + 34, w: 116, h: 30 }, value: { x: p.x, y: p.y + 48 }, note: { x: p.x, y: p.y + 60 } });
+/** Z1 slot of the focused sign: outside its organ, on the ray from the organ centre through the sign (no sign is covered). */
+export function slotGeom(p: P2, c: P2) {
+  const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1, q = { x: c.x + (dx / d) * (ORGAN_R + 66), y: c.y + (dy / d) * (ORGAN_R + 24) };
+  return { box: { x: q.x - 58, y: q.y - 15, w: 116, h: 30 }, value: { x: q.x, y: q.y - 1 }, note: { x: q.x, y: q.y + 11 } };
+}
 export function bandGeom(i: number, value: number | null) {
   const x = 392 + i * 124 + (i === 2 ? 18 : 0), v = Math.max(0, Math.min(1, value ?? 0));
   return { box: { x, y: 918, w: 112, h: 74 }, id: { x: x + 8, y: 932 }, name: { x: x + 8, y: 945 }, frac: { x: x + 8, y: 963 }, dec: { x: x + 66, y: 963 },
     track: { x: x + 8, y: 974, w: 96, h: 3 }, fill: { x: x + 8, y: 974, w: 96 * v, h: 3 } };
 }
 export const BRIDGE = { kicker: { x: 392, y: 906 }, bracket: "M 392 1002 V 1008 H 628 V 1002", note: { x: 510, y: 1020 } } as const;
-export const PERIPHERY = { kicker: { x: 1176, y: 928 }, seal: { x: 1176, y: 940, w: 40, h: 40 }, t1: { x: 1228, y: 955 }, t2: { x: 1228, y: 971 },
-  boundary: { x: 1176, y: 992, w: 40, h: 40 }, t3: { x: 1228, y: 1008 } } as const;
+export const PERIPHERY = { kicker: { x: 1196, y: 948 }, seal: { x: 1196, y: 960, w: 40, h: 40 }, t1: { x: 1248, y: 975 }, t2: { x: 1248, y: 991 },
+  boundary: { x: 1196, y: 1010, w: 40, h: 40 }, t3: { x: 1248, y: 1026 } } as const;
 export const VIEWBOX = `${STAGE.x} ${STAGE.y} ${STAGE.w} ${STAGE.h}`;
 /** Decor particles with a twinkle-phase class (six fixed phases; no inline style). */
 export const decor = () => particles(occupancy()).map((p, i) => ({ ...p, cls: `tw-${i % 6}` }));
-export const ORBITS = [118, 240, 330, 430, 520] as const;
+export const ORBITS = [118, 330, 420, 540] as const;
 export const OMEGA = "Ω";
 export const decText = (v: number | null): string => (v === null ? "" : `= ${v.toFixed(3)}`);
+
+// ---- light and stream (one source, declared relations only) ------------------------------------------------------
+/** Light from the heart (the only source): focal point of a body's radial gradient, shifted toward the heart. */
+export function litFocus(c: P2): { fx: number; fy: number } {
+  const dx = HEART.x - c.x, dy = HEART.y - c.y, d = Math.hypot(dx, dy) || 1;
+  return { fx: 0.5 + (0.32 * dx) / d, fy: 0.5 + (0.32 * dy) / d };
+}
+export const FIELD_GEOM = { r: FIELD_BODY, inner: FIELD_BODY - 8 } as const;
+export interface Conduit { id: string; from: string; to: string; space: "A" | "O" | "R"; lane: number; a1: number; a2: number; d: string; crossesWall: boolean }
+const LANES = { inner: 240, mid: 260, outer: 280 } as const;
+/** The Kelch-Strom (15.4): only the declared pipeline relations — F03 emulates Ω_A, Ω_A reaches Ω_O only through the F04
+ *  window, Ω_O feeds F05, F05 reconstructs Ω_R. Concentric lanes between the field ring and the organ orbit; the wall is
+ *  crossed only at the F04 gate. Angles in degrees, clockwise sweep when a2 > a1. */
+export const STREAM: readonly Omit<Conduit, "d" | "crossesWall">[] = [
+  { id: "F03>A", from: "F03", to: "A", space: "A", lane: LANES.inner, a1: 226, a2: 165 },
+  { id: "A>F04", from: "A", to: "F04", space: "A", lane: LANES.mid, a1: 165, a2: 268 },
+  { id: "F04>O", from: "F04", to: "O", space: "O", lane: LANES.mid, a1: 268, a2: 450 },
+  { id: "O>F05", from: "O", to: "F05", space: "O", lane: LANES.outer, a1: 450, a2: 312 },
+  { id: "F05>R", from: "F05", to: "R", space: "R", lane: LANES.inner, a1: 312, a2: 375 },
+];
+const edgeR = (end: string) => (end.length === 1 ? ORGAN_ORBIT - ORGAN_R : RING_R + FIELD_BODY);
+export function conduits(): Conduit[] {
+  return STREAM.map((c) => {
+    const p0 = polar(c.a1, edgeR(c.from)), p1 = polar(c.a1, c.lane), p2 = polar(c.a2, c.lane), p3 = polar(c.a2, edgeR(c.to));
+    const sweep = c.a2 > c.a1 ? 1 : 0, large = Math.abs(c.a2 - c.a1) > 180 ? 1 : 0, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+    const lo = Math.min(c.a1, c.a2), hi = Math.max(c.a1, c.a2), inArc = (w: number) => [w, w + 360, w - 360].some((x) => x > lo && x < hi);
+    return { ...c, d: `M ${f(p0)} L ${f(p1)} A ${c.lane} ${c.lane} 0 ${large} ${sweep} ${f(p2)} L ${f(p3)}`, crossesWall: WALLS.some((w) => inArc(w.a)) };
+  });
+}
