@@ -7,7 +7,7 @@ export const STAGE = { x: 360, y: 66, w: 1200, h: 1000 } as const;
 export const HEART: P2 = { x: 960, y: 505 };
 export const RING_R = 180, ARC_R = 330, CELL = 26, PITCH = { x: 48, y: 48 } as const;
 /** Field bodies (VX spheres), organ orbit and organ radius: one heart, one orbit, three bodies (15.3). */
-export const FIELD_BODY = 40, ORGAN_ORBIT = 420, ORGAN_R = 125, ORGAN_ANGLES = { A: 165, O: 90, R: 15 } as const;
+export const FIELD_BODY = 44, ORGAN_ORBIT = 420, ORGAN_R = 125, ORGAN_ANGLES = { A: 165, O: 90, R: 15 } as const;
 /** Fixed places (15.3): Ω_A left, Ω_O bottom, Ω_R right — the same for every experiment. */
 export const LOBE: Readonly<Record<"A" | "O" | "R", P2>> = { A: { x: 960 + 420 * Math.cos((165 * Math.PI) / 180), y: 505 + 420 * Math.sin((165 * Math.PI) / 180) },
   O: { x: 960, y: 925 }, R: { x: 960 + 420 * Math.cos((15 * Math.PI) / 180), y: 505 + 420 * Math.sin((15 * Math.PI) / 180) } };
@@ -82,7 +82,7 @@ export function particles(occupied: readonly Rect[], seed = 7, n = 46, margin = 
 export function occupancy(): Rect[] {
   const box = (p: P2, w: number, h: number): Rect => ({ x: p.x - w / 2, y: p.y - h / 2, w, h });
   const r: Rect[] = [box(HEART, 260, 280)];
-  for (const k of ["A", "O", "R"] as const) r.push(box(LOBE[k], 2 * ORGAN_R + 30, 2 * ORGAN_R + 30), box({ x: LOBE[k].x, y: LOBE[k].y + (k === "O" ? -ORGAN_R - 14 : ORGAN_R + 28) }, 360, 44));
+  for (const k of ["A", "O", "R"] as const) r.push(box(LOBE[k], 2 * ORGAN_R + 30, 2 * ORGAN_R + 30), box({ x: LOBE[k].x, y: LOBE[k].y + (k === "O" ? -ORGAN_R - 14 : ORGAN_R + 41) }, 360, 44));
   FIELD_ANGLES.forEach((a) => { r.push(box(polar(a, RING_R), 2 * FIELD_BODY + 20, 2 * FIELD_BODY + 20), box(polar(a, RING_R + FIELD_BODY + 18), 200, 30)); });
   for (let i = 0; i < 9; i++) r.push(box(polar(ARC_A0 + ARC_STEP * i, ARC_R + 10), 130, 50));
   r.push({ x: 380, y: 130, w: 240, h: 200 }, { x: 380, y: 880, w: 420, h: 190 }, { x: 1180, y: 920, w: 380, h: 150 }, box(wallEnd(), 260, 50));
@@ -103,11 +103,12 @@ export function organGeom(space: "A" | "O" | "R", counts: Readonly<Record<"A" | 
   const c = LOBE[space], others = (["A", "O", "R"] as const).filter((k) => k !== space).flatMap((k) => cellSites(k, counts[k]));
   // titles outside the tissue: A/R above the body, Ω_O on its right shoulder (the stream enters O from above)
   const title = space === "O" ? { x: c.x + ORGAN_R - 18, y: c.y - ORGAN_R + 12, anchor: "start" as const } : { x: c.x, y: c.y - ORGAN_R - 18, anchor: "middle" as const };
-  const sub = space === "O" ? { x: title.x, y: title.y + 16 } : { x: c.x, y: c.y + ORGAN_R + 22 };
+  const sub = space === "O" ? { x: title.x, y: title.y + 16 } : { x: c.x, y: c.y + ORGAN_R + 35 };
   return { sites: cellSites(space, counts[space]), others, r: (CELL / 2) * Math.SQRT2 + 3, title, sub, frame: { x: c.x - ORGAN_R, y: c.y - ORGAN_R, w: 2 * ORGAN_R, h: 2 * ORGAN_R } };
 }
 export const HEART_GEOM = { glow: 230, core: 74, ring: 88, emblem: { x: HEART.x - 62, y: HEART.y - 64, w: 124, h: 124 }, caption: { x: HEART.x, y: HEART.y + 105 } } as const;
-export const ARC_KICKER: P2 = { x: polar(232, 300).x + 6, y: polar(232, 300).y + 8 };
+/** Kicker of the process arc: left of its start, outside the stream lanes and clear of the field labels. */
+export const ARC_KICKER: P2 = { x: 535, y: polar(212, 300).y };
 export const TIME_KICKER: P2 = { x: 435, y: 155 };
 export function ticks(first: number, last: number, now: number): { tick: number; label: string; at: P2; text: P2; r: number; now: boolean }[] {
   const s = spiral(last - first + 1);
@@ -127,11 +128,15 @@ export function ringGeom(ids: readonly string[]): { id: string; label: string; a
 }
 export const WALL_LABEL = { title: { x: wallEnd().x - 6, y: wallEnd().y + 16 }, sub: { x: wallEnd().x - 6, y: wallEnd().y + 30 } } as const;
 /** One label for the violated rules, under the Ω_A title (outside the tissue). */
-export const TENSION_LABEL: P2 = { x: LOBE.A.x, y: LOBE.A.y + ORGAN_R + 38 };
-export const tensionGeom = (p: P2) => ({ c: p, field: 48, ring: 33, label: { x: p.x, y: p.y - 40 } });
+export const TENSION_LABEL: P2 = { x: LOBE.A.x, y: LOBE.A.y + ORGAN_R + 53 };
+export const tensionGeom = (p: P2) => ({ c: p, field: 56, ring: 30, label: { x: p.x, y: p.y - 40 } });
 /** Z1 slot of the focused sign: outside its organ, on the ray from the organ centre through the sign (no sign is covered). */
-export function slotGeom(p: P2, c: P2) {
-  const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1, q = { x: c.x + (dx / d) * (ORGAN_R + 66), y: c.y + (dy / d) * (ORGAN_R + 24) };
+export function slotGeom(p: P2, space: "A" | "O" | "R") {
+  // Ω_O sits between bridge and periphery: its slot has one fixed place on the right shoulder, under the title
+  const c = LOBE[space], dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1;
+  const ray = space === "O" ? { x: c.x + ORGAN_R + 66, y: c.y - ORGAN_R + 76 } : { x: c.x + (dx / d) * (ORGAN_R + 66), y: c.y + Math.abs(dy / d) * (ORGAN_R + 24) };
+  // the title sits above: slots of Ω_A/Ω_R stay in the lower half; at the stage edge the slot slides to the lower shoulder
+  const x = Math.min(Math.max(ray.x, STAGE.x + 62), STAGE.x + STAGE.w - 62), q = { x, y: Math.abs(x - ray.x) > 0.5 ? c.y + ORGAN_R - 9 : ray.y };
   return { box: { x: q.x - 58, y: q.y - 15, w: 116, h: 30 }, value: { x: q.x, y: q.y - 1 }, note: { x: q.x, y: q.y + 11 } };
 }
 export function bandGeom(i: number, value: number | null) {
@@ -156,12 +161,12 @@ export function litFocus(c: P2): { fx: number; fy: number } {
   return { fx: 0.5 + (0.32 * dx) / d, fy: 0.5 + (0.32 * dy) / d };
 }
 export const FIELD_GEOM = { r: FIELD_BODY, inner: FIELD_BODY - 8 } as const;
-export interface Conduit { id: string; from: string; to: string; space: "A" | "O" | "R"; lane: number; a1: number; a2: number; d: string; crossesWall: boolean }
-const LANES = { inner: 240, mid: 260, outer: 280 } as const;
+export interface Conduit { id: string; from: string; to: string; space: "A" | "O" | "R"; lane: number; a1: number; a2: number; d: string; crossesWall: boolean; segs: string[] }
+export const LANES = { inner: 244, mid: 263, outer: 282 } as const;
 /** The Kelch-Strom (15.4): only the declared pipeline relations — F03 emulates Ω_A, Ω_A reaches Ω_O only through the F04
  *  window, Ω_O feeds F05, F05 reconstructs Ω_R. Concentric lanes between the field ring and the organ orbit; the wall is
  *  crossed only at the F04 gate. Angles in degrees, clockwise sweep when a2 > a1. */
-export const STREAM: readonly Omit<Conduit, "d" | "crossesWall">[] = [
+export const STREAM: readonly Omit<Conduit, "d" | "crossesWall" | "segs">[] = [
   { id: "F03>A", from: "F03", to: "A", space: "A", lane: LANES.inner, a1: 226, a2: 165 },
   { id: "A>F04", from: "A", to: "F04", space: "A", lane: LANES.mid, a1: 165, a2: 268 },
   { id: "F04>O", from: "F04", to: "O", space: "O", lane: LANES.mid, a1: 268, a2: 450 },
@@ -174,6 +179,26 @@ export function conduits(): Conduit[] {
     const p0 = polar(c.a1, edgeR(c.from)), p1 = polar(c.a1, c.lane), p2 = polar(c.a2, c.lane), p3 = polar(c.a2, edgeR(c.to));
     const sweep = c.a2 > c.a1 ? 1 : 0, large = Math.abs(c.a2 - c.a1) > 180 ? 1 : 0, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
     const lo = Math.min(c.a1, c.a2), hi = Math.max(c.a1, c.a2), inArc = (w: number) => [w, w + 360, w - 360].some((x) => x > lo && x < hi);
-    return { ...c, d: `M ${f(p0)} L ${f(p1)} A ${c.lane} ${c.lane} 0 ${large} ${sweep} ${f(p2)} L ${f(p3)}`, crossesWall: WALLS.some((w) => inArc(w.a)) };
+    const pm = polar((c.a1 + c.a2) / 2, c.lane), half = Math.abs(c.a2 - c.a1) / 2 > 180 ? 1 : 0;
+    const segs = [`M ${f(p0)} L ${f(p1)}`, `M ${f(p1)} A ${c.lane} ${c.lane} 0 ${half} ${sweep} ${f(pm)}`, `M ${f(pm)} A ${c.lane} ${c.lane} 0 ${half} ${sweep} ${f(p2)}`, `M ${f(p2)} L ${f(p3)}`];
+    return { ...c, d: `M ${f(p0)} L ${f(p1)} A ${c.lane} ${c.lane} 0 ${large} ${sweep} ${f(p2)} L ${f(p3)}`, crossesWall: WALLS.some((w) => inArc(w.a)), segs };
   });
+}
+
+/** Light wave of the Kelch-Strom (IC-28): pure opacity on the declared lanes, in the 14 s master period. The wave is anchored
+ *  to the breath of the conduit's organ — it arrives at the organ as it inhales (inflow) or leaves it then (outflow); each
+ *  of the four segments lags the previous by WAVE_STEP. Returns the phase (rad) per segment for data-vit-psi. */
+export const WAVE_STEP = 2 * Math.PI * 0.05;
+export function wavePsi(c: Pick<Conduit, "to" | "space">, organPsi: number): number[] {
+  const inflow = c.to === c.space, w = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  return [0, 1, 2, 3].map((k) => w(organPsi + (inflow ? k - 3 : k) * WAVE_STEP));
+}
+/** Label band of a field body: baseline radius and outer reach of its arc label (glyph height 9, descent 3). */
+export function fieldLabelReach(deg: number): number {
+  return Math.sin((deg * Math.PI) / 180) < 0 ? FIELD_BODY + 6 + 9 : FIELD_BODY + 13 + 3;
+}
+/** Usable arc length of a field label (±88° minus a 6° margin each side). */
+export function fieldArcLength(deg: number): number {
+  const r = Math.sin((deg * Math.PI) / 180) < 0 ? FIELD_BODY + 6 : FIELD_BODY + 13;
+  return (r * (2 * 82) * Math.PI) / 180;
 }

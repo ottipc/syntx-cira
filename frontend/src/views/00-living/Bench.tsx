@@ -118,11 +118,13 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   <filter id="bh-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
                   <filter id="bh-tissue" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="3" seed="9" /><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .94  0 0 0 0 .96  0 0 0 9 -4.6" /></filter>
                   {(["A", "O", "R"] as K[]).map((kk) => { const f = calyx.litFocus(calyx.LOBE[kk]); return (
-                    <radialGradient key={kk} id={`bh-lit-${kk}`} fx={f.fx} fy={f.fy} r=".62"><stop offset="0" className={`g-space-${kk.toLowerCase()}`} stopOpacity=".34" />
+                    <radialGradient key={kk} id={`bh-lit-${kk}`} fx={f.fx} fy={f.fy} r=".62"><stop offset="0" className={`g-space-${kk.toLowerCase()}`} stopOpacity=".5" />
                       <stop offset=".55" className={`g-tint-${kk.toLowerCase()}`} stopOpacity=".9" /><stop offset="1" className="g-void" stopOpacity=".95" /></radialGradient>); })}
                   {ring.map((q, i) => { const f = calyx.litFocus(q.at); return (
-                    <radialGradient key={q.id} id={`bh-lit-f${i}`} fx={f.fx} fy={f.fy} r=".7"><stop offset="0" className="g-brand" stopOpacity=".28" />
+                    <radialGradient key={q.id} id={`bh-lit-f${i}`} fx={f.fx} fy={f.fy} r=".7"><stop offset="0" className="g-brand" stopOpacity=".55" />
                       <stop offset=".6" className="g-surface" stopOpacity="1" /><stop offset="1" className="g-void" stopOpacity="1" /></radialGradient>); })}
+                  {ring.map((q, i) => { const f = calyx.litFocus(q.at); return (
+                    <radialGradient key={q.id} id={`bh-spec-f${i}`} cx={f.fx} cy={f.fy} r=".34"><stop offset="0" className="g-ink" stopOpacity=".5" /><stop offset="1" className="g-ink" stopOpacity="0" /></radialGradient>); })}
                   <radialGradient id="bh-vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" className="g-void" stopOpacity="0" /><stop offset="1" className="g-void" stopOpacity=".85" /></radialGradient>
                   <radialGradient id="bh-edge" cx=".5" cy=".45" r=".72"><stop offset=".78" stopColor="black" /><stop offset="1" stopColor="white" /></radialGradient>
                   <mask id="bh-edge-mask"><rect x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="url(#bh-edge)" /></mask>
@@ -158,26 +160,30 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 {ring.map((q) => (<g key={q.id} className={`bench-field${q.gate ? " gate" : ""}`} data-field={q.id}>
                   <circle className="body" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} fill={`url(#bh-lit-f${ring.indexOf(q)})`} />
                   <circle className="inner" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.inner} />
-                  <text className="bench-field-id" x={q.idAt.x} y={q.idAt.y} textAnchor="middle">{q.label}</text>
-                  <path id={`bh-farc-${q.label}`} className="bench-field-arc" d={q.arc} />
-                  <text className="bench-field-name"><textPath href={`#bh-farc-${q.label}`} startOffset="50%" textAnchor="middle">{t(q.gate ? "bench.window" : (`layer.${q.id.slice(6)}` as TermKey))}</textPath></text></g>))}
+                  <circle className="spec" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} fill={`url(#bh-spec-f${ring.indexOf(q)})`} />
+                  <text className="bench-field-id" x={q.idAt.x} y={q.idAt.y} textAnchor="middle">{q.label}</text></g>))}
                 <g className="bench-wall-group">
                   {calyx.wallLines().map((w, i) => <line key={i} className="bench-wall" {...(i === 0 ? semAttrs("SEM-019", "barrier") : {})} {...w} />)}
                   <text className="bench-wall-label" x={calyx.WALL_LABEL.title.x} y={calyx.WALL_LABEL.title.y} textAnchor="middle">{t("bench.barrier").toUpperCase()}</text>
                   <text className="bench-lobe-sub" x={calyx.WALL_LABEL.sub.x} y={calyx.WALL_LABEL.sub.y} textAnchor="middle"><OmegaTspans text={t("bench.barrier.sub")} /></text>
                 </g>
+                <g className="bench-field-names">
+                  {ring.map((q) => (<g key={q.id} data-field-name={q.id}><path id={`bh-farc-${q.label}`} className="bench-field-arc" d={q.arc} />
+                    <text className="bench-field-name"><textPath href={`#bh-farc-${q.label}`} startOffset="50%" textAnchor="middle">{t(`bench.field.${q.id.slice(6)}` as TermKey)}</textPath></text></g>))}
+                </g>
                 {tension.flatMap((v, j) => v.attrs.filter((q) => aSites.has(q)).map((q, i) => { const p = calyx.tensionGeom(aSites.get(q)!); return (
                   <g key={`${v.rule}${q}`} className="bench-tension" {...semAttrs("SEM-011", "rule.false")} data-rule={v.rule}>
                     <circle cx={p.c.x} cy={p.c.y} r={p.field} fill="url(#bh-tension)" /><circle className="ring" cx={p.c.x} cy={p.c.y} r={p.ring} />
-                    {i === 0 && j === 0 ? <text className="bench-tension-label" x={calyx.TENSION_LABEL.x} y={calyx.TENSION_LABEL.y} textAnchor="start">{v.rule} · {t("bench.violated").toUpperCase()}</text> : null}
+                    {i === 0 && j === 0 ? <text className="bench-tension-label" x={calyx.TENSION_LABEL.x} y={calyx.TENSION_LABEL.y} textAnchor="middle">{v.rule} · {t("bench.violated").toUpperCase()}</text> : null}
                   </g>); }))}
                 <g className="bench-stream" aria-hidden="true">
                   {calyx.conduits().map((c0) => <g key={c0.id} className={`bench-conduit space-${c0.space.toLowerCase()}`} data-conduit={c0.id}>
-                    <path className="glow" d={c0.d} /><path className="core" d={c0.d} /></g>)}
+                    <path className="glow" d={c0.d} /><path className="core" d={c0.d} />
+                    {calyx.wavePsi(c0, psi(c0.space)).map((w, j) => <g key={j} data-vit-psi={w.toFixed(6)}><path className="wave anim" d={c0.segs[j]} /></g>)}</g>)}
                 </g>
                 {(["A", "O", "R"] as K[]).map((kk) => <Organ key={kk} k={kk} l={l} psi={psi(kk)} />)}
                 {z1 ? (["A", "O", "R"] as K[]).map((kk) => {
-                  const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at, calyx.LOBE[kk]);
+                  const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at, kk);
                   const v = kk === "A" ? z1.a ?? "—" : kk === "O" ? (z1.o?.value ?? t(z1.o?.status === "UNKNOWN" || !z1.o ? "obs.unknown" : "app.na")) : (z1.r?.value ?? "—");
                   return (<g key={kk} className="bench-slot"><rect x={p.box.x} y={p.box.y} width={p.box.w} height={p.box.h} />
                     <text className="v" x={p.value.x} y={p.value.y} textAnchor="middle">{v}</text><text className="n" x={p.note.x} y={p.note.y} textAnchor="middle">{t("bench.slot")}</text></g>);

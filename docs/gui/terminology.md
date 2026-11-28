@@ -512,6 +512,13 @@
 | `bench.level` | ui | Motion level | Bewegungsstufe | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.clock.run` | ui | breathing | atmet | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.clock.still` | ui | at rest | ruht | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.field.f01` | ui | Topology | Topologie | View 00 M1 field body arc label (short form; full term in layer.f01) |
+| `bench.field.f02` | ui | Rules & roles | Regeln & Rollen | View 00 M1 field body arc label (short form; full term in layer.f02) |
+| `bench.field.f03` | ui | Emulator | Emulator | View 00 M1 field body arc label (short form; full term in layer.f03) |
+| `bench.field.f04` | ui | The only window | Einziges Fenster | View 00 M1 field body arc label (short form; full term in layer.f04) |
+| `bench.field.f05` | ui | Reconstruction | Rekonstruktion | View 00 M1 field body arc label (short form; full term in layer.f05) |
+| `bench.field.f06` | ui | Evaluation | Auswertung | View 00 M1 field body arc label (short form; full term in layer.f06) |
+| `bench.field.f07` | ui | Workspace | Arbeitsfläche | View 00 M1 field body arc label (short form; full term in layer.f07) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |

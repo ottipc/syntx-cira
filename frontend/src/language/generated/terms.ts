@@ -509,6 +509,13 @@ export type TermKey =
   | "bench.level"
   | "bench.clock.run"
   | "bench.clock.still"
+  | "bench.field.f01"
+  | "bench.field.f02"
+  | "bench.field.f03"
+  | "bench.field.f04"
+  | "bench.field.f05"
+  | "bench.field.f06"
+  | "bench.field.f07"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1055,6 +1062,13 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.level": { en: "Motion level", de: "Bewegungsstufe", params: [] },
   "bench.clock.run": { en: "breathing", de: "atmet", params: [] },
   "bench.clock.still": { en: "at rest", de: "ruht", params: [] },
+  "bench.field.f01": { en: "Topology", de: "Topologie", params: [] },
+  "bench.field.f02": { en: "Rules & roles", de: "Regeln & Rollen", params: [] },
+  "bench.field.f03": { en: "Emulator", de: "Emulator", params: [] },
+  "bench.field.f04": { en: "The only window", de: "Einziges Fenster", params: [] },
+  "bench.field.f05": { en: "Reconstruction", de: "Rekonstruktion", params: [] },
+  "bench.field.f06": { en: "Evaluation", de: "Auswertung", params: [] },
+  "bench.field.f07": { en: "Workspace", de: "Arbeitsfläche", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },

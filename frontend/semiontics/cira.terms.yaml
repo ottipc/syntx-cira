@@ -2604,6 +2604,41 @@ terms:
   en: 'at rest'
   de: 'ruht'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.field.f01
+  internal: ui
+  en: 'Topology'
+  de: 'Topologie'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f01)'
+- key: bench.field.f02
+  internal: ui
+  en: 'Rules & roles'
+  de: 'Regeln & Rollen'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f02)'
+- key: bench.field.f03
+  internal: ui
+  en: 'Emulator'
+  de: 'Emulator'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f03)'
+- key: bench.field.f04
+  internal: ui
+  en: 'The only window'
+  de: 'Einziges Fenster'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f04)'
+- key: bench.field.f05
+  internal: ui
+  en: 'Reconstruction'
+  de: 'Rekonstruktion'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f05)'
+- key: bench.field.f06
+  internal: ui
+  en: 'Evaluation'
+  de: 'Auswertung'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f06)'
+- key: bench.field.f07
+  internal: ui
+  en: 'Workspace'
+  de: 'Arbeitsfläche'
+  meaning: 'View 00 M1 field body arc label (short form; full term in layer.f07)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions

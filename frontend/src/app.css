@@ -669,7 +669,7 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .bench-tick { cursor: pointer; } .bench-tick circle { fill: var(--surface-block); stroke: var(--ink-2); stroke-width: 1.2; }
 .bench-tick.now circle { fill: var(--ink-1); } .bench-tick text { font-family: var(--font-mono); font-size: var(--bp-9); fill: var(--ink-3); } .bench-tick.now text { fill: var(--ink-1); }
 .bench-chain { fill: none; stroke: var(--col-border-strong); stroke-width: 1.5; }
-.bench-field circle:not(.body) { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
+.bench-field circle:not(.body):not(.spec) { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
 .bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.25; }
 .bench-field.gate circle:not(.inner) { stroke: var(--col-eval-violation); stroke-width: 1.8; }
 .bench-field-id { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--ink-1); }
@@ -755,3 +755,21 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .living-bench .bench-lobe .bench-organ-body { stroke: none; opacity: 0.92; }
 .bench-field-arc { fill: none; stroke: none; }
 .living-bench .bench-field-name { font-size: var(--bp-9_5); letter-spacing: 0.04em; fill: var(--ink-2); paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 3; }
+/* CP6 · presence, legible arcs, tension, coherence (addendum v1.2.1; IC-28 light wave). */
+.bench-canvas .g-ink { stop-color: var(--ink-1); }
+.bench-field circle.body { stroke-opacity: 0.6; stroke-width: 1.5; }
+.bench-field circle.spec { stroke: none; pointer-events: none; }
+.bench-field .bench-field-id { font-size: var(--bp-14); }
+.living-bench .bench-field-name { font-size: var(--bp-10_5); font-weight: 600; letter-spacing: 0.05em; fill: var(--ink-1); stroke-width: 4; }
+.bench-field-names [data-field-name="field:f04"] .bench-field-name { fill: var(--col-eval-violation); }
+.living-bench .bench-tension circle:first-child { opacity: 1; }
+.living-bench .bench-tension .ring { stroke-width: 2.2; stroke-dasharray: none; stroke-opacity: 0.9; }
+.living-bench .bench-tension-label { font-size: var(--bp-10_5); }
+.bench-orbit.o2 { stroke: var(--col-brand-core); stroke-opacity: 0.22; stroke-width: 1.2; stroke-dasharray: 1 5; }
+/* the light wave: opacity only, on the declared lanes, master period; intensity follows the D3 lens (ring alpha) */
+.bench-conduit .wave { stroke-width: 3; stroke-opacity: 1; opacity: 0; filter: url(#bh-soft); }
+.shell[data-organism-level="VL2"] .bench-conduit .wave, .shell[data-organism-level="VL3"] .bench-conduit .wave {
+  animation: vital-stream var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-stream { 0%, 100% { opacity: 0; } 50% { opacity: calc(var(--manifest-ring-alpha) * 1.6); } }
+.shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-conduit .wave { animation-play-state: paused; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench .bench-conduit .wave { animation: none; }

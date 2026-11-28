@@ -2,7 +2,7 @@
 
 ## Visuelle Manifestation M1 (Branch `review/lnsfe-visual`, Addendum v1.2.1)
 
-Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: **P1–P5 erledigt** (P5: Licht, Körper, Kelch-Strom, DEC-09 nur am Rand; Gate `lnsfe-visual-cp5`). Offen: D3-Endwerte aus der Lupe, M2–M5, Z2, Anziehung ≤ 8 px.
+Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: **P1–P6 erledigt** (P6: Abschlusskalibrierung, Lichtwelle IC-28; Gate `lnsfe-visual-cp6`). **D3-Kalibrierung vorbereitet:** Prüfstand `/bench/living/<exp>?tick=3`, Kalibrier-Lupe öffnen, vier Regler (Amplitude, Ring-Alpha — steuert auch die Lichtwelle —, Leuchtdichte-Hub, Ringbreite) in EN und DE bei VL3 einstellen, „Export“ liefert `cira-calibration-manifest.json`; die gemeinsam bestätigten Werte gehen als Token-Änderung `tokens.manifest` mit ADR-Zeile ein. Offen: D3-Endwerte aus der Lupe, M2–M5, Z2, Anziehung ≤ 8 px.
 
 ## Organismische GUI (Branch `feature/living-nsfe`, ADR-0009)
 
