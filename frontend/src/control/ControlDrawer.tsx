@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useT, type TermKey } from "../language";
 import { AuthorizeDialog } from "./AuthorizeDialog";
 import { CompareDialog } from "./CompareDialog";
@@ -12,8 +12,9 @@ type Key = "new" | "resweep" | "import_result" | "replay" | "import_bundle" | "c
 const ITEMS: readonly [Key, TermKey][] = [["new", "action.new"], ["resweep", "action.resweep"], ["import_result", "action.import_result"],
   ["replay", "action.replay"], ["import_bundle", "action.import_bundle"], ["compare", "action.compare"], ["authorize", "action.authorize"]];
 
-/** Control (F07.9): each action = summary ▸ confirm ▸ 202 (SEM-020 for the authorization gate). */
-export function ControlDrawer() {
+/** Control (F07.9): each action = summary ▸ confirm ▸ 202 (SEM-020 for the authorization gate). `extra` is composed by the
+ *  root below the actions (ADR-0009: organism pause and level, LNP-21); control does not import the shell. */
+export function ControlDrawer({ extra }: { extra?: ReactNode } = {}) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [dlg, setDlg] = useState<Key | null>(null);
@@ -33,6 +34,7 @@ export function ControlDrawer() {
           {dlg === "import_bundle" ? <ImportBundleDialog onClose={close} /> : null}
           {dlg === "compare" ? <CompareDialog onClose={close} /> : null}
           {dlg === "authorize" ? <AuthorizeDialog onClose={close} /> : null}
+          {extra}
         </div>
       ) : null}
     </div>

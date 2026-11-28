@@ -381,3 +381,40 @@ describe("[V2T22] quarantine supremacy", () => {
     expect(r.scope, "no attenuation while quarantined").toBe(false);
   }, 60000);
 });
+
+// L3 (ADR-0009): the organism clock in the running app (LF-03 #14, LNP-21, AC-03).
+describe("[L3][LF-03][LNP-21] organism clock", () => {
+  const probe = (p: Page) => p.evaluate(() => new Promise<{ clock?: string; level?: string; n: number; running: number }>((res) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const shell = document.querySelector<HTMLElement>(".shell")!;
+      const inf = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity);
+      res({ clock: shell.dataset.organismClock, level: shell.dataset.organismLevel, n: inf.length, running: inf.filter((a) => a.playState === "running").length });
+    }))));
+  it("[AC-03] default RUNNING at VL1; the pause in the Zone A control panel freezes every continuous animation within one frame; resume restores", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    const before = await probe(p);
+    await p.click('[data-term="action.control"]');
+    await p.click('[data-term="organism.pause"]');
+    const paused = await probe(p);
+    await p.click('[data-term="organism.pause"]');
+    const resumed = await probe(p);
+    await p.context().close();
+    expect(before).toMatchObject({ clock: "RUNNING", level: "VL1" });
+    expect(before.n, "continuous ambient motion exists (MOT01/02)").toBeGreaterThan(0);
+    expect(before.running).toBe(before.n);
+    expect(paused).toMatchObject({ clock: "PAUSED_USER", running: 0 });
+    expect(resumed).toMatchObject({ clock: "RUNNING", running: before.n });
+  }, 60000);
+  it("[LF-15] test mode: the clock is FROZEN_TEST and no continuous animation runs", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "no-preference", { initScript: "organism-frozen" });
+    const r = await probe(p);
+    await p.context().close();
+    expect(r).toMatchObject({ clock: "FROZEN_TEST", level: "VL1", running: 0 });
+  }, 60000);
+  it("[15.18] reduced motion: the effective level is VL0 and the clock STATIC_REDUCED", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "reduce");
+    const r = await probe(p);
+    await p.context().close();
+    expect(r).toMatchObject({ clock: "STATIC_REDUCED", level: "VL0", running: 0 });
+  }, 60000);
+});

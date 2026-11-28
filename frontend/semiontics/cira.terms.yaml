@@ -2277,6 +2277,36 @@ terms:
   en: Decision seal
   de: Entscheidungssiegel
   meaning: 'human approval or rejection recorded as AuthorityRecord (ADR-0009, LNP-39)'
+- key: organism.motion
+  internal: ui
+  en: Motion
+  de: Bewegung
+  meaning: 'interface label: organism controls (ADR-0009, LF-14)'
+- key: organism.pause
+  internal: ui
+  en: Pause motion
+  de: Bewegung anhalten
+  meaning: 'interface label: freezes every continuous motion in one frame (LNP-21, WCAG 2.2.2)'
+- key: organism.level.vl0
+  internal: ui
+  en: Static
+  de: Statisch
+  meaning: 'interface label: motion level VL0, no motion (LF-16)'
+- key: organism.level.vl1
+  internal: ui
+  en: Events only
+  de: Nur Ereignisse
+  meaning: 'interface label: motion level VL1, event and phase band only (LF-16, default)'
+- key: organism.level.vl2
+  internal: ui
+  en: Breathing ground
+  de: Atmender Grund
+  meaning: 'interface label: motion level VL2, membranes and ground breathe (LF-16)'
+- key: organism.level.vl3
+  internal: ui
+  en: Full organism (experimental)
+  de: Voller Organismus (experimentell)
+  meaning: 'interface label: motion level VL3, full respiration, experimental (LF-16, SK-01)'
 - key: focus.linked
   internal: SEM-038
   en: Linked to selection

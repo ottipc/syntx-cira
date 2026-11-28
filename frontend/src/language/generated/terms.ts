@@ -444,6 +444,12 @@ export type TermKey =
   | "focus"
   | "organism.coresp"
   | "organism.seal"
+  | "organism.motion"
+  | "organism.pause"
+  | "organism.level.vl0"
+  | "organism.level.vl1"
+  | "organism.level.vl2"
+  | "organism.level.vl3"
   | "focus.linked"
   | "focus.absent"
   | "metric.bar"
@@ -916,6 +922,12 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "focus": { en: "Focus", de: "Fokus", params: [] },
   "organism.coresp": { en: "Breathes with its declared coupling", de: "Atmet mit seiner deklarierten Kopplung", params: [] },
   "organism.seal": { en: "Decision seal", de: "Entscheidungssiegel", params: [] },
+  "organism.motion": { en: "Motion", de: "Bewegung", params: [] },
+  "organism.pause": { en: "Pause motion", de: "Bewegung anhalten", params: [] },
+  "organism.level.vl0": { en: "Static", de: "Statisch", params: [] },
+  "organism.level.vl1": { en: "Events only", de: "Nur Ereignisse", params: [] },
+  "organism.level.vl2": { en: "Breathing ground", de: "Atmender Grund", params: [] },
+  "organism.level.vl3": { en: "Full organism (experimental)", de: "Voller Organismus (experimentell)", params: [] },
   "focus.linked": { en: "Linked to selection", de: "Mit Auswahl verknüpft", params: [] },
   "focus.absent": { en: "Selected item is not shown in this view", de: "Ausgewähltes Element ist in dieser Ansicht nicht enthalten", params: [] },
   "metric.bar": { en: "{v} on a scale from 0 to 1", de: "{v} auf einer Skala von 0 bis 1", params: ["v"] },

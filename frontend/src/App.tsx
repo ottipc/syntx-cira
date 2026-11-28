@@ -6,7 +6,7 @@ import { DemoBar, type DemoConfig } from "./demo";
 import { LanguageProvider } from "./language";
 import { ProvenanceProvider } from "./provenance";
 import { useSession, type ViewKey } from "./session";
-import { AppShell } from "./shell";
+import { AppShell, OrganismControls } from "./shell";
 import OverviewView from "./views/01-overview/View";
 import TopologyView from "./views/02-topology/View";
 import StateView from "./views/03-state/View";
@@ -41,7 +41,7 @@ function Shell() {
   return (
     <LanguageProvider lang={session.lang}>
       <ProvenanceProvider>
-        <AppShell views={VIEWS} actions={<><ControlDrawer /><ExportAction /></>}
+        <AppShell views={VIEWS} actions={<><ControlDrawer extra={<OrganismControls />} /><ExportAction /></>}
           demo={<DemoBar config={demoConfig(xs.data, cs.data)} />} />
       </ProvenanceProvider>
     </LanguageProvider>

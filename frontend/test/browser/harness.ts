@@ -42,7 +42,7 @@ export async function stop(e: Env): Promise<void> {
 }
 
 export async function open(e: Env, path: string, viewport = { width: 1440, height: 900 }, reducedMotion: "reduce" | "no-preference" = "no-preference",
-  opts: { delayMs?: number; jitterMs?: number; settle?: boolean; initScript?: "slow-frames" | "steady-frames" } = {}): Promise<Page> {
+  opts: { delayMs?: number; jitterMs?: number; settle?: boolean; initScript?: "slow-frames" | "steady-frames" | "organism-frozen" } = {}): Promise<Page> {
   const ctx = await e.browser.newContext({ viewport, reducedMotion, deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC" });
   // test-only main-thread load for the frame-budget governor (V3T07): every animation frame blocks for 40 ms
   if (opts.initScript === "slow-frames") await ctx.addInitScript(() => { const loop = () => { const t = performance.now(); while (performance.now() - t < 40) { /* busy */ } requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
@@ -52,6 +52,8 @@ export async function open(e: Env, path: string, viewport = { width: 1440, heigh
     const raf = window.requestAnimationFrame.bind(window); let frame = 0, lastReal = -1;
     window.requestAnimationFrame = (cb) => raf((real) => { if (real !== lastReal) { lastReal = real; frame++; } cb(frame * (1000 / 60)); });
   });
+  // test-only organism test mode (ADR-0009, LF-15): the clock starts FROZEN_TEST, τ = 0
+  if (opts.initScript === "organism-frozen") await ctx.addInitScript(() => { (window as { __ciraOrganismTest?: string }).__ciraOrganismTest = "frozen"; });
   const page = await ctx.newPage();
   const requests: string[] = [];
   // randomized but reproducible response delays (V2T06): seeded LCG, 0…jitterMs per API response

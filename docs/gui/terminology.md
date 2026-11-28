@@ -447,6 +447,12 @@
 | `focus` | SEM-034 | Focus | Fokus |  |
 | `organism.coresp` | SEM-039 | Breathes with its declared coupling | Atmet mit seiner deklarierten Kopplung | shared breath phase of a declared coupling component (ADR-0009, LNP-18) |
 | `organism.seal` | SEM-040 | Decision seal | Entscheidungssiegel | human approval or rejection recorded as AuthorityRecord (ADR-0009, LNP-39) |
+| `organism.motion` | ui | Motion | Bewegung | interface label: organism controls (ADR-0009, LF-14) |
+| `organism.pause` | ui | Pause motion | Bewegung anhalten | interface label: freezes every continuous motion in one frame (LNP-21, WCAG 2.2.2) |
+| `organism.level.vl0` | ui | Static | Statisch | interface label: motion level VL0, no motion (LF-16) |
+| `organism.level.vl1` | ui | Events only | Nur Ereignisse | interface label: motion level VL1, event and phase band only (LF-16, default) |
+| `organism.level.vl2` | ui | Breathing ground | Atmender Grund | interface label: motion level VL2, membranes and ground breathe (LF-16) |
+| `organism.level.vl3` | ui | Full organism (experimental) | Voller Organismus (experimentell) | interface label: motion level VL3, full respiration, experimental (LF-16, SK-01) |
 | `focus.linked` | SEM-038 | Linked to selection | Mit Auswahl verknüpft | documented relation of the focused item (architecture v2.0.3, 04.4) |
 | `focus.absent` | FOCUS_ABSENT | Selected item is not shown in this view | Ausgewähltes Element ist in dieser Ansicht nicht enthalten | Q.focus set but not present in the view (04.2) |
 | `metric.bar` | RationalBar | {v} on a scale from 0 to 1 | {v} auf einer Skala von 0 bis 1 | accessible name of the optional 0–1 bar; repeats the exact fraction (03.9) |
