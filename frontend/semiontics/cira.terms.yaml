@@ -2307,6 +2307,31 @@ terms:
   en: Full organism (experimental)
   de: Voller Organismus (experimentell)
   meaning: 'interface label: motion level VL3, full respiration, experimental (LF-16, SK-01)'
+- key: organism.shell
+  internal: ui
+  en: Topology form
+  de: Topologieform
+  meaning: 'interface label: shell of the topology view (ADR-0009, LF-09)'
+- key: organism.shell.align
+  internal: ui
+  en: Aligned
+  de: Ausgerichtet
+  meaning: 'interface label: aligned layers, the existing layout (ADR-0009, LF-09)'
+- key: organism.shell.orbit
+  internal: ui
+  en: Orbit
+  de: Orbit
+  meaning: 'interface label: ordered ring of nodes (ADR-0009, LF-09)'
+- key: organism.shell.cell
+  internal: ui
+  en: Tissue
+  de: Gewebe
+  meaning: 'interface label: cells around the nodes (ADR-0009, LF-09)'
+- key: organism.shell.hyper
+  internal: ui
+  en: Focus disc
+  de: Fokusscheibe
+  meaning: 'interface label: hyperbolic disc around the focus (ADR-0009, LF-09)'
 - key: focus.linked
   internal: SEM-038
   en: Linked to selection

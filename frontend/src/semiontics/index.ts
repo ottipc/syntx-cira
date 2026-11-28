@@ -1,5 +1,5 @@
 export { SEM, SEM_FLAG, SEM_TYPE, type SemId } from "./generated/sem";
-export { GRAPH, ZONE, Z, MOTION } from "./generated/tokens";
+export { GRAPH, HOMOTOPY, ZONE, Z, MOTION } from "./generated/tokens";
 export * as SemMaps from "./generated/sem";
 export { IdText } from "./primitives/IdText";
 export { ValueText } from "./primitives/ValueText";
@@ -32,6 +32,7 @@ export {
   BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, EXPERIMENTAL_LEVELS, hasContinuousMotion, LEVEL_CAPS, LEVELS,
   minLevel, ORGANISM_DEFAULT, OrganismContext, p95, useOrganism, type ClockState, type Level, type OrganismValue,
   haloPlan, homeostasisTarget, lockSchedule, MASTER_PERIOD_MS, nearestGap, vitalOf, type Box,
+  homotopyKeyframes, moves, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell,
 } from "./organism";
 export { semAttrs } from "./primitives/_util";
 export type { VClass } from "./generated/sem";

@@ -76,3 +76,96 @@ export function minDistance(at: ReadonlyMap<string, P2>): number {
   return m;
 }
 export const D_MIN = POTENTIAL.d_min;
+
+export type TopoShell = "ALIGN" | "ORBIT" | "CELL" | "HYPER";
+export const TOPO_SHELLS: readonly TopoShell[] = ["ALIGN", "ORBIT", "CELL", "HYPER"];
+export interface TopoBox { id: string; x: number; y: number; w: number; h: number; layer: number }
+export interface ShellLayout { shell: TopoShell; width: number; height: number; at: Map<string, P2>; cells: Map<string, P2[]>; feasible: boolean;
+  /** top-left corner per node box and straight edge paths, so the view does no geometry of its own (INV-STR-08) */
+  tl: Map<string, P2>; edgeD: Map<string, string> }
+
+const centreOf = (b: TopoBox): P2 => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+const sortIds = (xs: readonly TopoBox[]) => [...xs].sort((a, b) => a.layer - b.layer || a.x - b.x || (a.id < b.id ? -1 : 1));
+
+/** Edge gap of two boxes centred at p and q. */
+function boxGapAt(p: P2, q: P2, a: TopoBox, b: TopoBox): number {
+  const dx = Math.max(0, Math.abs(p.x - q.x) - (a.w + b.w) / 2), dy = Math.max(0, Math.abs(p.y - q.y) - (a.h + b.h) / 2);
+  return Math.hypot(dx, dy);
+}
+export function minBoxGap(boxes: readonly TopoBox[], at: ReadonlyMap<string, P2>): number {
+  let m = Infinity;
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) m = Math.min(m, boxGapAt(at.get(boxes[i]!.id)!, at.get(boxes[j]!.id)!, boxes[i]!, boxes[j]!));
+  return m;
+}
+
+/** Node centres for a topology shell (LF-09; view 02). Text is never scaled (L21), so separation comes from position: the
+ *  canvas grows as needed and every pair keeps an edge gap ≥ d_min. Structural inputs only: ids, layers, declared edges. */
+export function shellLayout(boxes: readonly TopoBox[], edgeList: readonly { id: string; source: string; target: string }[], shell: TopoShell,
+  focus: string | null, size: { width: number; height: number }, gap: number = POTENTIAL.d_min): ShellLayout {
+  const edges = edgeList.map((e) => [e.source, e.target] as const);
+  const align = new Map(boxes.map((b) => [b.id, centreOf(b)] as const));
+  const W = Math.max(...boxes.map((b) => b.w), 1), Hh = Math.max(...boxes.map((b) => b.h), 1), n = boxes.length;
+  // ALIGN and CELL keep today's positions; feasibility is a property of moved positions only
+  const moved = shell === "ORBIT" || shell === "HYPER";
+  const pad = gap, out = (at: Map<string, P2>, width: number, height: number, cells = new Map<string, P2[]>()): ShellLayout => ({
+    shell, width, height, at, cells, feasible: !moved || n < 2 || minBoxGap(boxes, at) >= gap - 1e-9,
+    tl: new Map(boxes.map((b) => [b.id, { x: at.get(b.id)!.x - b.w / 2, y: at.get(b.id)!.y - b.h / 2 }] as const)),
+    edgeD: new Map(edgeList.filter((e) => at.has(e.source) && at.has(e.target)).map((e) =>
+      [e.id, `M ${at.get(e.source)!.x} ${at.get(e.source)!.y} L ${at.get(e.target)!.x} ${at.get(e.target)!.y}`] as const)),
+  });
+  if (shell === "ALIGN" || n === 0) return out(align, size.width, size.height);
+  if (shell === "CELL") {
+    const cells = powerCells(boxes.map((b) => ({ id: b.id, at: align.get(b.id)!, w: 0 })), { x: 0, y: 0, w: size.width, h: size.height });
+    return out(align, size.width, size.height, cells);
+  }
+  if (shell === "ORBIT") {
+    // neighbours on the ring keep the box gap: chord 2R·sin(π/n) ≥ diagonal + gap
+    const diag = Math.hypot(W, Hh), R = n < 2 ? 0 : (diag + gap) / (2 * Math.sin(Math.PI / n));
+    const width = Math.max(size.width, 2 * R + W + 2 * pad), height = Math.max(size.height, 2 * R + Hh + 2 * pad);
+    const ring = orbitEmbed(sortIds(boxes).map((b) => b.id), (2 * Math.PI * R) / Math.max(n, 1), { x: width / 2, y: height / 2 }, 1);
+    return out(ring, width, height);
+  }
+  // HYPER: focus (or the first node) at the centre; structural distance s → ring radius via ρ_κ, κ < 0
+  const root = focus !== null && align.has(focus) ? focus : sortIds(boxes)[0]!.id;
+  const hop = new Map<string, number>([[root, 0]]), adj = new Map<string, string[]>();
+  for (const [a, b] of edges) { adj.set(a, [...(adj.get(a) ?? []), b]); adj.set(b, [...(adj.get(b) ?? []), a]); }
+  for (const v of adj.values()) v.sort();
+  const q = [root];
+  for (let i = 0; i < q.length; i++) for (const m of adj.get(q[i]!) ?? []) if (!hop.has(m)) { hop.set(m, hop.get(q[i]!)! + 1); q.push(m); }
+  const far = Math.max(0, ...hop.values()) + 1;
+  for (const b of sortIds(boxes)) if (!hop.has(b.id)) hop.set(b.id, far);
+  const rings = new Map<number, string[]>();
+  for (const b of sortIds(boxes)) rings.set(hop.get(b.id)!, [...(rings.get(hop.get(b.id)!) ?? []), b.id]);
+  const levels = [...rings.keys()].sort((a, b) => a - b), diag = Math.hypot(W, Hh);
+  // disc radius so that consecutive rings and neighbours on a ring keep the gap
+  let D = 0;
+  levels.forEach((s, k) => {
+    const r = hyperRadius(s * 0.6), m = rings.get(s)!.length;
+    if (k > 0) D = Math.max(D, (diag + gap) / Math.max(1e-9, r - hyperRadius(levels[k - 1]! * 0.6)));
+    if (m > 1 && r > 0) D = Math.max(D, (diag + gap) / (2 * r * Math.sin(Math.PI / m)));
+  });
+  const Rmax = D * hyperRadius(levels.at(-1)! * 0.6), width = Math.max(size.width, 2 * Rmax + W + 2 * pad), height = Math.max(size.height, 2 * Rmax + Hh + 2 * pad);
+  const at = new Map<string, P2>();
+  for (const s of levels) {
+    const ids = rings.get(s)!, r = D * hyperRadius(s * 0.6);
+    ids.forEach((id, i) => { const a = (2 * Math.PI * i) / ids.length - Math.PI / 2; at.set(id, { x: width / 2 + r * Math.cos(a), y: height / 2 + r * Math.sin(a) }); });
+  }
+  return out(at, width, height);
+}
+
+/** MOT27 keyframes: per carrier, the absolute top-left translation along the staged homotopy (9.7.1), sampled at `steps` + 1
+ *  points of λ. A CSS transform on an SVG group replaces its `transform` attribute, so the keyframes carry the whole
+ *  position; the last keyframe equals the target position. */
+export function homotopyKeyframes(from: ReadonlyMap<string, P2>, to: ReadonlyMap<string, P2>, boxes: readonly { id: string; w: number; h: number }[],
+  steps = 24): Map<string, { offset: number; transform: string }[]> {
+  const frames = Array.from({ length: steps + 1 }, (_, k) => homotopy(from, to, k / steps));
+  const half = new Map(boxes.map((b) => [b.id, b] as const));
+  return new Map([...to.keys()].filter((id) => from.has(id) && half.has(id)).map((id) => [id, frames.map((f, k) => {
+    const p = f.at.get(id)!, b = half.get(id)!;
+    return { offset: k / steps, transform: `translate(${p.x - b.w / 2}px, ${p.y - b.h / 2}px)` };
+  })] as const));
+}
+
+/** True if the homotopy actually moves something (no animation for an unchanged layout). */
+export const moves = (from: ReadonlyMap<string, P2>, to: ReadonlyMap<string, P2>): boolean =>
+  [...to].some(([id, q]) => { const p = from.get(id); return p !== undefined && (p.x !== q.x || p.y !== q.y); });

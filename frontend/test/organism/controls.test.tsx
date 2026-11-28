@@ -50,7 +50,9 @@ describe("[L3][LF-03][LF-16] organism root", () => {
   it("[TX24] every visible text of the controls comes from the term catalogue", () => {
     const r = render(<Root />);
     const keyed = [...r.container.querySelectorAll("[data-term]")].map((e) => e.getAttribute("data-term"));
-    expect(keyed).toEqual(["organism.motion", "organism.pause", "organism.level.vl0", "organism.level.vl1", "organism.level.vl2", "organism.level.vl3"]);
-    expect(r.container.textContent).toBe("MotionPause motionStaticEvents onlyBreathing groundFull organism (experimental)");
+    expect(keyed).toEqual(["organism.motion", "organism.pause", "organism.level.vl0", "organism.level.vl1", "organism.level.vl2", "organism.level.vl3",
+      // L7: topology form (π_shell)
+      "organism.shell", "organism.shell.align", "organism.shell.orbit", "organism.shell.cell", "organism.shell.hyper"]);
+    expect(r.container.textContent).toBe("MotionPause motionStaticEvents onlyBreathing groundFull organism (experimental)Topology formAlignedOrbitTissueFocus disc");
   });
 });

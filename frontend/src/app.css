@@ -574,3 +574,8 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
   animation: none; }
 @keyframes vital-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--vit-sx, 1), var(--vit-sy, 1)); } }
 @keyframes vital-lum { 0%, 100% { opacity: var(--vital-halo-alpha); } 50% { opacity: calc(var(--vital-halo-alpha) + var(--vital-lum-delta)); } }
+/* LF-09 topology shells (ADR-0009): tissue cells as hairlines on the plot ground; while a homotopy moves the nodes, the
+   straight edges (drawn at the target) recede and return when the nodes have settled (MOT27). */
+.topology .topo-cells path { fill: none; stroke: var(--border-block); stroke-width: var(--border-width-base); }
+.topology svg .edge { transition: opacity var(--motion-hover) ease-out; }
+.topology svg[data-shell-moving] .edge { opacity: var(--vital-h-path); }

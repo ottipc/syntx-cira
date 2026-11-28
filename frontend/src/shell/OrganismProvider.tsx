@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useVitalSync } from "./useVitalSync";
 import {
   BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, hasContinuousMotion, minLevel, p95,
-  useReducedMotion, type Level, type OrganismValue,
+  useReducedMotion, type Level, type OrganismValue, type TopoShell,
 } from "../semiontics";
 
 /** Test mode (LF-15): the harness sets `window.__ciraOrganismTest = "frozen"` before the app starts. */
@@ -18,6 +18,7 @@ export function useOrganismRoot(): { value: OrganismValue; attrs: { "data-organi
   const [test] = useState(frozenTest);
   const [paused, setPaused] = useState(false);
   const [requested, setLevel] = useState<Level>(DEFAULT_LEVEL);
+  const [shell, setShell] = useState<TopoShell>("ALIGN");
   const [ceiling, setCeiling] = useState<Level>("VL3");
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.visibilityState === "hidden");
   const [env, setEnv] = useState({ modal: false, quarantine: false });
@@ -57,7 +58,7 @@ export function useOrganismRoot(): { value: OrganismValue; attrs: { "data-organi
   const clock = clockState({ test, reduced, paused, hidden, modal: env.modal, quarantine: env.quarantine });
   const level = effectiveLevel(requested, ceiling, clock);
   useVitalSync(level, clock);
-  const value = useMemo<OrganismValue>(() => ({ clock, level, requested, ceiling, paused, setPaused, setLevel }),
-    [clock, level, requested, ceiling, paused]);
+  const value = useMemo<OrganismValue>(() => ({ clock, level, requested, ceiling, paused, setPaused, setLevel, shell, setShell }),
+    [clock, level, requested, ceiling, paused, shell]);
   return { value, attrs: { "data-organism-clock": clock, "data-organism-level": level } };
 }

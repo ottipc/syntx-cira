@@ -453,6 +453,11 @@
 | `organism.level.vl1` | ui | Events only | Nur Ereignisse | interface label: motion level VL1, event and phase band only (LF-16, default) |
 | `organism.level.vl2` | ui | Breathing ground | Atmender Grund | interface label: motion level VL2, membranes and ground breathe (LF-16) |
 | `organism.level.vl3` | ui | Full organism (experimental) | Voller Organismus (experimentell) | interface label: motion level VL3, full respiration, experimental (LF-16, SK-01) |
+| `organism.shell` | ui | Topology form | Topologieform | interface label: shell of the topology view (ADR-0009, LF-09) |
+| `organism.shell.align` | ui | Aligned | Ausgerichtet | interface label: aligned layers, the existing layout (ADR-0009, LF-09) |
+| `organism.shell.orbit` | ui | Orbit | Orbit | interface label: ordered ring of nodes (ADR-0009, LF-09) |
+| `organism.shell.cell` | ui | Tissue | Gewebe | interface label: cells around the nodes (ADR-0009, LF-09) |
+| `organism.shell.hyper` | ui | Focus disc | Fokusscheibe | interface label: hyperbolic disc around the focus (ADR-0009, LF-09) |
 | `focus.linked` | SEM-038 | Linked to selection | Mit Auswahl verknüpft | documented relation of the focused item (architecture v2.0.3, 04.4) |
 | `focus.absent` | FOCUS_ABSENT | Selected item is not shown in this view | Ausgewähltes Element ist in dieser Ansicht nicht enthalten | Q.focus set but not present in the view (04.2) |
 | `metric.bar` | RationalBar | {v} on a scale from 0 to 1 | {v} auf einer Skala von 0 bis 1 | accessible name of the optional 0–1 bar; repeats the exact fraction (03.9) |

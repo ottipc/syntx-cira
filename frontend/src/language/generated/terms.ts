@@ -450,6 +450,11 @@ export type TermKey =
   | "organism.level.vl1"
   | "organism.level.vl2"
   | "organism.level.vl3"
+  | "organism.shell"
+  | "organism.shell.align"
+  | "organism.shell.orbit"
+  | "organism.shell.cell"
+  | "organism.shell.hyper"
   | "focus.linked"
   | "focus.absent"
   | "metric.bar"
@@ -928,6 +933,11 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "organism.level.vl1": { en: "Events only", de: "Nur Ereignisse", params: [] },
   "organism.level.vl2": { en: "Breathing ground", de: "Atmender Grund", params: [] },
   "organism.level.vl3": { en: "Full organism (experimental)", de: "Voller Organismus (experimentell)", params: [] },
+  "organism.shell": { en: "Topology form", de: "Topologieform", params: [] },
+  "organism.shell.align": { en: "Aligned", de: "Ausgerichtet", params: [] },
+  "organism.shell.orbit": { en: "Orbit", de: "Orbit", params: [] },
+  "organism.shell.cell": { en: "Tissue", de: "Gewebe", params: [] },
+  "organism.shell.hyper": { en: "Focus disc", de: "Fokusscheibe", params: [] },
   "focus.linked": { en: "Linked to selection", de: "Mit Auswahl verknüpft", params: [] },
   "focus.absent": { en: "Selected item is not shown in this view", de: "Ausgewähltes Element ist in dieser Ansicht nicht enthalten", params: [] },
   "metric.bar": { en: "{v} on a scale from 0 to 1", de: "{v} auf einer Skala von 0 bis 1", params: ["v"] },

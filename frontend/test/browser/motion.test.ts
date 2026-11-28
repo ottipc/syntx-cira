@@ -573,3 +573,59 @@ describe("[L5][LF-05] phase resonance", () => {
     expect(moving, "the lock is a motion, not a jump").toBeGreaterThan(0);
   }, 90000);
 });
+
+// L7 (ADR-0009): topology shells in view 02 (LF-09, MOT27, L21, L25, LNP-35).
+describe("[L7][LF-09] topology shells", () => {
+  const choose = async (p: Page, name: string, v: string) => {
+    await p.click('[data-term="action.control"]');
+    await p.click(`input[name="${name}"][value="${v}"]`);
+    await p.click('[data-term="action.control"]');
+  };
+  const nodes = (p: Page) => p.evaluate(() => [...document.querySelectorAll<SVGGElement>(".topology [data-node]")].map((g) => {
+    const r = g.querySelector(".node-box")!.getBoundingClientRect(); return { id: g.dataset.node!, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+  it("[MOT27][L25] ALIGN → ORBIT → ALIGN: staged waves of ≤ k_mov, separated boxes, upright text, same identity, exact return", async () => {
+    const p = await open(env, url("TOPOLOGY_GRAPH"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    await choose(p, "organism-level", "VL3");
+    await p.waitForTimeout(300);
+    const before = await nodes(p);
+    const psi0 = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-focus-id]")].map((e) => `${e.dataset.focusId}=${e.dataset.vitPsi}`).sort());
+    await p.click('[data-term="action.control"]');
+    await p.click('input[name="organism-shell"][value="ORBIT"]');
+    // instantaneous count (not per frame interval): hold every node animation at t and t + 1 ms and compare positions
+    const peak = await p.evaluate(() => {
+      const anims = [...document.querySelectorAll<SVGGElement>(".topology [data-node]")].flatMap((g) => g.getAnimations());
+      anims.forEach((a) => a.pause());
+      const pos = () => [...document.querySelectorAll<SVGGElement>(".topology [data-node]")].map((g) => getComputedStyle(g).transform);
+      let peak = 0;
+      for (let t = 0; t < 700; t += 5) {
+        anims.forEach((a) => { a.currentTime = t; }); const x = pos();
+        anims.forEach((a) => { a.currentTime = t + 1; }); const y = pos();
+        peak = Math.max(peak, x.filter((v, i) => v !== y[i]).length);
+      }
+      anims.forEach((a) => a.play());
+      return anims.length ? peak : -1;
+    });
+    await p.click('[data-term="action.control"]');
+    await p.waitForTimeout(400);
+    const orbit = await nodes(p);
+    const shell = await p.evaluate(() => document.querySelector<SVGSVGElement>(".topology svg")!.dataset.shell);
+    const upright = await p.evaluate(() => [...document.querySelectorAll(".topology text")].every((t) => getComputedStyle(t).transform === "none"));
+    const psi1 = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-focus-id]")].map((e) => `${e.dataset.focusId}=${e.dataset.vitPsi}`).sort());
+    await choose(p, "organism-shell", "ALIGN");
+    await p.waitForTimeout(1100);
+    const back = await nodes(p);
+    await p.context().close();
+    expect(shell).toBe("ORBIT");
+    expect(peak, "stage 2 moves in waves of at most k_mov carriers").toBeGreaterThan(0);
+    expect(peak).toBeLessThanOrEqual(HOMOTOPY_K);
+    expect(upright).toBe(true);
+    expect(psi1).toEqual(psi0);
+    expect(orbit.map((n) => n.id).sort()).toEqual(before.map((n) => n.id).sort());
+    for (let i = 0; i < orbit.length; i++) for (let j = i + 1; j < orbit.length; j++) {
+      const a = orbit[i]!, b = orbit[j]!, dx = Math.max(0, Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w)), dy = Math.max(0, Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h));
+      expect(Math.hypot(dx, dy), `${a.id} / ${b.id}`).toBeGreaterThan(0);
+    }
+    expect(back).toEqual(before);
+  }, 90000);
+});
+const HOMOTOPY_K = 4;
