@@ -90,14 +90,55 @@ export function membraneField(p: Pt, members: readonly Pt[], others: readonly Pt
 
 export interface MembraneProof { theta0: number; aMax: number; mH: number; oH: number; lipschitz: number; rMax: number; valid: boolean }
 
-/** Membrane invariant (9.6.3) and area condition (21.4.5 b) for centres and sign areas of half-diagonal r. */
+/** Membrane invariant (9.6.3) and area condition (21.4.5 b) for centres and sign areas of half-diagonal r. Addendum v1.2.1 D1:
+ *  the background (f → 0) is a non-member too — if the midpoint threshold fails, θ₀ is the middle of the admissible
+ *  interval [max(o_H, 0)/(1 − |a|), m_H/(1 + |a|)]; an empty interval means no membrane. */
 export function membraneProof(members: readonly Pt[], others: readonly Pt[], sigma: number, lambda: number, a: number): MembraneProof {
   const mH = Math.min(...members.map((p) => membraneField(p, members, others, sigma, lambda)));
   const oH = others.length ? Math.max(...others.map((p) => membraneField(p, members, others, sigma, lambda))) : -Infinity;
-  const theta0 = Number.isFinite(oH) ? (mH + oH) / 2 : mH / 2;
-  const aMax = theta0 > 0 ? Math.min((mH - theta0) / theta0, Number.isFinite(oH) ? (theta0 - oH) / theta0 : Infinity) : 0;
+  const A = Math.abs(a), bg = Math.max(Number.isFinite(oH) ? oH : 0, 0);
+  const admissible = (t: number) => t > 0 && mH > t * (1 + A) && bg < t * (1 - A);
+  let theta0 = Number.isFinite(oH) ? (mH + oH) / 2 : mH / 2, ref = oH;
+  if (!admissible(theta0) && A < 1 && bg / (1 - A) < mH / (1 + A)) { theta0 = (bg / (1 - A) + mH / (1 + A)) / 2; ref = bg; }
+  const aMax = theta0 > 0 ? Math.min((mH - theta0) / theta0, Number.isFinite(ref) ? (theta0 - ref) / theta0 : Infinity) : 0;
   const lipschitz = (members.length + lambda * others.length) / (sigma * Math.sqrt(Math.E));
-  const up = mH - theta0 * (1 + Math.abs(a)), down = Number.isFinite(oH) ? theta0 * (1 - Math.abs(a)) - oH : Infinity;
+  const up = mH - theta0 * (1 + A), down = Number.isFinite(ref) ? theta0 * (1 - A) - ref : Infinity;
   const rMax = Math.max(0, Math.min(up, down) / lipschitz);
-  return { theta0, aMax, mH, oH, lipschitz, rMax, valid: theta0 > 0 && mH > oH && Math.abs(a) <= aMax };
+  return { theta0, aMax, mH, oH, lipschitz, rMax, valid: admissible(theta0) && mH > oH && A <= aMax };
+}
+
+/** Local Lipschitz bound of the membrane field on an axis-parallel box: Σ max |∇G| over the box (|∇G| ≤ d/σ²·e^(−d²/2σ²),
+ *  maximal at d = σ), so a value at the box centre certifies the whole box up to bound × half-diagonal. */
+function localBound(box: { x0: number; y0: number; x1: number; y1: number }, members: readonly Pt[], others: readonly Pt[], sigma: number, lambda: number): number {
+  const g = (c: Pt) => {
+    const dx = Math.max(box.x0 - c.x, 0, c.x - box.x1), dy = Math.max(box.y0 - c.y, 0, c.y - box.y1), d = Math.max(Math.hypot(dx, dy), sigma);
+    return (d / (sigma * sigma)) * Math.exp(-(d * d) / (2 * sigma * sigma));
+  };
+  let L = 0;
+  for (const c of members) L += g(c);
+  for (const c of others) L += lambda * g(c);
+  return L;
+}
+
+/** Addendum v1.2.1 D1: certified adaptive sampling of every sign area (square of half side h around its centre). Starts at
+ *  5×5 cells, refines only uncertified cells, finest 41 per side. True ⇒ f > θ₀(1+|a|) on every member area and
+ *  f < θ₀(1−|a|) on every non-member area — a proof, not a sample. */
+export function certifyAreas(members: readonly Pt[], others: readonly Pt[], sigma: number, lambda: number, theta0: number, a: number,
+  areas: readonly { c: Pt; h: number; inside: boolean }[]): boolean {
+  const A = Math.abs(a), hi = theta0 * (1 + A), lo = theta0 * (1 - A);
+  const ok = (x0: number, y0: number, x1: number, y1: number, inside: boolean, min: number): boolean => {
+    const c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, v = membraneField(c, members, others, sigma, lambda);
+    const rem = localBound({ x0, y0, x1, y1 }, members, others, sigma, lambda) * Math.hypot(x1 - x0, y1 - y0) / 2;
+    if (inside ? v - rem > hi : v + rem < lo) return true;
+    if (inside ? v <= hi : v >= lo) return false;
+    if (x1 - x0 <= min) return false;
+    const mx = c.x, my = c.y;
+    return ok(x0, y0, mx, my, inside, min) && ok(mx, y0, x1, my, inside, min) && ok(x0, my, mx, y1, inside, min) && ok(mx, my, x1, y1, inside, min);
+  };
+  return areas.every(({ c, h, inside }) => {
+    const s = (2 * h) / 5, min = (2 * h) / 41;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++)
+      if (!ok(c.x - h + i * s, c.y - h + j * s, c.x - h + (i + 1) * s, c.y - h + (j + 1) * s, inside, min)) return false;
+    return true;
+  });
 }

@@ -579,21 +579,150 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .topology .topo-cells path { fill: none; stroke: var(--border-block); stroke-width: var(--border-width-base); }
 .topology svg .edge { transition: opacity var(--motion-hover) ease-out; }
 .topology svg[data-shell-moving] .edge { opacity: var(--vital-h-path); }
-/* LF-18 View 00 test bench (ADR-0009, DQ-04): own route, outside the eleven views. Lobes in their space colours as tissue,
-   membranes as hairline contours, the wall as the barrier, the bridge as three separate bands. */
-.shell.bench { display: block; min-height: 100vh; }
-.bench-zone { padding: var(--space-24); }
-.bench-controls { float: right; width: var(--zone-e-width); }
-.bench-canvas { display: block; background: var(--col-surface-void); }
-.bench-heart { fill: none; stroke: var(--col-brand-core); stroke-width: var(--amb-ring-width); }
-.bench-field circle { fill: var(--surface-block); stroke: var(--border-block); }
-.bench-wall { stroke: var(--ink-1); stroke-width: var(--border-width-emphasis); }
-.bench-membrane, .bench-frame { fill: none; stroke: var(--ink-2); stroke-width: var(--border-width-base); }
-.bench-cell-face { stroke: var(--col-surface-void); stroke-width: var(--border-width-emphasis); }
-.lobe-a .bench-cell-face { fill: var(--col-space-actual); } .lobe-o .bench-cell-face { fill: var(--col-space-observed); }
-.lobe-r .bench-cell-face { fill: var(--col-space-reconstructed); }
-.bench-cell:is([data-sem="SEM-006"], [data-sem="SEM-007"], [data-sem="SEM-008"], [data-sem="SEM-031"]) .bench-cell-face { fill: var(--col-surface-void); stroke: var(--border-block); }
-.bench-bridge { display: flex; gap: var(--space-24); margin-top: var(--space-16); }
-.bench-band { flex: 1 1 0; }
-.bench-canvas .slot-text { fill: var(--ink-1); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
-.bench-cell:is([data-sem="SEM-006"], [data-sem="SEM-007"], [data-sem="SEM-008"], [data-sem="SEM-031"]) .slot-text { fill: var(--ink-2); }
+/* ---- View 00 · M1 Kelch-Strom (Living NSFE ch. 15, addendum v1.2.1; ADR-0009) ------------------------------------------
+   One heart, one breath, honest silence. Decor (ground, orbits, particles, heart light) carries no data and stays off every
+   text and sign; organs breathe by certainty with the manifest profile (D3); values never move. */
+:root {
+  --bp-1: 1px;
+  --bp-2: 2px;
+  --bp-7_5: 7.5px;
+  --bp-8_5: 8.5px;
+  --bp-9: 9px;
+  --bp-9_5: 9.5px;
+  --bp-10: 10px;
+  --bp-10_5: 10.5px;
+  --bp-11: 11px;
+  --bp-12: 12px;
+  --bp-13: 13px;
+  --bp-14: 14px;
+}
+.shell.bench { display: block; min-height: 100vh; background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--col-brand-core) 4%, var(--col-surface-field)) 0, var(--col-surface-field) 55%, var(--col-surface-void) 100%); }
+.bench-zone { padding: 0; }
+.living-bench { --bench-gap: var(--space-16); --vital-halo-alpha: var(--manifest-ring-alpha); --vital-lum-delta: var(--manifest-lum-delta); color: var(--ink-1); }
+.bench-top { display: flex; align-items: center; gap: var(--space-12); height: var(--space-32); padding: var(--space-12) var(--space-24);
+  border-bottom: var(--border-width-base) solid var(--border-block); background: color-mix(in srgb, var(--col-surface-void) 70%, transparent); }
+.bench-top .spacer { flex: 1; }
+.bench-mark { width: var(--space-32); height: var(--space-32); }
+.bench-word { font-size: calc(var(--type-mono-id-size) * 1.7); font-weight: 600; letter-spacing: 0.12em; }
+.bench-exp { font-weight: 600; }
+.bench-chip { border: var(--border-width-base) solid var(--col-border-strong); border-radius: var(--space-12); padding: var(--space-4) var(--space-12);
+  font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; }
+.bench-chip.on { color: var(--col-brand-core); border-color: var(--col-brand-core); background: color-mix(in srgb, var(--col-brand-core) 14%, transparent); }
+.bench-chip[aria-disabled="true"] { opacity: 0.55; }
+.bench-body { display: grid; grid-template-columns: var(--zone-e-width) 1fr var(--zone-e-width); gap: var(--bench-gap); padding: var(--bench-gap); align-items: start; }
+.bench-canvas { width: 100%; height: auto; max-height: calc(100vh - var(--space-32) * 3); display: block; }
+.bench-panel { position: relative; background: color-mix(in srgb, var(--surface-block) 86%, transparent); border: var(--border-width-base) solid var(--border-block); padding: var(--space-16) var(--space-16) var(--space-24); }
+.bench-panel::before, .bench-panel::after { content: ""; position: absolute; width: var(--space-12); height: var(--space-12); border: var(--border-width-emphasis) solid var(--col-brand-core); opacity: 0.7; }
+.bench-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.bench-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.bench-h { margin: 0 0 var(--space-12); font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.16em; color: var(--col-brand-core); font-weight: 600; text-transform: uppercase; }
+.bench-h3 { margin: var(--space-24) 0 var(--space-8); font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.12em; color: var(--ink-2); text-transform: uppercase; font-weight: 600; }
+.bench-p { margin: 0 0 var(--space-8); color: var(--ink-1); }
+.bench-note { margin: var(--space-8) 0 0; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-12); margin: 0; }
+.bench-dl dt { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-dl dd { margin: 0; }
+.bench-cascade { list-style: none; margin: 0; padding: 0; }
+.bench-cascade li { display: grid; grid-template-columns: var(--space-24) 1fr auto; align-items: center; padding: var(--space-4) 0; font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-cascade i { width: var(--space-12); height: var(--space-12); border-radius: 50%; border: var(--border-width-emphasis) solid var(--col-eval-coherent); }
+.bench-cascade li[data-status="COMPLETED"] i { background: var(--col-eval-coherent); box-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--col-eval-coherent) 60%, transparent); }
+.bench-cascade em { font-style: normal; color: var(--ink-3); }
+.bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.bench-pair .btn { text-align: center; text-decoration: none; }
+.bench-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.bench-legend li { display: grid; grid-template-columns: var(--space-32) var(--space-32) 1fr; align-items: center; color: var(--ink-2); }
+.bench-legend i { width: var(--space-16); height: var(--space-16); border: var(--border-width-base) solid var(--col-space-actual); background: var(--tint-a); }
+.bench-legend [data-class="V3"] i { box-shadow: 0 0 0 calc(var(--space-4) + var(--bp-1)) color-mix(in srgb, var(--ink-1) 42%, transparent); }
+.bench-legend [data-class="V2"] i { box-shadow: 0 0 0 var(--space-4) color-mix(in srgb, var(--ink-1) 30%, transparent); }
+.bench-legend [data-class="V1"] i { border-style: dashed; box-shadow: 0 0 0 var(--bp-2) color-mix(in srgb, var(--ink-1) 18%, transparent); }
+.bench-legend [data-class="V0"] i { background: var(--col-surface-void); border: var(--border-width-base) dashed var(--ink-3); }
+.bench-legend [data-class="VX"] i { background: none; border: var(--border-width-emphasis) solid var(--col-eval-violation); }
+.bench-tri { display: grid; gap: var(--space-4); padding: var(--space-12); margin-bottom: var(--space-8); border: var(--border-width-base) solid var(--border-block); background: var(--col-surface-field); }
+.bench-tri b { font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.1em; text-transform: uppercase; }
+.bench-tri.lobe-a b { color: var(--col-space-actual); } .bench-tri.lobe-o b { color: var(--col-space-observed); } .bench-tri.lobe-r b { color: var(--col-space-reconstructed); }
+.bench-tri strong { font-size: calc(var(--type-mono-id-size) * 1.4); }
+.bench-tri small { color: var(--ink-3); }
+.bench-portals { display: grid; gap: var(--space-8); }
+.bench-portals a { border: var(--border-width-base) solid var(--col-border-strong); padding: var(--space-8) var(--space-12); color: var(--ink-1); text-decoration: none; }
+.bench-lens { margin-top: var(--space-16); } .bench-lens label { display: grid; gap: var(--space-4); margin: var(--space-8) 0; color: var(--ink-2); }
+.omega { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); letter-spacing: 0; text-transform: none; }
+/* stage (SVG) */
+.bench-canvas text { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); fill: var(--ink-2); font-size: var(--bp-10); }
+.bench-canvas .g-brand { stop-color: var(--col-brand-core); } .bench-canvas .g-viol { stop-color: var(--col-eval-violation); }
+.bench-ground { opacity: 0.05; }
+.bench-orbit { fill: none; stroke: var(--col-brand-core); stroke-width: 1; }
+.bench-orbit.o0 { stroke-opacity: 0.3; } .bench-orbit.o1 { stroke-opacity: 0.13; stroke-dasharray: 2 7; } .bench-orbit.o2 { stroke-opacity: 0.1; }
+.bench-orbit.o3 { stroke-opacity: 0.08; stroke-dasharray: 1 9; } .bench-orbit.o4 { stroke-opacity: 0.05; }
+.bench-particle { fill: var(--col-brand-core); filter: url(#bh-glow); animation: bench-twinkle var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes bench-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+.bench-heart-core { fill: var(--surface-block); stroke: var(--col-brand-core); stroke-width: 1.6; filter: url(#bh-glow); }
+.bench-heart-ring { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.35; stroke-dasharray: 3 5; }
+.bench-heart-glow { transform-box: fill-box; transform-origin: center; animation: decor-heart var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes decor-heart { 0%, 100% { opacity: 0.72; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+.bench-caption { font-family: var(--font-mono); font-size: var(--bp-9_5); letter-spacing: 0.12em; fill: var(--col-brand-core); }
+.bench-arc-line { fill: none; stroke: var(--col-eval-coherent); stroke-opacity: 0.55; stroke-width: 2; }
+.bench-stage { fill: var(--col-surface-void); stroke: var(--col-eval-coherent); stroke-width: 2; }
+[data-status="COMPLETED"] > .bench-stage { fill: var(--col-eval-coherent); filter: url(#bh-glow); }
+.bench-stage-label { font-family: var(--font-mono); font-size: var(--bp-8_5); letter-spacing: 0.1em; fill: var(--ink-2); font-weight: 600; }
+.bench-kicker { font-family: var(--font-mono); font-size: var(--bp-8_5); letter-spacing: 0.14em; fill: var(--col-brand-core); font-weight: 600; }
+.bench-spiral-line { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.35; stroke-width: 1.2; }
+.bench-tick { cursor: pointer; } .bench-tick circle { fill: var(--surface-block); stroke: var(--ink-2); stroke-width: 1.2; }
+.bench-tick.now circle { fill: var(--ink-1); } .bench-tick text { font-family: var(--font-mono); font-size: var(--bp-9); fill: var(--ink-3); } .bench-tick.now text { fill: var(--ink-1); }
+.bench-chain { fill: none; stroke: var(--col-border-strong); stroke-width: 1.5; }
+.bench-field circle { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
+.bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.25; }
+.bench-field.gate circle:not(.inner) { stroke: var(--col-eval-violation); stroke-width: 1.8; }
+.bench-field-id { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--ink-1); }
+.bench-field-name { font-size: var(--bp-9_5); }
+.bench-wall { stroke: var(--col-eval-violation); stroke-width: 1.8; }
+.bench-wall-label { font-family: var(--font-mono); font-size: var(--bp-9_5); letter-spacing: 0.14em; fill: var(--col-eval-violation); font-weight: 600; }
+.bench-lobe-title { font-family: var(--font-mono); font-size: var(--bp-12); letter-spacing: 0.16em; font-weight: 600; }
+.bench-lobe-title.lobe-a { fill: var(--col-space-actual); } .bench-lobe-title.lobe-o { fill: var(--col-space-observed); } .bench-lobe-title.lobe-r { fill: var(--col-space-reconstructed); }
+.bench-lobe-title .omega { font-family: "IBM Plex Sans", sans-serif; font-size: var(--bp-13); }
+.bench-lobe-sub { font-size: var(--bp-10); fill: var(--ink-2); }
+/* skin (D6): space tint fill, soft glow in the space colour as part of the membrane carrier */
+.bench-membrane { fill: var(--tint-a); fill-opacity: 0.42; stroke: var(--ink-2); stroke-width: 1.4; stroke-opacity: 0.85; transform-box: fill-box; transform-origin: center; }
+.bench-skin-glow { fill: none; stroke-width: 10; stroke-opacity: 0.22; filter: url(#bh-soft); transform-box: fill-box; transform-origin: center; }
+.lobe-a .bench-skin-glow { stroke: var(--col-space-actual); } .lobe-o .bench-skin-glow { stroke: var(--col-space-observed); } .lobe-r .bench-skin-glow { stroke: var(--col-space-reconstructed); }
+.lobe-o .bench-membrane { fill: var(--tint-o); } .lobe-r .bench-membrane { fill: var(--tint-r); }
+.bench-frame { fill: none; stroke: var(--ink-3); stroke-dasharray: 4 4; }
+.shell[data-organism-level="VL2"] .bench-membrane, .shell[data-organism-level="VL3"] .bench-membrane,
+.shell[data-organism-level="VL2"] .bench-skin-glow, .shell[data-organism-level="VL3"] .bench-skin-glow {
+  animation: vital-membrane var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-membrane { 0%, 100% { transform: scale(1); } 50% { transform: scale(calc(1 + var(--manifest-amp) * 0.25)); } }
+/* cells: register silhouettes and colours; silence is void, hatched, open; hypotheses with an open contour */
+.bench-cell { cursor: pointer; outline: none; }
+.bench-cell-face { stroke-width: 1.6; }
+.bench-cell.lobe-a .bench-cell-face { fill: var(--tint-a); stroke: var(--col-space-actual); }
+.bench-cell.lobe-o .bench-cell-face { fill: var(--tint-o); stroke: var(--col-space-observed); }
+.bench-cell.lobe-r .bench-cell-face { fill: var(--tint-r); stroke: var(--col-space-reconstructed); }
+.bench-cell.silent .bench-cell-face { fill: var(--col-surface-void); stroke: var(--ink-3); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.bench-cell-hatch { fill: url(#bh-hatch); } .hatch-line { stroke: var(--ink-3); stroke-width: 1; opacity: 0.55; }
+.bench-cell.open:not(.silent) .bench-cell-face { stroke-dasharray: 5 3; stroke-width: 1.2; }
+.bench-glyph { font-family: var(--font-mono); font-size: var(--bp-13); font-weight: 600; }
+.bench-cell.lobe-a .bench-glyph { fill: var(--col-space-actual); } .bench-cell.lobe-o .bench-glyph { fill: var(--col-space-observed); }
+.bench-cell.lobe-r .bench-glyph { fill: var(--col-space-reconstructed); } .bench-cell.silent .bench-glyph { fill: var(--ink-3); }
+.bench-cell-id { font-family: var(--font-mono); font-size: var(--bp-8_5); fill: var(--ink-3); }
+.bench-cell:focus-visible .bench-cell-face { stroke: var(--sign-focus); }
+.bench-reticle { fill: none; stroke: var(--sign-focus); stroke-width: 2.2; stroke-dasharray: 10 18; }
+.bench-resonant { fill: none; stroke: var(--sign-linked); stroke-width: 1.3; stroke-dasharray: 6 4; }
+/* halos of living cells, manifest profile (D3): one ring per certainty, achromatic */
+.living-bench .bench-cell > .vit-halo { stroke-width: var(--manifest-ring-px); filter: url(#bh-glow); }
+.living-bench [data-vit="V3"] { --vit-sx: calc(1 + var(--manifest-amp)); --vit-sy: calc(1 + var(--manifest-amp)); }
+.living-bench [data-vit="V2"] { --vit-sx: calc(1 + var(--manifest-amp) * 0.7); --vit-sy: calc(1 + var(--manifest-amp) * 0.7); }
+.living-bench [data-vit="V1"] { --vit-sx: calc(1 + var(--manifest-amp) * 0.35); --vit-sy: calc(1 + var(--manifest-amp) * 0.35); }
+.living-bench [data-vit="V1"] > .vit-halo { stroke-dasharray: 3 3; }
+.bench-tension .ring { fill: none; stroke: var(--col-eval-violation); stroke-width: 1.6; stroke-dasharray: 2 4; filter: url(#bh-glow); }
+.bench-tension-label { font-family: var(--font-mono); font-size: var(--bp-9_5); font-weight: 600; fill: var(--col-eval-violation); letter-spacing: 0.06em; }
+.bench-slot rect { fill: var(--col-surface-void); fill-opacity: 0.9; stroke: var(--ink-1); stroke-opacity: 0.35; }
+.bench-slot .v { font-family: var(--font-mono); font-size: var(--bp-10_5); font-weight: 600; fill: var(--ink-1); } .bench-slot .n { font-family: var(--font-mono); font-size: var(--bp-7_5); fill: var(--ink-3); }
+.bench-band-box { fill: var(--surface-block); stroke: var(--border-block); }
+.bench-band .n { font-family: var(--font-mono); font-size: var(--bp-9); font-weight: 600; fill: var(--ink-3); } .bench-band .name { font-size: var(--bp-9); fill: var(--ink-2); }
+.bench-band .frac { font-family: var(--font-mono); font-size: var(--bp-14); font-weight: 600; fill: var(--ink-1); } .bench-band .dec { font-family: var(--font-mono); font-size: var(--bp-9_5); fill: var(--ink-2); }
+.bench-band .track { fill: var(--border-block); } .bench-band .fill { fill: var(--ink-2); }
+.bench-bracket { fill: none; stroke: var(--ink-3); } .bench-note-svg { font-family: var(--font-mono); font-size: var(--bp-8_5); fill: var(--ink-3); }
+.bench-periphery .seal-slot { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 4 3; } .bench-periphery .seal-slot.boundary { stroke: var(--col-border-strong); stroke-dasharray: none; }
+.bench-periphery .t1 { font-size: var(--bp-10_5); fill: var(--ink-1); } .bench-periphery .t2 { font-size: var(--bp-9_5); fill: var(--ink-2); }
+/* clock: pause and suspension freeze, test mode and reduced motion show the still form (LF-03) */
+.shell:not([data-organism-clock="RUNNING"]) .living-bench .anim, .shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-membrane { animation-play-state: paused; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench :is(.anim, .bench-membrane, .bench-skin-glow) { animation: none; }

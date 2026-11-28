@@ -9,6 +9,7 @@ import { ProvenanceProvider } from "./provenance";
 import { DEFAULT_SESSION, useSession, type SessionKey, type ViewKey } from "./session";
 import { AppShell, OrganismControls, useOrganismRoot } from "./shell";
 import { LivingBench } from "./views/00-living/Bench";
+import emblem from "./shell/assets/emblem-calyx.png";
 import OverviewView from "./views/01-overview/View";
 import TopologyView from "./views/02-topology/View";
 import StateView from "./views/03-state/View";
@@ -60,12 +61,13 @@ export function benchKey(pathname: string, search: string): SessionKey | null {
 }
 
 function Bench({ s }: { s: SessionKey }) {
-  const o = useOrganismRoot();
+  // the test bench opens in the full organism (VL3, experimental by choice of route); the app itself stays at VL1
+  const o = useOrganismRoot("VL3");
   return (
     <LanguageProvider lang={s.lang}>
       <OrganismContext.Provider value={o.value}>
         <div className="shell bench" data-mode="standard" {...o.attrs}>
-          <main className="zone-c bench-zone" data-zone="C"><div className="bench-controls"><OrganismControls /></div><LivingBench s={s} /></main>
+          <main className="zone-c bench-zone" data-zone="C"><LivingBench s={s} emblem={emblem} controls={<OrganismControls />} /></main>
         </div>
       </OrganismContext.Provider>
     </LanguageProvider>

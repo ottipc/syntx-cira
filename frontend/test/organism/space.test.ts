@@ -47,8 +47,9 @@ describe("[L6][LF-08] membranes", () => {
     expect(p.gaps).toHaveLength(1);
     expect(p.gaps[0]![1] - p.gaps[0]![0]).toBeCloseTo((2 * MEMBRANE.gap_deg * Math.PI) / 180, 12);
   });
-  it("[9.6.3 rule 3] no membrane if a sign area exceeds r_max or a non-member lies between members", () => {
-    expect(membranePlan(members.map((m) => ({ ...m, r: 0.25 })), others, 0.3).draw).toBe(false);
+  it("[9.6.3 rule 3][addendum D1] the area condition is proven by certified sampling: drawn beyond the global bound (0.25 > r_max 0.195), refused where it truly breaks (C1: from 0.531); no membrane with a non-member between members", () => {
+    expect(membranePlan(members.map((m) => ({ ...m, r: 0.25 })), others, 0.3).draw).toBe(true);
+    expect(membranePlan(members.map((m) => ({ ...m, r: 0.6 })), others, 0.3).draw).toBe(false);
     expect(membranePlan([members[0]!, members[1]!], [{ id: "o:x", at: { x: 0.6, y: 0.15 }, r: 0.01, open: false }], 0.3).draw).toBe(false);
     expect(membranePlan(members, others, 5).draw).toBe(false);
   });

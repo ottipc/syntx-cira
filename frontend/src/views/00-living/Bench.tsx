@@ -1,75 +1,224 @@
-// View 00 — Living field, test-bench page (Living NSFE v1.2.0, ch. 15; LF-18; ADR-0009, DQ-04). Outside VIEW_IDS and the
-// ViewRail: the composition root mounts it on its own route. Only existing endpoints (15.15). Geometry from semiontics.
+// View 00 — M1 Kelch-Strom, the living organism (Living NSFE v1.2.0 ch. 15; addendum v1.2.1; LF-18). Test-bench route outside
+// VIEW_IDS (D8). Only existing endpoints (15.15). Every geometry from semiontics (calyx, membrane, phase); values only in Z1
+// slots next to the focus and in the bridge (exact, from P). Breath, resonance and pause from the organism clock.
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ep, useProjection } from "../../access";
-import type { FieldsResponse, MetricsProjection, ObservationProjection, ResultsProjection, StateProjection } from "../../access";
-import { useT } from "../../language";
-import { FocusScope, gridSites, membranePx, orbitRing, polyCentre, polyD, polyRadius, powerCells, SEM, semAttrs, useFocusItem, useOrganism } from "../../semiontics";
-import { sessionUrl, type SessionKey } from "../../session";
-import { GuardedAll, MetricValue } from "../_common";
-import { bridge, fieldRing, lobes, resolveResonance, resonanceVM, type LobeCell } from "./model";
+import type { ExperimentViewResponse, FieldsResponse, GovernanceProjection, MetricsProjection, ObservationProjection, ResultsProjection, StateProjection } from "../../access";
+import { useT, type TermKey } from "../../language";
+import { calyx, couplingSpec, ExecPill, FocusScope, membranePx, OmegaText, OmegaTspans, OriginBadge, restPhases, SEM, semAttrs, useFocusHandle, useFocusItem, useOrganism, MANIFEST } from "../../semiontics";
+import { sessionUrl, type SessionKey, type ViewKey } from "../../session";
+import { GuardedAll } from "../_common";
+import { bridge, fieldRing, lobeCouplings, lobes, resolveResonance, resonanceVM, slots, violations, type LobeCell, type Lobes } from "./model";
 
-const W = 960, H = 620, CX = 480, HEART_Y = 110;
-const LOBE = { A: { x: 24, y: 180, w: 280, h: 300 }, O: { x: 340, y: 360, w: 280, h: 240 }, R: { x: 656, y: 180, w: 280, h: 300 } } as const;
+type K = "A" | "O" | "R";
+const SPACE_TERM: Record<K, [TermKey, TermKey, string]> = { A: ["space.a.short", "space.a.hint", "Ω_A"], O: ["space.o.short", "space.o.hint", "Ω_O"], R: ["space.r.short", "space.r.hint", "Ω_R"] };
+const LEGEND: [string, TermKey][] = [["V3", "bench.v3"], ["V2", "bench.v2"], ["V1", "bench.v1"], ["V0", "bench.v0"], ["VX", "bench.vx"]];
+const MANIFESTS: TermKey[] = ["bench.m1", "bench.m2", "bench.m3", "bench.m4", "bench.m5"];
 
-function Cell({ c, poly }: { c: LobeCell; poly: readonly { x: number; y: number }[] }) {
-  const f = useFocusItem(c.id), halo = useOrganism().level === "VL3", a = semAttrs(c.sem, undefined, c.epi ?? undefined), p = polyCentre(poly);
+function Panel({ title, children, className = "" }: { title: ReactNode; children: ReactNode; className?: string }) {
+  return <section className={`bench-panel ${className}`}><h2 className="bench-h">{title}</h2>{children}</section>;
+}
+
+function Cell({ c, k, at }: { c: LobeCell; k: K; at: { x: number; y: number } }) {
+  const f = useFocusItem(c.id), h = useFocusHandle(c.id), vl3 = useOrganism().level === "VL3";
+  const a = semAttrs(c.sem, undefined, c.epi ?? undefined), silent = !("data-vit" in a), g = calyx.cellGeom(k, at);
+  const glyph = SEM[c.sem].glyph;
   return (
-    <g {...a} {...f.attrs} className={`bench-cell sem-${c.sem.toLowerCase()}`} data-attribute={c.attribute}>
-      {halo && "data-vit" in a ? <path className="vit-halo" d={polyD(poly)} /> : null}
-      <path className="bench-cell-face" d={polyD(poly)} />
-      {SEM[c.sem].glyph ? <text className="slot-text" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central">{SEM[c.sem].glyph}</text> : null}
+    <g {...a} {...f.attrs} {...h} className={`bench-cell lobe-${k.toLowerCase()}${silent ? " silent" : ""}${c.open ? " open" : ""}`} data-attribute={c.attribute}>
+      {vl3 && !silent ? <path className="vit-halo" d={g.halo} /> : null}
+      <path className="bench-cell-face" d={g.face} />
+      {silent ? <path className="bench-cell-hatch" d={g.hatch} /> : null}
+      {glyph ? <text className="bench-glyph" x={g.glyph.x} y={g.glyph.y} textAnchor="middle">{glyph}</text> : null}
+      <text className="bench-cell-id" x={g.id.x} y={g.id.y} textAnchor="middle">{c.attribute.slice(5, 8)}</text>
+      {f.state === "focused" ? <path className="bench-reticle" d={g.mark} /> : null}
+      {f.state === "resonant" ? <path className="bench-resonant" d={g.mark} /> : null}
     </g>
   );
 }
 
-function Lobe({ space, cells, others }: { space: "A" | "O" | "R"; cells: LobeCell[]; others: { at: { x: number; y: number }; r: number }[] }) {
-  const t = useT(), r = LOBE[space], sites = gridSites(cells.map((c) => c.id), r);
-  const polys = powerCells(cells.map((c) => ({ id: c.id, at: sites.get(c.id)!, w: 0 })), r);
-  // the whole sign area counts (LNP-37): without a proof the lobe gets a frame, never an unprovable membrane (9.6.3)
-  const m = membranePx(cells.map((c) => ({ id: c.id, at: sites.get(c.id)!, r: polyRadius(polys.get(c.id)!, sites.get(c.id)!), open: c.open })),
-    others.map((o, i) => ({ id: `x:${i}`, at: o.at, r: o.r, open: false })), 100);
+function Organ({ k, l, psi }: { k: K; l: Lobes; psi: number }) {
+  const t = useT(), [short, hint, om] = SPACE_TERM[k];
+  const G = useMemo(() => calyx.organGeom(k, { A: l.A.length, O: l.O.length, R: l.R.length }), [l, k]);
+  // D1/D2: membrane in cell-pitch units, whole sign areas (half diagonal + g_min); without proof a frame (9.6.3)
+  const m = useMemo(() => membranePx(l[k].map((cell, i) => ({ id: cell.id, at: G.sites[i]!, r: G.r, open: cell.open })),
+    G.others.map((at, i) => ({ id: `x:${i}`, at, r: G.r, open: false })), calyx.PITCH.x), [l, k, G]);
   return (
-    <g className={`bench-lobe lobe-${space.toLowerCase()}`} data-space={space} aria-label={t(space === "A" ? "space.a" : space === "O" ? "space.o" : "space.r")} role="group">
-      {m.plan.draw ? <path className="bench-membrane" d={m.d} data-membrane={space} /> : <rect className="bench-frame" x={r.x} y={r.y} width={r.w} height={r.h} data-membrane-frame={space} />}
-      {cells.map((c) => <Cell key={c.id} c={c} poly={polys.get(c.id)!} />)}
+    <g className={`bench-lobe lobe-${k.toLowerCase()}`} data-space={k} role="group" aria-label={t(short)}>
+      <g data-vit-psi={psi.toFixed(6)}>
+        {m.plan.draw ? <><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
+          : <rect className="bench-frame" x={G.frame.x} y={G.frame.y} width={G.frame.w} height={G.frame.h} data-membrane-frame={k} />}
+      </g>
+      <text className={`bench-lobe-title lobe-${k.toLowerCase()}`} x={G.title.x} y={G.title.y} textAnchor={G.title.anchor}><OmegaTspans text={`${om} · `} /><tspan>{t(short).toUpperCase()}</tspan></text>
+      <text className="bench-lobe-sub" x={G.sub.x} y={G.sub.y} textAnchor={G.title.anchor}>{t(hint)}</text>
+      {l[k].map((cell, i) => <Cell key={cell.id} c={cell} k={k} at={G.sites[i]!} />)}
     </g>
   );
 }
 
-export function LivingBench({ s }: { s: SessionKey }) {
-  const t = useT();
-  const fd = useProjection<FieldsResponse>(ep.fields(s));
-  const st = useProjection<StateProjection>(ep.states(s));
-  const ob = useProjection<ObservationProjection>(ep.observations(s));
-  const rs = useProjection<ResultsProjection>(ep.results(s, "merged"));
-  const mt = useProjection<MetricsProjection>(ep.metrics(s));
+export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: string; controls?: ReactNode }) {
+  const t = useT(), o = useOrganism(), root = useRef<HTMLElement>(null);
+  const [tick, setTick] = useState(s.tick), [focus, setFocus] = useState<string | null>(null);
+  const k = { ...s, tick };
+  const ex = useProjection<ExperimentViewResponse>(ep.experiment(k));
+  const fd = useProjection<FieldsResponse>(ep.fields(k));
+  const st = useProjection<StateProjection>(ep.states(k));
+  const ob = useProjection<ObservationProjection>(ep.observations(k));
+  const rs = useProjection<ResultsProjection>(ep.results(k, "merged"));
+  const mt = useProjection<MetricsProjection>(ep.metrics(k));
+  const gv = useProjection<GovernanceProjection>(ep.governance(k, "A"));
+  const go = (view: ViewKey, f?: string) => sessionUrl({ ...k, view, ...(f ? { focus: f } : {}) });
+  const lens = (v: string, x: string) => root.current?.style.setProperty(v, x);
+  const exportLens = () => {
+    const cs = root.current ? getComputedStyle(root.current) : null, get = (v: string) => cs?.getPropertyValue(v).trim() ?? "";
+    const json = JSON.stringify({ profile: "manifest", addendum: "v1.2.1 D3", amp: get("--manifest-amp"), ring_alpha: get("--manifest-ring-alpha"), lum_delta: get("--manifest-lum-delta"), ring_px: get("--manifest-ring-px") }, null, 1);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = "cira-calibration-manifest.json"; a.click();
+  };
   return (
-    <section className="living-bench" data-bench="living">
-      <h1 className="view-title" data-term="bench.living">{t("bench.living")}</h1>
-      <GuardedAll vs={[fd, st, ob, rs, mt] as const}>{([f, a, o, r, m]) => {
-        const l = lobes(a, o, r.reconstruction), ring = orbitRing(fieldRing(f), { x: CX, y: HEART_Y }, 70);
-        const site = (k: "A" | "O" | "R") => { const g = gridSites(l[k].map((c) => c.id), LOBE[k]), cells = powerCells([...g].map(([id, at]) => ({ id, at, w: 0 })), LOBE[k]);
-          return [...g].map(([id, at]) => ({ at, r: polyRadius(cells.get(id)!, at) })); };
-        const vm = resonanceVM(l);
+    <section ref={root} className="living-bench" data-bench="living" data-profile="manifest">
+      <GuardedAll vs={[ex, fd, st, ob, rs, mt, gv] as const}>{([e, f, a, obs, r, m, g]) => {
+        const x = e.experiment, l = lobes(a, obs, r.reconstruction), vm = resonanceVM(l), ids = [...l.A, ...l.O, ...l.R].map((c) => c.id);
+        const couplings = lobeCouplings(l), rest = restPhases(couplingSpec(ids, (q) => resolveResonance(q, vm), "v00", couplings));
+        const psi = (kk: K) => rest.psi.get(l[kk][0]?.id ?? "") ?? 0;
+        const ring = calyx.ringGeom(fieldRing(f)), arc = calyx.stageArc(x.stage_status.length);
+        const tk = calyx.ticks(x.ticks.first, x.ticks.last, tick), parts = calyx.decor();
+        const tension = violations(g.evaluations.content ?? null);
+        const sitesOf = (kk: K) => new Map(l[kk].map((c, i) => [c.attribute, calyx.cellSites(kk, l[kk].length)[i]!] as const));
+        const aSites = sitesOf("A"), fAttr = focus ? vm.attrOf.get(focus) ?? null : null, z1 = fAttr ? slots(a, obs, r.reconstruction, fAttr) : null;
+        const conflicts = r.reconstruction?.content?.merge.conflicts.length ?? 0, P = calyx.PERIPHERY;
         return (<>
-          <FocusScope focus={null} vm={vm} ids={[...l.A, ...l.O, ...l.R].map((c) => c.id)} resolveResonance={resolveResonance} onFocus={() => undefined}>
-            <svg className="bench-canvas" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={t("bench.living")}>
-              <circle className="bench-heart" cx={CX} cy={HEART_Y} r={34} aria-hidden="true" />
-              {[...ring].map(([id, p]) => <g key={id} className="bench-field" data-field={id}><circle cx={p.x} cy={p.y} r={14} />
-                <text className="slot-text" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central">{id.slice(6).toUpperCase()}</text></g>)}
-              <line className="bench-wall" {...semAttrs("SEM-019", "barrier")} x1={CX} y1={180} x2={CX} y2={340} />
-              <Lobe space="A" cells={l.A} others={[...site("O"), ...site("R")]} />
-              <Lobe space="O" cells={l.O} others={[...site("A"), ...site("R")]} />
-              <Lobe space="R" cells={l.R} others={[...site("A"), ...site("O")]} />
-            </svg>
-          </FocusScope>
-          <div className="bench-bridge" data-bridge="">
-            {bridge(m).map((x) => <div key={x.key} className="bench-band" data-metric={x.id}><MetricValue m={x} /></div>)}
+          <header className="bench-top">
+            <img src={emblem} alt="" className="bench-mark" /><span className="bench-word" data-term="product.name">{t("product.name")}</span>
+            <span className="bench-exp">{x.label}</span><span className="mono-id">{x.experiment_id}</span><ExecPill status={x.status} /><OriginBadge origin={x.data_origin} />
+            <span className="mono-value" data-term="ui.tick_of">{t("ui.tick_of", { t: tick, n: x.ticks.last })}</span>
+            <span className="spacer" />
+            <span className="bench-h" data-term="bench.manifest">{t("bench.manifest")}</span>
+            {MANIFESTS.map((m0, i) => <span key={m0} className={`bench-chip${i === 0 ? " on" : ""}`} data-term={m0} aria-disabled={i !== 0} title={i !== 0 ? t("bench.deferred") : undefined}>{t(m0)}</span>)}
+            <span className={`bench-chip level${o.level === "VL3" ? " on" : ""}`} data-term="bench.level">{o.level} · {t(o.clock === "RUNNING" && o.level !== "VL0" ? "bench.clock.run" : "bench.clock.still")}</span>
+          </header>
+          <div className="bench-body">
+            <aside className="bench-left">
+              <Panel title={t("bench.field")}>
+                <dl className="bench-dl"><dt>{t("ui.ticks")}</dt><dd className="mono-value">{x.ticks.first} … {x.ticks.last}</dd></dl>
+                <h3 className="bench-h3">{t("bench.pipeline")}</h3>
+                <ol className="bench-cascade">{x.stage_status.map((q) => <li key={q.stage} data-status={q.status}><i /><span>{t(`stage.${q.stage.toLowerCase()}` as TermKey)}</span><em>{t(`exec.${q.status.toLowerCase()}` as TermKey)}</em></li>)}</ol>
+                <h3 className="bench-h3">{t("bench.hitl")}</h3>
+                <p className="bench-p">{t("bench.hitl.text")}</p>
+                <div className="bench-pair"><a className="btn" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.approve")}</a><a className="btn" href={go("ARCHITECTURAL_CLOSURE_INSPECTOR")}>{t("bench.reject")}</a></div>
+                <p className="bench-note">{t("bench.hitl.equal")}</p>
+                <h3 className="bench-h3">{t("bench.legend")}</h3>
+                <ul className="bench-legend">{LEGEND.map(([c, term]) => <li key={c} data-class={c}><i /><b>{c}</b><span>{t(term)}</span></li>)}</ul>
+              </Panel>
+            </aside>
+            <FocusScope focus={focus} vm={vm} ids={ids} resolveResonance={resolveResonance} restCouplings={couplings} onFocus={setFocus}>
+              <svg className="bench-canvas" viewBox={calyx.VIEWBOX} role="img" aria-label={t("bench.living")}>
+                <defs>
+                  <radialGradient id="bh-heart"><stop offset="0" className="g-brand" stopOpacity=".34" /><stop offset=".45" className="g-brand" stopOpacity=".09" /><stop offset="1" className="g-brand" stopOpacity="0" /></radialGradient>
+                  <radialGradient id="bh-tension"><stop offset=".45" className="g-viol" stopOpacity="0" /><stop offset=".72" className="g-viol" stopOpacity=".32" /><stop offset="1" className="g-viol" stopOpacity="0" /></radialGradient>
+                  <filter id="bh-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                  <filter id="bh-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+                  <filter id="bh-tissue" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="3" seed="9" /><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .94  0 0 0 0 .96  0 0 0 9 -4.6" /></filter>
+                  <pattern id="bh-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" className="hatch-line" /></pattern>
+                </defs>
+                <g className="bench-decor" aria-hidden="true">
+                  <rect className="bench-ground" x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} filter="url(#bh-tissue)" />
+                  {calyx.ORBITS.map((rr, i) => <circle key={rr} className={`bench-orbit o${i}`} cx={calyx.HEART.x} cy={calyx.HEART.y} r={rr} />)}
+                  {parts.map((p, i) => <circle key={i} className={`bench-particle anim ${p.cls}`} cx={p.at.x} cy={p.at.y} r={p.r} opacity={p.o} />)}
+                </g>
+                <g className="bench-heart" aria-hidden="true" data-vit-psi="0">
+                  <circle className="bench-heart-glow anim" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.glow} fill="url(#bh-heart)" />
+                  <circle className="bench-heart-core" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.core} />
+                  <circle className="bench-heart-ring" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.ring} />
+                  <image href={emblem} x={calyx.HEART_GEOM.emblem.x} y={calyx.HEART_GEOM.emblem.y} width={calyx.HEART_GEOM.emblem.w} height={calyx.HEART_GEOM.emblem.h} />
+                </g>
+                <text className="bench-caption" x={calyx.HEART_GEOM.caption.x} y={calyx.HEART_GEOM.caption.y} textAnchor="middle">{t("bench.heart")}</text>
+                <g className="bench-arc">
+                  <path d={arc.path} className="bench-arc-line" />
+                  {arc.points.map((p, i) => { const q = x.stage_status[i]!; return (<g key={q.stage} data-stage={q.stage} data-status={q.status}>
+                    <circle className="bench-stage" cx={p.at.x} cy={p.at.y} r={7.5} />
+                    <text className="bench-stage-label" x={p.label.x} y={p.label.y} textAnchor="middle" transform={`rotate(${p.rot.toFixed(1)} ${p.label.x.toFixed(1)} ${p.label.y.toFixed(1)})`}>{t(`bench.stage.${q.stage.toLowerCase()}` as TermKey).toUpperCase()}</text></g>); })}
+                  <text className="bench-kicker" x={calyx.ARC_KICKER.x} y={calyx.ARC_KICKER.y}>{t("bench.process").toUpperCase()}</text>
+                </g>
+                <g className="bench-spiral">
+                  <path d={calyx.spiralPath(x.ticks.first, x.ticks.last)} className="bench-spiral-line" />
+                  {tk.map((q) => (<g key={q.tick} role="button" tabIndex={0} aria-pressed={q.now} className={`bench-tick${q.now ? " now" : ""}`} onClick={() => setTick(q.tick)}>
+                    <circle cx={q.at.x} cy={q.at.y} r={q.r} /><text x={q.text.x} y={q.text.y}>{q.label}</text></g>))}
+                  <text className="bench-kicker" x={calyx.TIME_KICKER.x} y={calyx.TIME_KICKER.y}>{t("bench.time").toUpperCase()}</text>
+                </g>
+                {calyx.ringChain().map((d, i) => <path key={i} d={d} className="bench-chain" />)}
+                {ring.map((q) => (<g key={q.id} className={`bench-field${q.gate ? " gate" : ""}`} data-field={q.id}>
+                  <circle cx={q.at.x} cy={q.at.y} r={27} /><circle className="inner" cx={q.at.x} cy={q.at.y} r={21} />
+                  <text className="bench-field-id" x={q.idAt.x} y={q.idAt.y} textAnchor="middle">{q.label}</text>
+                  <text className="bench-field-name" x={q.name.x} y={q.name.y} textAnchor={q.anchor}>{t(q.gate ? "bench.window" : (`layer.${q.id.slice(6)}` as TermKey))}</text></g>))}
+                <g className="bench-wall-group">
+                  {calyx.wallLines().map((w, i) => <line key={i} className="bench-wall" {...(i === 0 ? semAttrs("SEM-019", "barrier") : {})} {...w} />)}
+                  <text className="bench-wall-label" x={calyx.WALL_LABEL.title.x} y={calyx.WALL_LABEL.title.y} textAnchor="middle">{t("bench.barrier").toUpperCase()}</text>
+                  <text className="bench-lobe-sub" x={calyx.WALL_LABEL.sub.x} y={calyx.WALL_LABEL.sub.y} textAnchor="middle"><OmegaTspans text={t("bench.barrier.sub")} /></text>
+                </g>
+                {tension.flatMap((v, j) => v.attrs.filter((q) => aSites.has(q)).map((q, i) => { const p = calyx.tensionGeom(aSites.get(q)!); return (
+                  <g key={`${v.rule}${q}`} className="bench-tension" {...semAttrs("SEM-011", "rule.false")} data-rule={v.rule}>
+                    <circle cx={p.c.x} cy={p.c.y} r={p.field} fill="url(#bh-tension)" /><circle className="ring" cx={p.c.x} cy={p.c.y} r={p.ring} />
+                    {i === 0 && j === 0 ? <text className="bench-tension-label" x={calyx.TENSION_LABEL.x} y={calyx.TENSION_LABEL.y} textAnchor="start">{v.rule} · {t("bench.violated").toUpperCase()}</text> : null}
+                  </g>); }))}
+                {(["A", "O", "R"] as K[]).map((kk) => <Organ key={kk} k={kk} l={l} psi={psi(kk)} />)}
+                {z1 ? (["A", "O", "R"] as K[]).map((kk) => {
+                  const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at);
+                  const v = kk === "A" ? z1.a ?? "—" : kk === "O" ? (z1.o?.value ?? t(z1.o?.status === "UNKNOWN" || !z1.o ? "obs.unknown" : "app.na")) : (z1.r?.value ?? "—");
+                  return (<g key={kk} className="bench-slot"><rect x={p.box.x} y={p.box.y} width={p.box.w} height={p.box.h} />
+                    <text className="v" x={p.value.x} y={p.value.y} textAnchor="middle">{v}</text><text className="n" x={p.note.x} y={p.note.y} textAnchor="middle">{t("bench.slot")}</text></g>);
+                }) : null}
+                <g className="bench-bridge-svg" data-bridge="">
+                  <text className="bench-kicker" x={calyx.BRIDGE.kicker.x} y={calyx.BRIDGE.kicker.y}>{t("bench.bridge").toUpperCase()}</text>
+                  {bridge(m).map((b, i) => { const q = b.result, G = calyx.bandGeom(i, q.value);
+                    return (<g key={b.key} className="bench-band" data-metric={b.id} {...semAttrs("SEM-021", "metric.value")}>
+                      <rect className="bench-band-box" x={G.box.x} y={G.box.y} width={G.box.w} height={G.box.h} />
+                      <text className="n" x={G.id.x} y={G.id.y}>{b.id}</text><text className="name" x={G.name.x} y={G.name.y}>{t(`metric.${b.id.toLowerCase()}` as TermKey)}</text>
+                      <text className="frac" x={G.frac.x} y={G.frac.y}>{calyx.ratText(q.numerator)}/{calyx.ratText(q.denominator)}</text>
+                      <text className="dec" x={G.dec.x} y={G.dec.y}>{calyx.decText(q.value)}</text>
+                      <rect className="track" x={G.track.x} y={G.track.y} width={G.track.w} height={G.track.h} /><rect className="fill" x={G.fill.x} y={G.fill.y} width={G.fill.w} height={G.fill.h} />
+                    </g>); })}
+                  <path className="bench-bracket" d={calyx.BRIDGE.bracket} />
+                  <text className="bench-note-svg" x={calyx.BRIDGE.note.x} y={calyx.BRIDGE.note.y} textAnchor="middle">{t("bench.bridge.bracket")}</text>
+                </g>
+                <g className="bench-periphery">
+                  <text className="bench-kicker" x={P.kicker.x} y={P.kicker.y}>{t("bench.periphery").toUpperCase()}</text>
+                  <rect className="seal-slot" x={P.seal.x} y={P.seal.y} width={P.seal.w} height={P.seal.h} {...semAttrs("SEM-040", "organism.seal")} />
+                  <text className="t1" x={P.t1.x} y={P.t1.y}>{t("bench.periphery.pending", { n: conflicts })}</text>
+                  <text className="t2" x={P.t2.x} y={P.t2.y}>{t("bench.periphery.r2")}</text>
+                  <rect className="seal-slot boundary" x={P.boundary.x} y={P.boundary.y} width={P.boundary.w} height={P.boundary.h} />
+                  <text className="t2" x={P.t3.x} y={P.t3.y}>{t("bench.periphery.r4")}</text>
+                </g>
+              </svg>
+            </FocusScope>
+            <aside className="bench-right">
+              <Panel title={<>{t("bench.focus").toUpperCase()} · <span className="mono-id">{fAttr ?? "—"}</span></>}>
+                {z1 && fAttr ? (<>
+                  <p className="bench-p">{t("bench.focus.sub")}</p>
+                  {(["A", "O", "R"] as K[]).map((kk) => { const [short, hint, om] = SPACE_TERM[kk];
+                    const v = kk === "A" ? z1.a : kk === "O" ? z1.o?.value ?? null : z1.r?.value ?? null;
+                    return (<div key={kk} className={`bench-tri lobe-${kk.toLowerCase()}`}><b><OmegaText text={`${om} · ${t(short)}`} /></b>
+                      <strong className="mono-value">{v ?? t(kk === "O" ? "obs.unknown" : "rec.undetermined")}</strong><small><OmegaText text={t(hint)} /></small></div>); })}
+                  <h3 className="bench-h3">{t("bench.resonance")}</h3><p className="bench-p">{t("bench.resonance.text")}</p>
+                  <h3 className="bench-h3">{t("bench.portals")}</h3>
+                  <nav className="bench-portals">
+                    <a href={go("TEMPORAL_STATE_EXPLORER", fAttr)}>{t("view.03")}</a><a href={go("STRUCTURAL_GAP_INSPECTOR")}>{t("view.07")}</a>
+                    <a href={go("FORWARD_SWEEP_INSPECTOR")}>{t("view.05")}</a><a href={go("STRUCTURAL_METRICS")}>{t("view.09")}</a>
+                  </nav>
+                </>) : <p className="bench-p">{t("bench.focus.none")}</p>}
+                <h3 className="bench-h3">{t("bench.organism")}</h3>
+                <dl className="bench-dl"><dt>{t("bench.phases")}</dt><dd><OmegaText text={`Ω_A ${calyx.degLabel(psi("A"))} · Ω_O ${calyx.degLabel(psi("O"))} · Ω_R ${calyx.degLabel(psi("R"))}`} /></dd>
+                  <dt>{t("bench.amp")}</dt><dd className="mono-value">{MANIFEST.amp}</dd></dl>
+                <details className="bench-lens"><summary data-term="bench.lens">{t("bench.lens")}</summary>
+                  {([["--manifest-amp", "bench.lens.amp", 0.02, 0.12, 0.005, MANIFEST.amp], ["--manifest-ring-alpha", "bench.lens.alpha", 0.1, 0.8, 0.02, MANIFEST.ring_alpha],
+                    ["--manifest-lum-delta", "bench.lens.lum", 0, 0.2, 0.01, MANIFEST.lum_delta], ["--manifest-ring-px", "bench.lens.ring", 0.5, 3, 0.25, MANIFEST.ring_px]] as const)
+                    .map(([v, term, lo, hi, step, d0]) => <label key={v}><span>{t(term)}</span><input type="range" min={lo} max={hi} step={step} defaultValue={d0}
+                      onChange={(ev) => lens(v, v === "--manifest-ring-px" ? `${ev.target.value}px` : ev.target.value)} /></label>)}
+                  <button type="button" className="btn" onClick={exportLens}>{t("bench.lens.export")}</button>
+                </details>
+                {controls}
+                <p className="bench-note">{t("bench.escape")}</p>
+              </Panel>
+            </aside>
           </div>
-          <p className="row">
-            <a href={sessionUrl({ ...s, view: "STRUCTURAL_METRICS" })} data-term="view.09">{t("view.09")}</a>
-            <a href={sessionUrl({ ...s, view: "TEMPORAL_STATE_EXPLORER" })} data-term="view.03">{t("view.03")}</a>
-          </p>
         </>);
       }}</GuardedAll>
     </section>

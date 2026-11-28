@@ -16,3 +16,4 @@ export const POTENTIAL = {"d_min": 48, "focus_max": 8, "iterations": 300} as con
 export const SILENCE = {"margin": 8} as const;
 export const MEMBRANE = {"gap_deg": 18, "lambda": 1.1, "sigma": 0.75} as const;
 export const HOMOTOPY = {"duration": 700, "k_mov": 4} as const;
+export const MANIFEST = {"amp": 0.07, "lum_delta": 0.08, "ring_alpha": 0.4, "ring_px": 1.5} as const;

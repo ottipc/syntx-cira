@@ -13,11 +13,11 @@ import {
 /** Test mode (LF-15): the harness sets `window.__ciraOrganismTest = "frozen"` before the app starts. */
 const frozenTest = () => typeof window !== "undefined" && (window as { __ciraOrganismTest?: string }).__ciraOrganismTest === "frozen";
 
-export function useOrganismRoot(): { value: OrganismValue; attrs: { "data-organism-clock": string; "data-organism-level": string } } {
+export function useOrganismRoot(initial: Level = DEFAULT_LEVEL): { value: OrganismValue; attrs: { "data-organism-clock": string; "data-organism-level": string } } {
   const reduced = useReducedMotion();
   const [test] = useState(frozenTest);
   const [paused, setPaused] = useState(false);
-  const [requested, setLevel] = useState<Level>(DEFAULT_LEVEL);
+  const [requested, setLevel] = useState<Level>(initial);
   const [shell, setShell] = useState<TopoShell>("ALIGN");
   const [ceiling, setCeiling] = useState<Level>("VL3");
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.visibilityState === "hidden");

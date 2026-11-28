@@ -456,6 +456,68 @@ export type TermKey =
   | "organism.shell.cell"
   | "organism.shell.hyper"
   | "bench.living"
+  | "bench.field"
+  | "bench.pipeline"
+  | "bench.hitl"
+  | "bench.hitl.text"
+  | "bench.approve"
+  | "bench.reject"
+  | "bench.hitl.equal"
+  | "bench.legend"
+  | "bench.v3"
+  | "bench.v2"
+  | "bench.v1"
+  | "bench.v0"
+  | "bench.vx"
+  | "bench.focus"
+  | "bench.focus.none"
+  | "bench.focus.sub"
+  | "bench.resonance"
+  | "bench.resonance.text"
+  | "bench.organism"
+  | "bench.phases"
+  | "bench.amp"
+  | "bench.portals"
+  | "bench.escape"
+  | "bench.time"
+  | "bench.process"
+  | "bench.window"
+  | "bench.barrier"
+  | "bench.barrier.sub"
+  | "bench.violated"
+  | "bench.slot"
+  | "bench.bridge"
+  | "bench.bridge.bracket"
+  | "bench.periphery"
+  | "bench.periphery.pending"
+  | "bench.periphery.r2"
+  | "bench.periphery.r4"
+  | "bench.heart"
+  | "bench.lens"
+  | "bench.lens.amp"
+  | "bench.lens.alpha"
+  | "bench.lens.lum"
+  | "bench.lens.ring"
+  | "bench.lens.export"
+  | "bench.manifest"
+  | "bench.m1"
+  | "bench.m2"
+  | "bench.m3"
+  | "bench.m4"
+  | "bench.m5"
+  | "bench.deferred"
+  | "bench.level"
+  | "bench.clock.run"
+  | "bench.clock.still"
+  | "bench.stage.definitions"
+  | "bench.stage.emulation"
+  | "bench.stage.observation"
+  | "bench.stage.forward"
+  | "bench.stage.inverse"
+  | "bench.stage.merge"
+  | "bench.stage.stability"
+  | "bench.stage.evaluation"
+  | "bench.stage.export"
   | "focus.linked"
   | "focus.absent"
   | "metric.bar"
@@ -940,6 +1002,68 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "organism.shell.cell": { en: "Tissue", de: "Gewebe", params: [] },
   "organism.shell.hyper": { en: "Focus disc", de: "Fokusscheibe", params: [] },
   "bench.living": { en: "Living field (test bench)", de: "Lebendes Feld (Prüfstand)", params: [] },
+  "bench.field": { en: "Experiment field", de: "Experimentfeld", params: [] },
+  "bench.pipeline": { en: "Pipeline · cascade", de: "Pipeline · Kaskade", params: [] },
+  "bench.hitl": { en: "Human in the loop", de: "Mensch in der Schleife", params: [] },
+  "bench.hitl.text": { en: "The engine marks hypotheses; you approve or reject; a new round starts. It stops when nothing more is reconstructable.", de: "Die Engine markiert Hypothesen; du gibst frei oder lehnst ab; eine neue Runde beginnt. Sie endet, wenn nichts mehr rekonstruierbar ist.", params: [] },
+  "bench.approve": { en: "Approve", de: "Freigeben", params: [] },
+  "bench.reject": { en: "Reject", de: "Ablehnen", params: [] },
+  "bench.hitl.equal": { en: "Equal salience · nothing pre-selected", de: "Gleiche Salienz · nichts vorausgewählt", params: [] },
+  "bench.legend": { en: "Living signs · one ring per certainty", de: "Lebende Zeichen · ein Ring je Bestimmtheit", params: [] },
+  "bench.v3": { en: "sourced · determined", de: "belegt · bestimmt", params: [] },
+  "bench.v2": { en: "derived · delayed", de: "abgeleitet · verzögert", params: [] },
+  "bench.v1": { en: "hypothesis · open", de: "Hypothese · offen", params: [] },
+  "bench.v0": { en: "silence · unknown", de: "Stille · unbekannt", params: [] },
+  "bench.vx": { en: "fixed · barrier, seal", de: "fix · Barriere, Siegel", params: [] },
+  "bench.focus": { en: "Focus", de: "Fokus", params: [] },
+  "bench.focus.none": { en: "Select a cell — one attribute, three spaces.", de: "Wähle eine Zelle — ein Attribut, drei Räume.", params: [] },
+  "bench.focus.sub": { en: "One attribute, three spaces — declared partners.", de: "Ein Attribut, drei Räume — deklarierte Partner.", params: [] },
+  "bench.resonance": { en: "Resonance", de: "Resonanz", params: [] },
+  "bench.resonance.text": { en: "Partners lock onto the focus breath in about 0.8 s — only the declared ones.", de: "Partner rasten in etwa 0,8 s auf den Atem des Fokus ein — nur die deklarierten.", params: [] },
+  "bench.organism": { en: "Organism", de: "Organismus", params: [] },
+  "bench.phases": { en: "Breath phases", de: "Atemphasen", params: [] },
+  "bench.amp": { en: "Breath amplitude (profile)", de: "Atemamplitude (Profil)", params: [] },
+  "bench.portals": { en: "Portals · object constancy", de: "Portale · Objektkonstanz", params: [] },
+  "bench.escape": { en: "Escape returns everything to rest. Values never move; only halos breathe.", de: "Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen.", params: [] },
+  "bench.time": { en: "Time · rounds", de: "Zeit · Runden", params: [] },
+  "bench.process": { en: "Process · outer arc", de: "Prozess · äußerer Bogen", params: [] },
+  "bench.window": { en: "Observation · the only window", de: "Beobachtung · das einzige Fenster", params: [] },
+  "bench.barrier": { en: "Information barrier", de: "Informationsbarriere", params: [] },
+  "bench.barrier.sub": { en: "the engine never sees Ω_A", de: "die Engine sieht Ω_A nie", params: [] },
+  "bench.violated": { en: "violated", de: "verletzt", params: [] },
+  "bench.slot": { en: "Z1 slot · opened by focus", de: "Z1-Slot · durch Fokus geöffnet", params: [] },
+  "bench.bridge": { en: "Evaluation bridge · outside the wall", de: "Evaluationsbrücke · außerhalb der Wand", params: [] },
+  "bench.bridge.bracket": { en: "same denominator W(D_det) · M05 stands apart", de: "gleicher Nenner W(D_det) · M05 steht abgesetzt", params: [] },
+  "bench.periphery": { en: "Periphery · decisions", de: "Peripherie · Entscheidungen", params: [] },
+  "bench.periphery.pending": { en: "merge conflicts awaiting a human decision: {n}", de: "Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n}", params: ["n"] },
+  "bench.periphery.r2": { en: "approve and reject carry equal salience", de: "Freigabe und Ablehnung tragen gleiche Salienz", params: [] },
+  "bench.periphery.r4": { en: "the boundary signature appears when nothing more is reconstructable", de: "die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist", params: [] },
+  "bench.heart": { en: "CIRA · one heart · one breath · 14 s", de: "CIRA · ein Herz · ein Atem · 14 s", params: [] },
+  "bench.lens": { en: "Calibration lens", de: "Kalibrier-Lupe", params: [] },
+  "bench.lens.amp": { en: "Breath amplitude", de: "Atemamplitude", params: [] },
+  "bench.lens.alpha": { en: "Ring opacity", de: "Ring-Deckkraft", params: [] },
+  "bench.lens.lum": { en: "Luminance swing", de: "Helligkeitshub", params: [] },
+  "bench.lens.ring": { en: "Ring width", de: "Ringbreite", params: [] },
+  "bench.lens.export": { en: "Export calibration", de: "Kalibrierung exportieren", params: [] },
+  "bench.manifest": { en: "Manifestation", de: "Manifestation", params: [] },
+  "bench.m1": { en: "Calyx", de: "Kelch", params: [] },
+  "bench.m2": { en: "Stream", de: "Strom", params: [] },
+  "bench.m3": { en: "Tissue", de: "Gewebe", params: [] },
+  "bench.m4": { en: "Focus disc", de: "Fokusscheibe", params: [] },
+  "bench.m5": { en: "Spiral", de: "Spirale", params: [] },
+  "bench.deferred": { en: "deferred (M2–M5 stay in scope)", de: "zurückgestellt (M2–M5 bleiben im Umfang)", params: [] },
+  "bench.level": { en: "Motion level", de: "Bewegungsstufe", params: [] },
+  "bench.clock.run": { en: "breathing", de: "atmet", params: [] },
+  "bench.clock.still": { en: "at rest", de: "ruht", params: [] },
+  "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
+  "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
+  "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },
+  "bench.stage.forward": { en: "Forward", de: "Vorwärts", params: [] },
+  "bench.stage.inverse": { en: "Inverse", de: "Invers", params: [] },
+  "bench.stage.merge": { en: "Merge", de: "Zusammenführung", params: [] },
+  "bench.stage.stability": { en: "Stability", de: "Stabilität", params: [] },
+  "bench.stage.evaluation": { en: "Evaluation", de: "Evaluation", params: [] },
+  "bench.stage.export": { en: "Export", de: "Export", params: [] },
   "focus.linked": { en: "Linked to selection", de: "Mit Auswahl verknüpft", params: [] },
   "focus.absent": { en: "Selected item is not shown in this view", de: "Ausgewähltes Element ist in dieser Ansicht nicht enthalten", params: [] },
   "metric.bar": { en: "{v} on a scale from 0 to 1", de: "{v} auf einer Skala von 0 bis 1", params: ["v"] },

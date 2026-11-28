@@ -2337,6 +2337,318 @@ terms:
   en: Living field (test bench)
   de: Lebendes Feld (Prüfstand)
   meaning: 'interface label: View 00 test-bench page outside the eleven views (ADR-0009, DQ-04)'
+- key: bench.field
+  internal: ui
+  en: 'Experiment field'
+  de: 'Experimentfeld'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.pipeline
+  internal: ui
+  en: 'Pipeline · cascade'
+  de: 'Pipeline · Kaskade'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.hitl
+  internal: ui
+  en: 'Human in the loop'
+  de: 'Mensch in der Schleife'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.hitl.text
+  internal: ui
+  en: 'The engine marks hypotheses; you approve or reject; a new round starts. It stops when nothing more is reconstructable.'
+  de: 'Die Engine markiert Hypothesen; du gibst frei oder lehnst ab; eine neue Runde beginnt. Sie endet, wenn nichts mehr rekonstruierbar ist.'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.approve
+  internal: ui
+  en: 'Approve'
+  de: 'Freigeben'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.reject
+  internal: ui
+  en: 'Reject'
+  de: 'Ablehnen'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.hitl.equal
+  internal: ui
+  en: 'Equal salience · nothing pre-selected'
+  de: 'Gleiche Salienz · nichts vorausgewählt'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.legend
+  internal: ui
+  en: 'Living signs · one ring per certainty'
+  de: 'Lebende Zeichen · ein Ring je Bestimmtheit'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.v3
+  internal: ui
+  en: 'sourced · determined'
+  de: 'belegt · bestimmt'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.v2
+  internal: ui
+  en: 'derived · delayed'
+  de: 'abgeleitet · verzögert'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.v1
+  internal: ui
+  en: 'hypothesis · open'
+  de: 'Hypothese · offen'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.v0
+  internal: ui
+  en: 'silence · unknown'
+  de: 'Stille · unbekannt'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.vx
+  internal: ui
+  en: 'fixed · barrier, seal'
+  de: 'fix · Barriere, Siegel'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.focus
+  internal: ui
+  en: 'Focus'
+  de: 'Fokus'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.focus.none
+  internal: ui
+  en: 'Select a cell — one attribute, three spaces.'
+  de: 'Wähle eine Zelle — ein Attribut, drei Räume.'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.focus.sub
+  internal: ui
+  en: 'One attribute, three spaces — declared partners.'
+  de: 'Ein Attribut, drei Räume — deklarierte Partner.'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.resonance
+  internal: ui
+  en: 'Resonance'
+  de: 'Resonanz'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.resonance.text
+  internal: ui
+  en: 'Partners lock onto the focus breath in about 0.8 s — only the declared ones.'
+  de: 'Partner rasten in etwa 0,8 s auf den Atem des Fokus ein — nur die deklarierten.'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.organism
+  internal: ui
+  en: 'Organism'
+  de: 'Organismus'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.phases
+  internal: ui
+  en: 'Breath phases'
+  de: 'Atemphasen'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.amp
+  internal: ui
+  en: 'Breath amplitude (profile)'
+  de: 'Atemamplitude (Profil)'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.portals
+  internal: ui
+  en: 'Portals · object constancy'
+  de: 'Portale · Objektkonstanz'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.escape
+  internal: ui
+  en: 'Escape returns everything to rest. Values never move; only halos breathe.'
+  de: 'Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen.'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.time
+  internal: ui
+  en: 'Time · rounds'
+  de: 'Zeit · Runden'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.process
+  internal: ui
+  en: 'Process · outer arc'
+  de: 'Prozess · äußerer Bogen'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.window
+  internal: ui
+  en: 'Observation · the only window'
+  de: 'Beobachtung · das einzige Fenster'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.barrier
+  internal: ui
+  en: 'Information barrier'
+  de: 'Informationsbarriere'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.barrier.sub
+  internal: ui
+  en: 'the engine never sees Ω_A'
+  de: 'die Engine sieht Ω_A nie'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.violated
+  internal: ui
+  en: 'violated'
+  de: 'verletzt'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.slot
+  internal: ui
+  en: 'Z1 slot · opened by focus'
+  de: 'Z1-Slot · durch Fokus geöffnet'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.bridge
+  internal: ui
+  en: 'Evaluation bridge · outside the wall'
+  de: 'Evaluationsbrücke · außerhalb der Wand'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.bridge.bracket
+  internal: ui
+  en: 'same denominator W(D_det) · M05 stands apart'
+  de: 'gleicher Nenner W(D_det) · M05 steht abgesetzt'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.periphery
+  internal: ui
+  en: 'Periphery · decisions'
+  de: 'Peripherie · Entscheidungen'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.periphery.pending
+  internal: ui
+  en: 'merge conflicts awaiting a human decision: {n}'
+  de: 'Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n}'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+  params:
+  - n
+- key: bench.periphery.r2
+  internal: ui
+  en: 'approve and reject carry equal salience'
+  de: 'Freigabe und Ablehnung tragen gleiche Salienz'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.periphery.r4
+  internal: ui
+  en: 'the boundary signature appears when nothing more is reconstructable'
+  de: 'die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.heart
+  internal: ui
+  en: 'CIRA · one heart · one breath · 14 s'
+  de: 'CIRA · ein Herz · ein Atem · 14 s'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens
+  internal: ui
+  en: 'Calibration lens'
+  de: 'Kalibrier-Lupe'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens.amp
+  internal: ui
+  en: 'Breath amplitude'
+  de: 'Atemamplitude'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens.alpha
+  internal: ui
+  en: 'Ring opacity'
+  de: 'Ring-Deckkraft'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens.lum
+  internal: ui
+  en: 'Luminance swing'
+  de: 'Helligkeitshub'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens.ring
+  internal: ui
+  en: 'Ring width'
+  de: 'Ringbreite'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.lens.export
+  internal: ui
+  en: 'Export calibration'
+  de: 'Kalibrierung exportieren'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.manifest
+  internal: ui
+  en: 'Manifestation'
+  de: 'Manifestation'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.m1
+  internal: ui
+  en: 'Calyx'
+  de: 'Kelch'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.m2
+  internal: ui
+  en: 'Stream'
+  de: 'Strom'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.m3
+  internal: ui
+  en: 'Tissue'
+  de: 'Gewebe'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.m4
+  internal: ui
+  en: 'Focus disc'
+  de: 'Fokusscheibe'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.m5
+  internal: ui
+  en: 'Spiral'
+  de: 'Spirale'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.deferred
+  internal: ui
+  en: 'deferred (M2–M5 stay in scope)'
+  de: 'zurückgestellt (M2–M5 bleiben im Umfang)'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.level
+  internal: ui
+  en: 'Motion level'
+  de: 'Bewegungsstufe'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.clock.run
+  internal: ui
+  en: 'breathing'
+  de: 'atmet'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.clock.still
+  internal: ui
+  en: 'at rest'
+  de: 'ruht'
+  meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+- key: bench.stage.definitions
+  internal: ui
+  en: Definitions
+  de: Definitionen
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.emulation
+  internal: ui
+  en: Emulation
+  de: Emulation
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.observation
+  internal: ui
+  en: Observation
+  de: Beobachtung
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.forward
+  internal: ui
+  en: Forward
+  de: Vorwärts
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.inverse
+  internal: ui
+  en: Inverse
+  de: Invers
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.merge
+  internal: ui
+  en: Merge
+  de: Zusammenführung
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.stability
+  internal: ui
+  en: Stability
+  de: Stabilität
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.evaluation
+  internal: ui
+  en: Evaluation
+  de: Evaluation
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
+- key: bench.stage.export
+  internal: ui
+  en: Export
+  de: Export
+  meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
 - key: focus.linked
   internal: SEM-038
   en: Linked to selection

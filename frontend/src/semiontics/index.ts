@@ -1,5 +1,5 @@
 export { SEM, SEM_FLAG, SEM_TYPE, type SemId } from "./generated/sem";
-export { GRAPH, HOMOTOPY, ZONE, Z, MOTION } from "./generated/tokens";
+export { GRAPH, HOMOTOPY, MANIFEST, ZONE, Z, MOTION } from "./generated/tokens";
 export * as SemMaps from "./generated/sem";
 export { IdText } from "./primitives/IdText";
 export { ValueText } from "./primitives/ValueText";
@@ -36,3 +36,6 @@ export {
 } from "./organism";
 export { semAttrs } from "./primitives/_util";
 export type { VClass } from "./generated/sem";
+export { OmegaText, OmegaTspans } from "./primitives/OmegaText";
+export * as calyx from "./organism/calyx";
+export { restPhases, couplingSpec } from "./organism/phase";

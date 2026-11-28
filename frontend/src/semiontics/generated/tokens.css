@@ -223,6 +223,10 @@
   --membrane-lambda: 1.1;
   --homotopy-duration: 700;
   --homotopy-k-mov: 4;
+  --manifest-amp: 0.07;
+  --manifest-ring-alpha: 0.4;
+  --manifest-lum-delta: 0.08;
+  --manifest-ring-px: 1.5;
 }
 html[data-profile='projector'] { --col-surface-void: #000000; --col-surface-field: #04070A; --col-surface-panel: #111A22; --col-border-hairline: #2A3A4B; --col-border-strong: #546D86; --col-attn-tint-actual: #08161E; --col-attn-tint-observed: #18140A; --col-attn-tint-reconstructed: #121020; --pattern-open-hatch-opacity: 0.18; --pattern-outside-crosshatch-opacity: 0.16; }
 [data-mode='presentation'] {

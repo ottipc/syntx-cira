@@ -47,9 +47,9 @@ describe("[L8][DQ-04] View 00 test bench", () => {
       for (const o of oth) expect(insideContour(m.plan, { x: o.at.x / 100, y: o.at.y / 100 }), o.id).toBe(false);
     }
   });
-  it("[15.20][LNP-40] bridge: M01, M05, M11 as delivered, in that order", () => {
+  it("[15.20][LNP-40] bridge: M01 · M11 (same denominator) and M05 apart, as delivered", () => {
     const b = bridge(snapshot<J>(X("/metrics?aggregation=POOLED")));
-    expect(b.map((x) => x.id)).toEqual(["M01", "M05", "M11"]);
+    expect(b.map((x) => x.id)).toEqual(["M01", "M11", "M05"]);
     expect(fieldRing(snapshot<J>(`/fields?experiment_id=${EXP.baseline}&tick=3`))).toHaveLength(7);
   });
 });

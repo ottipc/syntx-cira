@@ -33,7 +33,8 @@ const TEXTY = /(\.value|\.mono-value|\.cell-term|\.cell-glyph|\.slot-text|\btext
 
 /** L11: vital animation only on the halo layer (::before of a [data-vit] carrier, or .vit-halo), never on content. */
 const l11 = (css: string) => vitalRules(css).flatMap(([s]) => s.split(",").map((x) => x.trim()))
-  .filter((x) => !(/\[data-vit\][^,]*::before$/.test(x) || /> \.vit-halo$/.test(x)) || TEXTY.test(x.replace(/::before$|> \.vit-halo$/, "").replace(/\.zone-c|\.shell\[[^\]]*\]/g, "")));
+  // halo layer (MOT20/21) or membrane carrier (MOT22, channel membrane_threshold; IC-27)
+  .filter((x) => !(/\[data-vit\][^,]*::before$/.test(x) || /> \.vit-halo$/.test(x) || /\.bench-(membrane|skin-glow)$/.test(x)) || TEXTY.test(x.replace(/::before$|> \.vit-halo$/, "").replace(/\.zone-c|\.shell\[[^\]]*\]/g, "")));
 /** L12: no animation rule addresses an absence carrier or a fixed sign. */
 const l12 = (css: string) => rules(css).filter(([s, b]) => /animation(-name)?\s*:(?!\s*none)/.test(b) && [...ABSENCE, ...FIXED].some((id) => s.includes(`"${id}"`))).map(([s]) => s);
 /** L21: no scale or rotate transform on text carriers in vital, homotopy or zoom paths. */

@@ -638,13 +638,13 @@ describe("[L8][LF-18] View 00 test bench", () => {
     const r = await p.evaluate(() => ({
       rail: document.querySelectorAll(".zone-b").length, lobes: document.querySelectorAll(".bench-lobe").length,
       wall: document.querySelectorAll('.bench-wall[data-sem="SEM-019"]').length, bands: [...document.querySelectorAll<HTMLElement>(".bench-band")].map((e) => e.dataset.metric),
-      bridgeShapes: document.querySelectorAll(".bench-bridge svg polygon, .bench-bridge svg path, .bench-bridge [data-sum], .bench-bridge [data-delta]").length,
+      bridgeShapes: document.querySelectorAll("[data-bridge] polygon, [data-bridge] circle, [data-bridge] path:not(.bench-bracket), [data-bridge] [data-sum], [data-bridge] [data-delta]").length,
       membranes: document.querySelectorAll(".bench-membrane, .bench-frame").length, cells: document.querySelectorAll(".bench-cell").length }));
     const errors = consoleErrors(p);
     await p.context().close();
     expect(errors).toEqual([]);
     expect(env.misses).toEqual([]);
-    expect(r).toMatchObject({ rail: 0, lobes: 3, wall: 1, bands: ["M01", "M05", "M11"], bridgeShapes: 0, membranes: 3 });
+    expect(r).toMatchObject({ rail: 0, lobes: 3, wall: 1, bands: ["M01", "M11", "M05"], bridgeShapes: 0, membranes: 3 });
     expect(r.cells).toBeGreaterThan(10);
   }, 60000);
   it("[L14] VL3 under FROZEN_TEST: two independent runs give bit-identical pictures", async () => {
@@ -703,4 +703,51 @@ describe("[L9][LF-16] metabolism", () => {
       expect(r.props, v).toEqual(["opacity", "transform"]);
     }
   }, 120000);
+});
+
+// P3 (addendum v1.2.1): the living M1 organism — breath, lobe phases, resonance, pause, budget.
+describe("[P3][M1] living organism in View 00", () => {
+  const bench = `/bench/living/${EXP.baseline}?tick=3`;
+  const read = (p: Page) => p.evaluate(() => {
+    const P = 14000, ph = (a: Animation) => ((Number(a.currentTime) % P) + P) % P;
+    const all = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity);
+    const vital = all.filter((a) => /^vital-/.test((a as CSSAnimation).animationName ?? ""));
+    const mem = Object.fromEntries(vital.filter((a) => (a as CSSAnimation).animationName === "vital-membrane" && ((a.effect as KeyframeEffect).target as Element).classList.contains("bench-membrane"))
+      .map((a) => [((a.effect as KeyframeEffect).target as SVGElement).dataset.membrane, ph(a)]));
+    const halo = (q: string) => vital.filter((a) => (a as CSSAnimation).animationName === "vital-scale" && ((a.effect as KeyframeEffect).target as Element).closest(q)).map(ph)[0] ?? null;
+    const layers = new Set(vital.map((a) => (a.effect as KeyframeEffect).target)).size;
+    const props = [...new Set(vital.flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !["offset", "easing", "composite", "computedOffset"].includes(x)))))].sort();
+    return { level: document.querySelector<HTMLElement>(".shell")!.dataset.organismLevel, mem, layers, props, running: all.filter((a) => a.playState === "running").length, n: all.length,
+      dur: [...new Set(vital.map((a) => Number(a.effect?.getTiming().duration)))], hA: halo('.lobe-a [data-attribute="attr:n08/state"]'), hR: halo('.lobe-r [data-attribute="attr:n08/state"]') };
+  });
+  const dist = (a: number, b: number) => { const d = Math.abs(a - b) % 14000; return Math.min(d, 14000 - d); };
+  it("[D3][15.6][15.8] opens at VL3; halos and membranes breathe on the master period; three lobes, three phases ≥ 30° apart; ≤ 96 layers, compositor only", async () => {
+    const p = await open(env, bench, { width: 1920, height: 1080 }, "no-preference", { initScript: "steady-frames" });
+    await p.waitForTimeout(400);
+    const r = await read(p);
+    await p.context().close();
+    expect(r.level).toBe("VL3");
+    expect(r.dur).toEqual([14000]);
+    expect(Object.keys(r.mem).sort()).toEqual(["A", "O", "R"]);
+    for (const [x, y] of [["A", "O"], ["A", "R"], ["O", "R"]] as const) expect(dist(r.mem[x]!, r.mem[y]!) / 14000 * 360, `${x}/${y}`).toBeGreaterThanOrEqual(30 - 1);
+    expect(r.layers).toBeGreaterThan(10);
+    expect(r.layers).toBeLessThanOrEqual(96);
+    expect(r.props).toEqual(["opacity", "transform"]);
+  }, 60000);
+  it("[MOT23][15.7] focus on a cell: its declared partner in Ω_A locks onto the focus breath; pause freezes the organism", async () => {
+    const p = await open(env, bench, { width: 1920, height: 1080 }, "no-preference", { initScript: "steady-frames" });
+    await p.waitForTimeout(400);
+    const before = await read(p);
+    await p.evaluate(() => document.querySelector('.lobe-r [data-attribute="attr:n08/state"]')!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await p.waitForTimeout(1500);
+    const locked = await read(p);
+    await p.click('[data-term="organism.pause"]');
+    await p.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res))));
+    const paused = await read(p);
+    await p.context().close();
+    expect(dist(before.hA!, before.hR!)).toBeGreaterThan(500);
+    expect(dist(locked.hA!, locked.hR!)).toBeLessThan(80);
+    expect(paused.running).toBe(0);
+    expect(paused.n).toBeGreaterThan(0);
+  }, 60000);
 });

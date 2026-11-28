@@ -288,7 +288,7 @@ def gen_tokens_css(tok: dict[str, Any]) -> str:
         L.append(f"  {cssvar('zone.' + k)}: {v}px;")
     for group, prefix, unit in (("component", "cmp", "px"), ("decor", "decor", ""), ("comp", "comp", ""), ("light", "light", "px"), ("depth", "depth", ""), ("easing", "ease", ""),
                                 ("vital", "vital", ""), ("phase", "phase", ""), ("potential", "potential", ""), ("silence", "silence", ""),
-                                ("membrane", "membrane", ""), ("homotopy", "homotopy", "")):
+                                ("membrane", "membrane", ""), ("homotopy", "homotopy", ""), ("manifest", "manifest", "")):
         for k, v in tok.get(group, {}).items():
             L.append(f"  {cssvar(prefix + '.' + k)}: {v}{'' if k.endswith('alpha') else unit};")
     L.append("}")
@@ -567,7 +567,7 @@ def generate() -> dict[Path, str]:
         ROOT / "frontend/src/semiontics/generated/tokens.ts": HEADER + "\n".join(
             f"export const {g.upper()} = {json.dumps({k.replace('.', '_'): v for k, v in doc['tokens'][g].items()}, sort_keys=True)} as const;"
             for g in ("graph", "zone", "z", "motion", "component", "decor", "comp", "light", "depth", "easing",
-                      "band", "vital", "phase", "potential", "silence", "membrane", "homotopy") if g in doc["tokens"]) + "\n",
+                      "band", "vital", "phase", "potential", "silence", "membrane", "homotopy", "manifest") if g in doc["tokens"]) + "\n",
         ROOT / "frontend/src/language/generated/terms.ts": gen_terms_ts(terms, enums, classified),
         ROOT / "frontend/test/generated/sem-cases.json": json.dumps(cases, ensure_ascii=False, indent=1) + "\n",
         ROOT / "docs/gui/semiontic-register.md": docs_register(doc),

@@ -282,6 +282,11 @@ tokens:
     brand.breath: R
     ambient.drift: DECOR
     decor.yield: REGULATOR
+  manifest:            # addendum v1.2.1 D3: View 00 perception profile (start values; final values from the calibration lens)
+    amp: 0.07
+    ring.alpha: 0.40
+    lum.delta: 0.08
+    ring.px: 1.5
   vital:
     amp.max: 0.04
     halo.alpha: 0.10

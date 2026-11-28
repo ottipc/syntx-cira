@@ -459,6 +459,68 @@
 | `organism.shell.cell` | ui | Tissue | Gewebe | interface label: cells around the nodes (ADR-0009, LF-09) |
 | `organism.shell.hyper` | ui | Focus disc | Fokusscheibe | interface label: hyperbolic disc around the focus (ADR-0009, LF-09) |
 | `bench.living` | ui | Living field (test bench) | Lebendes Feld (Prüfstand) | interface label: View 00 test-bench page outside the eleven views (ADR-0009, DQ-04) |
+| `bench.field` | ui | Experiment field | Experimentfeld | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.pipeline` | ui | Pipeline · cascade | Pipeline · Kaskade | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.hitl` | ui | Human in the loop | Mensch in der Schleife | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.hitl.text` | ui | The engine marks hypotheses; you approve or reject; a new round starts. It stops when nothing more is reconstructable. | Die Engine markiert Hypothesen; du gibst frei oder lehnst ab; eine neue Runde beginnt. Sie endet, wenn nichts mehr rekonstruierbar ist. | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.approve` | ui | Approve | Freigeben | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.reject` | ui | Reject | Ablehnen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.hitl.equal` | ui | Equal salience · nothing pre-selected | Gleiche Salienz · nichts vorausgewählt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.legend` | ui | Living signs · one ring per certainty | Lebende Zeichen · ein Ring je Bestimmtheit | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.v3` | ui | sourced · determined | belegt · bestimmt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.v2` | ui | derived · delayed | abgeleitet · verzögert | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.v1` | ui | hypothesis · open | Hypothese · offen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.v0` | ui | silence · unknown | Stille · unbekannt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.vx` | ui | fixed · barrier, seal | fix · Barriere, Siegel | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.focus` | ui | Focus | Fokus | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.focus.none` | ui | Select a cell — one attribute, three spaces. | Wähle eine Zelle — ein Attribut, drei Räume. | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.focus.sub` | ui | One attribute, three spaces — declared partners. | Ein Attribut, drei Räume — deklarierte Partner. | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.resonance` | ui | Resonance | Resonanz | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.resonance.text` | ui | Partners lock onto the focus breath in about 0.8 s — only the declared ones. | Partner rasten in etwa 0,8 s auf den Atem des Fokus ein — nur die deklarierten. | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.organism` | ui | Organism | Organismus | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.phases` | ui | Breath phases | Atemphasen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.amp` | ui | Breath amplitude (profile) | Atemamplitude (Profil) | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.portals` | ui | Portals · object constancy | Portale · Objektkonstanz | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.escape` | ui | Escape returns everything to rest. Values never move; only halos breathe. | Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen. | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.time` | ui | Time · rounds | Zeit · Runden | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.process` | ui | Process · outer arc | Prozess · äußerer Bogen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.window` | ui | Observation · the only window | Beobachtung · das einzige Fenster | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.barrier` | ui | Information barrier | Informationsbarriere | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.barrier.sub` | ui | the engine never sees Ω_A | die Engine sieht Ω_A nie | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.violated` | ui | violated | verletzt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.slot` | ui | Z1 slot · opened by focus | Z1-Slot · durch Fokus geöffnet | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.bridge` | ui | Evaluation bridge · outside the wall | Evaluationsbrücke · außerhalb der Wand | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.bridge.bracket` | ui | same denominator W(D_det) · M05 stands apart | gleicher Nenner W(D_det) · M05 steht abgesetzt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery` | ui | Periphery · decisions | Peripherie · Entscheidungen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.pending` | ui | merge conflicts awaiting a human decision: {n} | Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n} | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.r2` | ui | approve and reject carry equal salience | Freigabe und Ablehnung tragen gleiche Salienz | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.r4` | ui | the boundary signature appears when nothing more is reconstructable | die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.heart` | ui | CIRA · one heart · one breath · 14 s | CIRA · ein Herz · ein Atem · 14 s | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens` | ui | Calibration lens | Kalibrier-Lupe | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens.amp` | ui | Breath amplitude | Atemamplitude | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens.alpha` | ui | Ring opacity | Ring-Deckkraft | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens.lum` | ui | Luminance swing | Helligkeitshub | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens.ring` | ui | Ring width | Ringbreite | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.lens.export` | ui | Export calibration | Kalibrierung exportieren | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.manifest` | ui | Manifestation | Manifestation | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.m1` | ui | Calyx | Kelch | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.m2` | ui | Stream | Strom | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.m3` | ui | Tissue | Gewebe | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.m4` | ui | Focus disc | Fokusscheibe | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.m5` | ui | Spiral | Spirale | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.deferred` | ui | deferred (M2–M5 stay in scope) | zurückgestellt (M2–M5 bleiben im Umfang) | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.level` | ui | Motion level | Bewegungsstufe | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.clock.run` | ui | breathing | atmet | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.clock.still` | ui | at rest | ruht | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.forward` | ui | Forward | Vorwärts | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.inverse` | ui | Inverse | Invers | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.merge` | ui | Merge | Zusammenführung | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.stability` | ui | Stability | Stabilität | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.evaluation` | ui | Evaluation | Evaluation | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.export` | ui | Export | Export | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `focus.linked` | SEM-038 | Linked to selection | Mit Auswahl verknüpft | documented relation of the focused item (architecture v2.0.3, 04.4) |
 | `focus.absent` | FOCUS_ABSENT | Selected item is not shown in this view | Ausgewähltes Element ist in dieser Ansicht nicht enthalten | Q.focus set but not present in the view (04.2) |
 | `metric.bar` | RationalBar | {v} on a scale from 0 to 1 | {v} auf einer Skala von 0 bis 1 | accessible name of the optional 0–1 bar; repeats the exact fraction (03.9) |

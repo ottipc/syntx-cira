@@ -10,7 +10,8 @@ import type { SemId, VClass } from "../semiontics";
 
 const HOST = "[data-vit]";
 const SIGNS = "[data-sem]";
-const VITAL_ANIMS = new Set(["vital-scale", "vital-lum"]);
+// halos, membranes (MOT20–22) and the heart light (decor, phase 0): all on the one master timeline (LF-03 #3)
+const VITAL_ANIMS = { has: (n: string) => n.startsWith("vital-") || n === "decor-heart" };
 
 const boxOf = (e: Element): Box => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 
@@ -19,6 +20,8 @@ function plan(zone: HTMLElement, h: number): void {
   if (!hosts.length) return;
   const signs = [...zone.querySelectorAll(SIGNS)].filter((e) => e.getClientRects().length > 0).map(boxOf);
   for (const el of hosts) {
+    // the manifest profile (View 00, addendum D3) sizes its halos by token, not by the analytic plan
+    if (el.closest("[data-profile=\"manifest\"]")) continue;
     const b = boxOf(el);
     // the ground breathes with amplitude v₁ (9.4.4)
     const cls = el.closest("[data-vit-ground]") && el.dataset.vit !== "V1" ? "V1" : el.dataset.vit as VClass;

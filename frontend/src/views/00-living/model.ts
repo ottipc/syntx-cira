@@ -34,10 +34,11 @@ export function lobes(st: StateProjection, ob: ObservationProjection | null, rec
 /** Inner ring: field manifests F01–F07 in their id order. */
 export const fieldRing = (f: FieldsResponse): string[] => f.manifests.map((m) => `field:${m.field_id.toLowerCase()}`).sort();
 
-/** Evaluation bridge (15.20): M01, M05, M11 as delivered — three separate bands, nothing combined (LNP-40, L28). */
+/** Evaluation bridge (15.20): M01 · M11 under one bracket (same denominator W(D_det)), M05 apart — three separate bands as
+ *  delivered, nothing combined (LNP-40, L28). */
 export function bridge(m: MetricsProjection): MetricVM[] {
   const all = metricVMs(m.report.results, m.definitions);
-  return ["M01", "M05", "M11"].map((id) => all.find((x) => x.id === id && x.subset === null) ?? all.find((x) => x.id === id)).filter((x): x is MetricVM => x !== undefined);
+  return ["M01", "M11", "M05"].map((id) => all.find((x) => x.id === id && x.subset === null) ?? all.find((x) => x.id === id)).filter((x): x is MetricVM => x !== undefined);
 }
 
 /** Focus graph of View 00: the same attribute in Ω_A, Ω_O and Ω_R (attribute_ref identity, a documented field). */
@@ -50,4 +51,19 @@ export function resonanceVM(l: Lobes): ResonanceVM00 {
 export function resolveResonance(focus: string, vm: ResonanceVM00): readonly string[] {
   const a = vm.attrOf.get(focus);
   return a ? (vm.byAttr.get(a) ?? []).filter((x) => x !== focus) : [];
+}
+
+/** Violated rules (D4 tension field): FALSE in the Ω_A governance projection, with the attributes they read. Selection only. */
+export function violations(gov: { evaluations?: readonly { rule_ref: string; result: string; input_attribute_refs: readonly string[] }[] } | null): { rule: string; attrs: readonly string[] }[] {
+  return (gov?.evaluations ?? []).filter((e) => e.result === "FALSE").map((e) => ({ rule: e.rule_ref, attrs: e.input_attribute_refs }));
+}
+/** Rest couplings of View 00 (15.8): each lobe is one declared group — its cells breathe as one body. */
+export const lobeCouplings = (l: Lobes): [string, string][] =>
+  (["A", "O", "R"] as const).flatMap((k) => l[k].slice(1).map((c, i) => [l[k][i]!.id, c.id] as [string, string]));
+/** Z1 slots of the focused attribute (exact values from P, shown only next to the focus — never in the organism plan). */
+export function slots(st: StateProjection, ob: ObservationProjection | null, rec: BlockReconstructionResult | null, attr: string):
+  { a: string | null; o: { status: string; value: string | null } | null; r: { status: string; value: string | null; epi: string | null } | null } {
+  const a = st.values.find((v) => v.attribute_ref === attr), p = (ob?.observation.content?.projected ?? []).find((x) => x.attribute_ref === attr);
+  const r = (rec?.availability === "AVAILABLE" ? rec.content?.output.values ?? [] : []).find((x) => x.attribute_ref === attr);
+  return { a: a?.value ?? null, o: p ? { status: p.status, value: p.value ?? null } : null, r: r ? { status: r.status, value: r.value ?? null, epi: r.epistemic_class ?? null } : null };
 }
