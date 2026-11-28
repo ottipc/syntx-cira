@@ -721,18 +721,21 @@ describe("[P3][M1] living organism in View 00", () => {
       dur: [...new Set(vital.map((a) => Number(a.effect?.getTiming().duration)))], hA: halo('.lobe-a [data-attribute="attr:n08/state"]'), hR: halo('.lobe-r [data-attribute="attr:n08/state"]') };
   });
   const dist = (a: number, b: number) => { const d = Math.abs(a - b) % 14000; return Math.min(d, 14000 - d); };
-  it("[D3][15.6][15.8] opens at VL3; halos and membranes breathe on the master period; three lobes, three phases ≥ 30° apart; ≤ 96 layers, compositor only", async () => {
+  it("[D3][15.6][15.8][v1.3] opens at VL3; harmonic band plan; three lobes, three phases ≥ 30° apart; ≤ 160 layers; opacity/transform/dash only", async () => {
     const p = await open(env, bench, { width: 1920, height: 1080 }, "no-preference", { initScript: "steady-frames" });
     await p.waitForTimeout(400);
     const r = await read(p);
     await p.context().close();
     expect(r.level).toBe("VL3");
-    expect(r.dur).toEqual([14000]);
+    // addendum v1.3 (ADR-0010): every period a harmonic of the 14 s master
+    for (const d of r.dur) expect([1750, 3500, 7000, 14000, 28000, 56000, 112000]).toContain(d);
+    expect(r.dur).toContain(14000);
     expect(Object.keys(r.mem).sort()).toEqual(["A", "O", "R"]);
     for (const [x, y] of [["A", "O"], ["A", "R"], ["O", "R"]] as const) expect(dist(r.mem[x]!, r.mem[y]!) / 14000 * 360, `${x}/${y}`).toBeGreaterThanOrEqual(30 - 1);
     expect(r.layers).toBeGreaterThan(10);
-    expect(r.layers).toBeLessThanOrEqual(96);
-    expect(r.props).toEqual(["opacity", "transform"]);
+    // v1.3: grammar carriers raise the budget (G1–G13); still compositor-friendly properties plus the impulse dash
+    expect(r.layers).toBeLessThanOrEqual(160);
+    for (const q of r.props) expect(["opacity", "strokeDashoffset", "transform"]).toContain(q);
   }, 60000);
   it("[MOT23][15.7] focus on a cell: its declared partner in Ω_A locks onto the focus breath; pause freezes the organism", async () => {
     const p = await open(env, bench, { width: 1920, height: 1080 }, "no-preference", { initScript: "steady-frames" });

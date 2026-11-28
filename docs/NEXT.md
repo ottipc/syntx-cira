@@ -1,5 +1,9 @@
 # NEXT
 
+## Organismische Bewegungsgrammatik (Branch `review/lnsfe-organism`, Addendum v1.3, ADR-0010)
+
+Stand: **O1 erledigt** (G1–G13, Lupe v1.3, Demo 80 s mit Sprechtext v1.3; Gate `lnsfe-organism-cp8`). Offen: Endwerte der Lupe v1.3, Leistung auf Präsentationshardware (Governor 05.6.3), Grammatik über View 00 hinaus (bisher nur G13-Aufladung in allen Sichten).
+
 ## Visuelle Manifestation M1 (Branch `review/lnsfe-visual`, Addendum v1.2.1)
 
 Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: **P1–P7 erledigt** (P7: Auren, Ordnung, Barriere aus Licht/Schatten, Demo 80 s; Gate `lnsfe-visual-cp7`). Demo: `/bench/living/<exp>?tick=3&demo=1` (EN) bzw. `&lang=de`. **D3-Kalibrierung vorbereitet:** Prüfstand `/bench/living/<exp>?tick=3`, Kalibrier-Lupe öffnen, vier Regler mit Live-Werten in den D3-Bereichen (Amplitude 0,06–0,08, Ring-Alpha 0,35–0,45 — steuert auch die Bahnen —, Hub 0–0,08, Ring 1–2 px) in EN und DE bei VL3 einstellen, „Export“ liefert `cira-calibration-manifest.json`; die gemeinsam bestätigten Werte gehen als Token-Änderung `tokens.manifest` mit ADR-Zeile ein. Offen: D3-Endwerte aus der Lupe, M2–M5, Z2, Anziehung ≤ 8 px.

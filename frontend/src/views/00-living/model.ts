@@ -67,3 +67,4 @@ export function slots(st: StateProjection, ob: ObservationProjection | null, rec
   const r = (rec?.availability === "AVAILABLE" ? rec.content?.output.values ?? [] : []).find((x) => x.attribute_ref === attr);
   return { a: a?.value ?? null, o: p ? { status: p.status, value: p.value ?? null } : null, r: r ? { status: r.status, value: r.value ?? null, epi: r.epistemic_class ?? null } : null };
 }
+

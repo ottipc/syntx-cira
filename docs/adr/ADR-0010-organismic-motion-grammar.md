@@ -1,0 +1,26 @@
+# ADR-0010 — Organismische Bewegungsgrammatik (Living NSFE Addendum v1.3)
+
+Status: angenommen (Owner Architecture Evolution GO + Full Implementation GO, 2026-11-28; GPT bestätigt)
+Branch: `review/lnsfe-organism` (ab `lnsfe-visual-cp7`; CP7 bleibt erhalten). Freeze v1.2.0, Addendum v1.2.1, `main`,
+Deployment und System unverändert.
+
+## Kontext
+CP7 blieb in der Wahrnehmung des Owners hinter der DLL-Referenz zurück. Die DLL-Videoanalyse (2026-11-28) zeigte:
+Lebendigkeit entsteht aus einer Frequenzhierarchie mit Kern-Dominanz, sichtbaren Impulsen, Rotation, mehrschichtigen
+Leuchthäuten und zentripetaler Hover-Resonanz. Der Owner hat die Weiterentwicklung der visuellen Gesetze freigegeben,
+bei Erhalt der Daten- und Zustandssemantik.
+
+## Entscheidung
+Addendum v1.3 (`docs/architecture/living-nsfe/ADDENDUM_v1.3_Bewegungsgrammatik.md`): Bewegungsgrammatik G1–G13, alle
+Perioden Harmonische von 14 s, jede Form genau eine Bedeutung, Prozesssignale aus dem tatsächlichen Zustand.
+
+## Folgen
+- L11 (Checker) erlaubt Grammatikträger `.og-*`; Text bleibt ausgeschlossen (neue Gegenprobe).
+- P3 (Browser): Bandplan statt einer Periode, Budget ≤ 160 Schichten, Eigenschaften opacity/transform/stroke-dashoffset.
+- Leistung: Keine SVG-Filter auf der Bühne (bei Dauerbewegung wird die Bühne je Frame neu gerastert); DEC-09-Textur
+  entfällt. Der Frame-Budget-Governor (05.6.3) bleibt unverändert und kann auf schwacher Hardware auf VL1 begrenzen;
+  Herz, Puls, Rotation, Impulse und Glyphen laufen auch dort.
+
+| Zeile | Datum | Inhalt |
+|---|---|---|
+| O1 | 2026-11-28 | G1–G13 in View 00 umgesetzt: Doppelschlag, Pulswelle (endet an der Barriere), Vorwärts-/Invers-Orbits nach Stufenstatus, Impulse auf deklarierten Bahnen (Anzahl aus lebenden Zeichen), Bewertungsbahnen Ω_A/Ω_R → Brücke, Absorption und stehende Welle an der Wand, undulierende Auren (rotierende Ellipsen, organspezifische Takte), Lichtlauf in den Organen, Zellatem nach Bestimmtheit, Atem der Leere (V0), Interferenz (SEM-011), Funktions-Glyphen F01–F07 nach Stufenstatus, Resonanz (Hover/Fokus → Herz → Partner), Tiefen-Orbits; Lupe v1.3 (sechs Intensitäten 0–2,5); Demo-Kopplungen (Schritt 7 Herz hält, Schritt 8 Orbits ruhen), Sprechtext v1.3; G13-Halo-Aufladung in allen Sichten (VL3). Tests `grammar.test.ts` (8), L11-Gegenproben, P3 angepasst |

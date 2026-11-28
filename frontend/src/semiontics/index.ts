@@ -38,5 +38,6 @@ export { semAttrs } from "./primitives/_util";
 export type { VClass } from "./generated/sem";
 export { OmegaText, OmegaTspans } from "./primitives/OmegaText";
 export * as calyx from "./organism/calyx";
+export * as grammar from "./organism/grammar";
 export { DEMO00, demoNext, type Demo00Step } from "./organism/demo00";
 export { restPhases, couplingSpec } from "./organism/phase";

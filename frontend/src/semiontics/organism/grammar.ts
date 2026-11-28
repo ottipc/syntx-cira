@@ -1,0 +1,109 @@
+// Organismic motion grammar G1–G13 (addendum v1.3): pure geometry, phases and state→rhythm mappings for View 00.
+// Every period is a harmonic of the 14 s master period; every form has exactly one meaning. Phases in rad (data-vit-psi).
+import { FIELD_ANGLES, FIELD_BODY, HEART, LOBE, ORGAN_R, ORGAN_RINGS, RING_R, WALLS, polar } from "./calyx";
+import type { P2 } from "./potential";
+import { semAttrs } from "../primitives/_util";
+import type { SemId } from "../generated/sem";
+
+const TAU = 2 * Math.PI, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+const wrap = (x: number) => ((x % TAU) + TAU) % TAU;
+/** Phase (rad on the 14 s master circle) of a delay in ms. */
+export const psiOfMs = (ms: number) => wrap((TAU * ms) / 14000);
+
+// ---- G1/G2 heart and pulse wave --------------------------------------------------------------------------------------
+export const PULSE = { r0: 96, r1: 470, travel: 0.6, period: 7000 } as const;
+/** The lit part of the field (everything but the reference side behind the barrier): mask for the pulse wave. */
+export function shadowSector(r0: number, r1: number): string {
+  const [w0, w1] = [WALLS[1], WALLS[0]];
+  return `M ${f(polar(w0.a, r0))} L ${f(polar(w0.a, r1))} A ${r1} ${r1} 0 0 1 ${f(polar(w1.a, r1))} L ${f(polar(w1.a, r0))} A ${r0} ${r0} 0 0 0 ${f(polar(w0.a, r0))} Z`;
+}
+/** G6: absorption points on both walls; each lights when the pulse wave arrives there (phase from its radius). */
+export function absorbPoints(): { at: P2; psi: number }[] {
+  return WALLS.flatMap(({ a, r1, r2 }) => {
+    const out: { at: P2; psi: number }[] = [];
+    for (let r = Math.max(r1, PULSE.r0) + 10; r <= Math.min(r2, PULSE.r1); r += 36) {
+      const t = (PULSE.travel * PULSE.period * (r - PULSE.r0)) / (PULSE.r1 - PULSE.r0);
+      out.push({ at: polar(a, r), psi: psiOfMs(t) });
+    }
+    return out;
+  });
+}
+
+// ---- G3/G4 engine orbits, depth orbits ----------------------------------------------------------------------------------
+export const ENGINE_ORBITS = { fwd: 124, inv: 131 } as const;
+export const satellites = (r: number, n: number, a0 = 0): P2[] => Array.from({ length: n }, (_, i) => polar(a0 + (360 * i) / n, r));
+export const DEPTH = [{ r: 455, n: 3, cls: "back" }, { r: 508, n: 4, cls: "mid" }, { r: 562, n: 5, cls: "front" }] as const;
+
+// ---- G5 impulses on declared lanes -------------------------------------------------------------------------------------
+/** Impulses per lane from the actual state: the number of living (non-silent) signs in the organ the lane belongs to,
+ *  one impulse per four signs, at least one when anything lives, none when nothing does. */
+export const impulseCount = (living: number): number => (living === 0 ? 0 : Math.min(3, Math.max(1, Math.round(living / 4))));
+/** Dash pattern for n impulses on a path with pathLength 100. */
+export const impulseDash = (n: number): string => (n === 0 ? "0 100" : `3 ${(100 / n - 3).toFixed(2)}`);
+/** Evaluation lanes (15.20): F06 reads Ω_A and Ω_R from outside the wall — into the bridge, never through the wall. */
+export function evalLanes(): { id: string; space: "A" | "R"; d: string }[] {
+  const a0 = { x: LOBE.A.x - 20, y: LOBE.A.y + ORGAN_R + 4 }, a1 = { x: 470, y: 888 };
+  const r0 = { x: LOBE.R.x - 70, y: LOBE.R.y + ORGAN_R - 18 }, r1 = { x: 714, y: 892 };
+  return [
+    { id: "A>M", space: "A", d: `M ${f(a0)} C ${f({ x: a0.x - 10, y: a0.y + 70 })} ${f({ x: a1.x + 20, y: a1.y - 60 })} ${f(a1)}` },
+    { id: "R>M", space: "R", d: `M ${f(r0)} C ${f({ x: 1150, y: 760 })} ${f({ x: 860, y: 768 })} ${f(r1)}` },
+  ];
+}
+/** G13: curved resonance line between two points, bent away from the heart side. */
+export function resonanceCurve(p: P2, q: P2, bend = 0.22): string {
+  const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, dx = q.x - p.x, dy = q.y - p.y;
+  return `M ${f(p)} Q ${f({ x: m.x - dy * bend, y: m.y + dx * bend })} ${f(q)}`;
+}
+
+// ---- G8 auras, organ interior run --------------------------------------------------------------------------------------
+/** Aura period per organ: Ω_A deep and calm, Ω_O in the heart's beat, Ω_R faster (the engine works). */
+export const AURA_PERIOD = { A: 14000, O: 7000, R: 3500 } as const;
+export const organRun = (k: "A" | "O" | "R"): string => {
+  const c = LOBE[k], r = ORGAN_RINGS.r2 + 16;
+  return `M ${f({ x: c.x, y: c.y - r })} A ${r} ${r} 0 1 1 ${f({ x: c.x - 0.01, y: c.y - r })} Z`;
+};
+
+// ---- G12 field glyphs ----------------------------------------------------------------------------------------------------
+export type StageRhythm = "calm" | "busy" | "stutter" | "still";
+export function rhythmOf(status: string | undefined): StageRhythm {
+  return status === "COMPLETED" || status === "PARTIAL" ? "calm" : status === "RUNNING" ? "busy" : status === "FAILED" || status === "BLOCKED" ? "stutter" : "still";
+}
+/** Field → pipeline stages that drive its glyph (F07, the workspace, follows the experiment itself). */
+export const FIELD_STAGES: readonly (readonly string[])[] = [["DEFINITIONS"], ["DEFINITIONS"], ["EMULATION"], ["OBSERVATION"], ["FORWARD", "INVERSE", "MERGE"], ["STABILITY", "EVALUATION"], []];
+const ORDER = ["FAILED", "BLOCKED", "RUNNING", "CREATED", "PARTIAL", "COMPLETED"];
+/** Worst status of the given stages (a failure anywhere stutters the whole field). */
+export function fieldStatus(i: number, stages: readonly { stage: string; status: string }[], experiment: string): string {
+  const own = FIELD_STAGES[i] ?? [];
+  if (!own.length) return experiment;
+  const s = stages.filter((q) => own.includes(q.stage)).map((q) => q.status);
+  return s.length ? s.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0]! : "CREATED";
+}
+/** Glyph geometry of field i (centred on the body; an invisible bounding circle keeps rotation about the centre). */
+export function fieldGlyph(i: number, c: P2): { bound: number; d: string; dots: P2[] } {
+  const R = FIELD_BODY - 13, p = (a: number, r: number) => ({ x: c.x + r * Math.cos((a * Math.PI) / 180), y: c.y + r * Math.sin((a * Math.PI) / 180) });
+  const poly = (n: number, r: number, a0: number) => Array.from({ length: n }, (_, k) => p(a0 + (360 * k) / n, r));
+  switch (i) {
+    case 0: { const q = poly(5, R, -90); return { bound: R, d: `M ${q.map(f).join(" L ")} Z M ${f(q[0]!)} L ${f(q[2]!)} M ${f(q[1]!)} L ${f(q[3]!)}`, dots: q }; }
+    case 1: { const dm = (a: number) => { const m = p(a, R - 3); return `M ${f({ x: m.x, y: m.y - 5 })} L ${f({ x: m.x + 5, y: m.y })} L ${f({ x: m.x, y: m.y + 5 })} L ${f({ x: m.x - 5, y: m.y })} Z`; }; return { bound: R, d: `${dm(-90)} ${dm(90)}`, dots: [] }; }
+    case 2: return { bound: R, d: `M ${f(p(-90, R))} A ${R} ${R} 0 1 1 ${f(p(-90.1, R))}`, dots: [p(-90, R)] };
+    case 3: return { bound: R, d: poly(6, R, 0).map((q, k) => `M ${f(q)} L ${f(p(60 * k + 75, R * 0.45))}`).join(" "), dots: [] };
+    case 4: return { bound: R, d: `M ${f(p(-90, R))} A ${R} ${R} 0 1 1 ${f(p(-90.1, R))} M ${f(p(-90, R - 7))} A ${R - 7} ${R - 7} 0 1 1 ${f(p(-90.1, R - 7))}`, dots: [p(0, R), p(180, R - 7)] };
+    case 5: return { bound: R, d: `M ${f(p(180, R))} L ${f(p(0, R))} M ${f(p(-90, 6))} L ${f(c)}`, dots: [p(180, R), p(0, R)] };
+    default: { const g: P2[] = []; for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) g.push({ x: c.x + dx * 11, y: c.y + dy * 11 }); return { bound: R, d: "", dots: g }; }
+  }
+}
+export const FIELD_CENTRES = (): P2[] => FIELD_ANGLES.map((a) => polar(a, RING_R));
+export const HEART_P: P2 = HEART;
+
+/** G11: two interference rings in antiphase (half of the 3.5 s period = 1.75 s). */
+export const INTERFERENCE = [0, psiOfMs(1750)] as const;
+/** G13: the heart answers half a resonance period after the impulse arrives. */
+export const RES_RETURN = psiOfMs(875);
+/** Lens v1.3: organism intensity, generous ranges. [css var, term, min, max, step, decimals] */
+export const LENS_OG = [["--og-heart", "bench.lens.og.heart", 0, 2.5, 0.05, 2], ["--og-aura", "bench.lens.og.aura", 0, 2.5, 0.05, 2],
+  ["--og-impulse", "bench.lens.og.impulse", 0, 2.5, 0.05, 2], ["--og-rotation", "bench.lens.og.rotation", 0.1, 2.5, 0.05, 2],
+  ["--og-cells", "bench.lens.og.cells", 0, 2.5, 0.05, 2], ["--og-depth", "bench.lens.og.depth", 0, 2.5, 0.05, 2]] as const;
+export const LENS_DEFAULTS: Readonly<Record<string, number>> = Object.fromEntries(LENS_OG.map(([v]) => [v, 1]));
+/** Living signs of an organ: carriers with a vitality class (V0 absence and fixed signs carry none). A vitality
+ *  property of the presentation, not a domain count; drives the impulses on the organ's lanes (G5). */
+export const livingCount = (cs: readonly { sem: SemId; epi: string | null }[]): number => cs.filter((c) => "data-vit" in semAttrs(c.sem, undefined, c.epi ?? undefined)).length;

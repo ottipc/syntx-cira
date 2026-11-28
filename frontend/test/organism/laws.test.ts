@@ -35,7 +35,10 @@ const TEXTY = /(\.value|\.mono-value|\.cell-term|\.cell-glyph|\.slot-text|\btext
 const l11 = (css: string) => vitalRules(css).flatMap(([s]) => s.split(",").map((x) => x.trim()))
   // halo layer (MOT20/21), membrane carrier (MOT22, channel membrane_threshold; IC-27) or the light-wave stroke of a declared
   // Kelch-Strom lane (15.4, opacity only; IC-28) — nothing else on the conduit, no sign, no text
-  .filter((x) => !(/\[data-vit\][^,]*::before$/.test(x) || /> \.vit-halo$/.test(x) || /\.bench-(membrane|skin-glow)$/.test(x) || /\.bench-conduit \.wave$/.test(x)) || TEXTY.test(x.replace(/::before$|> \.vit-halo$/, "").replace(/\.zone-c|\.shell\[[^\]]*\]/g, "")));
+  // Addendum v1.3 (ADR-0010): additionally every carrier of the motion grammar G1–G13 (`.og-*` in its last compound,
+  // e.g. `.og-rot.fwd.r-calm`, `.og-ellipse.e0`, `.lobe-a .og-wobble`) — never text, never a value
+  .filter((x) => !(/\[data-vit\][^,]*::before$/.test(x) || /> \.vit-halo$/.test(x) || /\.bench-(membrane|skin-glow)$/.test(x) || /\.bench-conduit \.wave$/.test(x)
+    || /(^|[\s>])[^\s>]*\.og-[a-z0-9-]+[^\s>]*$/.test(x)) || TEXTY.test(x.replace(/::before$|> \.vit-halo$/, "").replace(/\.zone-c|\.shell\[[^\]]*\]/g, "")));
 /** L12: no animation rule addresses an absence carrier or a fixed sign. */
 const l12 = (css: string) => rules(css).filter(([s, b]) => /animation(-name)?\s*:(?!\s*none)/.test(b) && [...ABSENCE, ...FIXED].some((id) => s.includes(`"${id}"`))).map(([s]) => s);
 /** L21: no scale or rotate transform on text carriers in vital, homotopy or zoom paths. */
@@ -52,6 +55,9 @@ describe("[L6] linter rules L11–L28 (19.2)", () => {
     // IC-28 stays narrow: the core or glow of a conduit, or a wave on anything else, is still refused
     expect(l11(".bench-conduit .core { animation: vital-stream 14s infinite; }")).toEqual([".bench-conduit .core"]);
     expect(l11(".bench-cell .wave { animation: vital-stream 14s infinite; }")).toEqual([".bench-cell .wave"]);
+    // v1.3: grammar carriers pass, text never does — even when it carries a grammar class
+    expect(l11(".living-bench .og-rot.fwd { animation: vital-rot 56s infinite; }")).toEqual([]);
+    expect(l11(".bench-field text.og-glyph { animation: vital-rot 56s infinite; }")).toEqual([".bench-field text.og-glyph"]);
   });
   it("[L12] no animation on absence carriers or fixed signs — counter-example SEM-006", () => {
     expect(l12(CSS)).toEqual([]);

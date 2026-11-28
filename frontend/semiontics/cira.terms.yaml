@@ -2661,44 +2661,79 @@ terms:
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.1
   internal: ui
-  en: 'This is CIRA: one synthetic system, alive in three spaces — reference, observed, reconstructed. One heart, one breath, every part coupled.'
-  de: 'Das ist CIRA: ein synthetisches System, lebendig in drei Räumen — Referenz, Beobachtung, Rekonstruktion. Ein Herz, ein Atem, alles gekoppelt.'
+  en: 'This is CIRA, a living synthetic system. One heart beats, and its pulse reaches every field and every organ.'
+  de: 'Das ist CIRA, ein lebendes synthetisches System. Ein Herz schlägt, und sein Puls erreicht jedes Feld und jedes Organ.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.2
   internal: ui
-  en: 'The reference changes at node five. The observation window sees it, and its declared partners lock onto the same breath.'
-  de: 'Die Referenz ändert sich an Knoten fünf. Das Beobachtungsfenster sieht es, und die deklarierten Partner rasten auf denselben Atem ein.'
+  en: 'The reference changes at node five. A light impulse carries it through the only window into the observation.'
+  de: 'Die Referenz ändert sich an Knoten fünf. Ein Lichtimpuls trägt es durch das einzige Fenster in die Beobachtung.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.3
   internal: ui
-  en: 'What the window cannot see stays dark and still. Silence is not an error. It is honest absence.'
-  de: 'Was das Fenster nicht sieht, bleibt dunkel und still. Stille ist kein Fehler. Sie ist ehrliche Abwesenheit.'
+  en: 'What the window cannot see breathes dark and slow. Absence has its own pulse — honest, never mistaken for data.'
+  de: 'Was das Fenster nicht sieht, atmet dunkel und langsam. Abwesenheit hat ihren eigenen Puls — ehrlich, nie mit Daten verwechselbar.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.4
   internal: ui
-  en: 'The engine fills the gaps from observations alone. Node eight, reconstructed — reference, observation and reconstruction open side by side.'
-  de: 'Die Engine füllt die Lücken allein aus Beobachtungen. Knoten acht, rekonstruiert — Referenz, Beobachtung und Rekonstruktion öffnen sich nebeneinander.'
+  en: 'The engine reconstructs node eight from observations alone. Forward and inverse paths turn against each other, then merge.'
+  de: 'Die Engine rekonstruiert Knoten acht allein aus Beobachtungen. Vorwärts- und Inverspfad drehen gegeneinander und werden zusammengeführt.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.5
   internal: ui
-  en: 'Light never crosses the barrier. The engine is blind to the reference by construction; its only window is the observation.'
-  de: 'Licht überquert die Barriere nie. Die Engine ist für die Referenz konstruktionsbedingt blind; ihr einziges Fenster ist die Beobachtung.'
+  en: 'Every pulse dies at the barrier. Only the window lets light through. The engine is blind to the reference by construction.'
+  de: 'Jeder Puls erlischt an der Barriere. Nur das Fenster lässt Licht durch. Die Engine ist für die Referenz konstruktionsbedingt blind.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.6
   internal: ui
-  en: 'Outside the wall, evaluation reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.'
-  de: 'Außerhalb der Wand liest die Bewertung beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.'
+  en: 'Evaluation stands outside the wall and reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.'
+  de: 'Die Bewertung steht außerhalb der Wand und liest beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.7
   internal: ui
-  en: 'A human stays in the loop. The engine marks hypotheses; a person approves or rejects, and a new round begins.'
-  de: 'Der Mensch bleibt in der Schleife. Die Engine markiert Hypothesen; ein Mensch gibt frei oder lehnt ab, und eine neue Runde beginnt.'
+  en: 'Here the heart holds its beat: a human decides. Approve or reject, and a new round begins.'
+  de: 'Hier hält das Herz seinen Schlag an: Ein Mensch entscheidet. Freigeben oder ablehnen, und eine neue Runde beginnt.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.demo.8
   internal: ui
-  en: 'CIRA stops when nothing more is reconstructable. Hypotheses stay marked, nothing is invented, every state is reproducible.'
-  de: 'CIRA endet, wenn nichts mehr rekonstruierbar ist. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.'
+  en: 'When nothing more is reconstructable, the orbits come to rest. Hypotheses stay marked, nothing is invented, every state is reproducible.'
+  de: 'Wenn nichts mehr rekonstruierbar ist, kommen die Orbits zur Ruhe. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.'
   meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.lens.og
+  internal: ui
+  en: 'Organism intensity'
+  de: 'Organismus-Intensität'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.heart
+  internal: ui
+  en: 'Heart'
+  de: 'Herz'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.aura
+  internal: ui
+  en: 'Auras'
+  de: 'Auren'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.impulse
+  internal: ui
+  en: 'Impulses'
+  de: 'Impulse'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.rotation
+  internal: ui
+  en: 'Rotation'
+  de: 'Rotation'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.cells
+  internal: ui
+  en: 'Cells'
+  de: 'Zellen'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.lens.og.depth
+  internal: ui
+  en: 'Depth'
+  de: 'Tiefe'
+  meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions

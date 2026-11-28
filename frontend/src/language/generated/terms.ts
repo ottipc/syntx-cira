@@ -528,6 +528,13 @@ export type TermKey =
   | "bench.demo.6"
   | "bench.demo.7"
   | "bench.demo.8"
+  | "bench.lens.og"
+  | "bench.lens.og.heart"
+  | "bench.lens.og.aura"
+  | "bench.lens.og.impulse"
+  | "bench.lens.og.rotation"
+  | "bench.lens.og.cells"
+  | "bench.lens.og.depth"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1085,14 +1092,21 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.demo.pause": { en: "Pause demo", de: "Demo anhalten", params: [] },
   "bench.demo.resume": { en: "Resume demo", de: "Demo fortsetzen", params: [] },
   "bench.demo.stop": { en: "Stop demo", de: "Demo beenden", params: [] },
-  "bench.demo.1": { en: "This is CIRA: one synthetic system, alive in three spaces — reference, observed, reconstructed. One heart, one breath, every part coupled.", de: "Das ist CIRA: ein synthetisches System, lebendig in drei Räumen — Referenz, Beobachtung, Rekonstruktion. Ein Herz, ein Atem, alles gekoppelt.", params: [] },
-  "bench.demo.2": { en: "The reference changes at node five. The observation window sees it, and its declared partners lock onto the same breath.", de: "Die Referenz ändert sich an Knoten fünf. Das Beobachtungsfenster sieht es, und die deklarierten Partner rasten auf denselben Atem ein.", params: [] },
-  "bench.demo.3": { en: "What the window cannot see stays dark and still. Silence is not an error. It is honest absence.", de: "Was das Fenster nicht sieht, bleibt dunkel und still. Stille ist kein Fehler. Sie ist ehrliche Abwesenheit.", params: [] },
-  "bench.demo.4": { en: "The engine fills the gaps from observations alone. Node eight, reconstructed — reference, observation and reconstruction open side by side.", de: "Die Engine füllt die Lücken allein aus Beobachtungen. Knoten acht, rekonstruiert — Referenz, Beobachtung und Rekonstruktion öffnen sich nebeneinander.", params: [] },
-  "bench.demo.5": { en: "Light never crosses the barrier. The engine is blind to the reference by construction; its only window is the observation.", de: "Licht überquert die Barriere nie. Die Engine ist für die Referenz konstruktionsbedingt blind; ihr einziges Fenster ist die Beobachtung.", params: [] },
-  "bench.demo.6": { en: "Outside the wall, evaluation reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.", de: "Außerhalb der Wand liest die Bewertung beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.", params: [] },
-  "bench.demo.7": { en: "A human stays in the loop. The engine marks hypotheses; a person approves or rejects, and a new round begins.", de: "Der Mensch bleibt in der Schleife. Die Engine markiert Hypothesen; ein Mensch gibt frei oder lehnt ab, und eine neue Runde beginnt.", params: [] },
-  "bench.demo.8": { en: "CIRA stops when nothing more is reconstructable. Hypotheses stay marked, nothing is invented, every state is reproducible.", de: "CIRA endet, wenn nichts mehr rekonstruierbar ist. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.", params: [] },
+  "bench.demo.1": { en: "This is CIRA, a living synthetic system. One heart beats, and its pulse reaches every field and every organ.", de: "Das ist CIRA, ein lebendes synthetisches System. Ein Herz schlägt, und sein Puls erreicht jedes Feld und jedes Organ.", params: [] },
+  "bench.demo.2": { en: "The reference changes at node five. A light impulse carries it through the only window into the observation.", de: "Die Referenz ändert sich an Knoten fünf. Ein Lichtimpuls trägt es durch das einzige Fenster in die Beobachtung.", params: [] },
+  "bench.demo.3": { en: "What the window cannot see breathes dark and slow. Absence has its own pulse — honest, never mistaken for data.", de: "Was das Fenster nicht sieht, atmet dunkel und langsam. Abwesenheit hat ihren eigenen Puls — ehrlich, nie mit Daten verwechselbar.", params: [] },
+  "bench.demo.4": { en: "The engine reconstructs node eight from observations alone. Forward and inverse paths turn against each other, then merge.", de: "Die Engine rekonstruiert Knoten acht allein aus Beobachtungen. Vorwärts- und Inverspfad drehen gegeneinander und werden zusammengeführt.", params: [] },
+  "bench.demo.5": { en: "Every pulse dies at the barrier. Only the window lets light through. The engine is blind to the reference by construction.", de: "Jeder Puls erlischt an der Barriere. Nur das Fenster lässt Licht durch. Die Engine ist für die Referenz konstruktionsbedingt blind.", params: [] },
+  "bench.demo.6": { en: "Evaluation stands outside the wall and reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.", de: "Die Bewertung steht außerhalb der Wand und liest beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.", params: [] },
+  "bench.demo.7": { en: "Here the heart holds its beat: a human decides. Approve or reject, and a new round begins.", de: "Hier hält das Herz seinen Schlag an: Ein Mensch entscheidet. Freigeben oder ablehnen, und eine neue Runde beginnt.", params: [] },
+  "bench.demo.8": { en: "When nothing more is reconstructable, the orbits come to rest. Hypotheses stay marked, nothing is invented, every state is reproducible.", de: "Wenn nichts mehr rekonstruierbar ist, kommen die Orbits zur Ruhe. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.", params: [] },
+  "bench.lens.og": { en: "Organism intensity", de: "Organismus-Intensität", params: [] },
+  "bench.lens.og.heart": { en: "Heart", de: "Herz", params: [] },
+  "bench.lens.og.aura": { en: "Auras", de: "Auren", params: [] },
+  "bench.lens.og.impulse": { en: "Impulses", de: "Impulse", params: [] },
+  "bench.lens.og.rotation": { en: "Rotation", de: "Rotation", params: [] },
+  "bench.lens.og.cells": { en: "Cells", de: "Zellen", params: [] },
+  "bench.lens.og.depth": { en: "Depth", de: "Tiefe", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },
