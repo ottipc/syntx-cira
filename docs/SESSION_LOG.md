@@ -77,3 +77,8 @@
 - U30: Vergleich Branch vs `main` (relativ), Wahrnehmungs-Kit, Review-Paket, Gate Phase 05.
 - Gate Phase 05 (erster Lauf nach U30): **nicht bestanden** — V3T17(b) rot unter Last (Governor wechselte zwischen zwei Stichproben); Korrektur IC-24, Bericht dieses Laufs nicht übernommen, Gate neu gestartet.
 - Gate Phase 05 (zweiter Lauf, Commit `90d77e5`): **bestanden** — 1027 Tests, 0 fehlgeschlagen, 0 übersprungen, alle Drift-Prüfungen grün, Bericht `docs/test-reports/phase-05.json` (`sha256:7dbd652a…`). CP7.
+
+## 2026-11-28 — Organismische GUI, L0
+- Owner IMPLEMENTATION GO für Living NSFE v1.2.0 FROZEN; Branch `feature/living-nsfe` ab `4e08ec7`.
+- Wiedereinstieg nach E-11: STATUS (Gate 05 bestanden, 1027 Tests), NEXT, `make resume`.
+- L0: Architektur v1.2.0 (Prüfsumme e5f2b132…), Freeze-Vermerk, ADR-0009 (Registry) ins Repository. Keine Codeänderung.

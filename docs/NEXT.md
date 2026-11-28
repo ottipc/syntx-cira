@@ -1,5 +1,11 @@
 # NEXT
 
+## Organismische GUI (Branch `feature/living-nsfe`, ADR-0009)
+
+Architektur Living NSFE v1.2.0 FROZEN (`docs/architecture/living-nsfe/`), Owner IMPLEMENTATION GO 2026-11-28.
+Einheiten L0–L9 seriell (Freeze-Vermerk). Stand: **L0 erledigt**. Nächste Einheit: L1 Register + Generator.
+Ab `4e08ec7`; `main` und Präsentation unberührt; Übergabe je Checkpoint (CP-L1…CP-L4) als Git-Bundle.
+
 ## GUI-Generation v2 (Branch `feature/semiontic-gui-v2`, ADR-0008)
 
 Architektur v2.0.3 eingefroren, Owner Implementation Release erteilt (2026-11-27). Einheiten U00–U30 nach

@@ -1,0 +1,27 @@
+# ADR-0009 — Organismische GUI (Living NSFE v1.2.0)
+
+Status: ACCEPTED (Rahmen) · Einträge je Einheit L0–L9
+Datum: 2026-11-28 · Branch `feature/living-nsfe` ab `4e08ec7` · Klasse F2 (Gestaltung ohne Semantikwirkung, E-07) mit einer
+Gesetzesrevision der GUI-Architektur v2.0.3 (05.14), beschlossen im Architecture Freeze (DQ-02)
+Grundlage: `docs/architecture/living-nsfe/…_v1.2.0_FROZEN.md`, Freeze-Vermerk `ARCHITECTURE_FREEZE_LNSFE_v1.2.0.md`.
+
+## Entscheidung
+- Vitalität ist ein redundantes Zeichen der Bestimmtheit (LNP-13). Sie wirkt nur auf Vitalkanälen (Halo, Membran),
+  nie auf Inhalt, Text, Werte, Abwesenheit oder Fixzeichen (LNP-14).
+- Kanalgesetz v2.0.3 05.14 wird um zwei Kanäle erweitert: **V** (Vital, Band R 0,04–0,10 Hz, zyklisch, je Komponente
+  gemeinsam) und **Φ** (Phase, Band 0,5–1,2 s, einmalig nach Fokusakt). D, I, S bleiben unverändert.
+- Mastertakt 14 s (`brand.breath`); `network.pulse` auf 14 s harmonisiert (DQ-07).
+- Leistungsstufen VL0–VL3; Standard VL1, VL3 experimentell (SK-01).
+
+## Rahmen
+- Keine Änderung an Backend, Verträgen, Schemas, Endpunkten, Metriken, eingefrorenen Bündeln, `demo.steps.json`,
+  Produktfilm oder `main`. Sichtbarer Text nur aus `cira.terms.yaml`.
+- Generierte Dateien nur über Generatoren (E-10), keine Ignore-Einträge (E-16), keine gelockerten Tests (E-09).
+- Vertragsänderungen (CR-ORG-01 View 00, CR-ORG-02 Schale in der URL, CR-ORG-03 Präzision) sind F3 und nicht Teil
+  dieses ADR; View 00 entsteht zunächst als Prüfstandsseite außerhalb von `VIEW_IDS` (DQ-04).
+- Bestehende Baselines bleiben bitgleich: Organismuszeit im Testmodus eingefroren, Halo-Skalierung 1 (DQ-09).
+
+## Einträge
+| Einheit | Datum | Inhalt |
+|---|---|---|
+| L0 | 2026-11-28 | Architektur v1.2.0 FROZEN, Freeze-Vermerk und dieses ADR ins Repository; keine Codeänderung |
