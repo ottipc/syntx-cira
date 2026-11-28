@@ -13,7 +13,7 @@ export const LOBE: Readonly<Record<"A" | "O" | "R", P2>> = { A: { x: 960 + 420 *
   O: { x: 960, y: 925 }, R: { x: 960 + 420 * Math.cos((15 * Math.PI) / 180), y: 505 + 420 * Math.sin((15 * Math.PI) / 180) } };
 /** F01…F07 around the heart; F04 (observation) sits in the wall as the only window. */
 export const FIELD_ANGLES = [150, 188, 226, 268, 312, 352, 30] as const;
-export const WALLS = [{ a: 269.5, r1: 150, r2: 365 }, { a: 127, r1: 150, r2: 392 }] as const;
+export const WALLS = [{ a: 269.5, r1: 230, r2: 365, lit: 1 }, { a: 127, r1: 150, r2: 392, lit: -1 }] as const;
 const ARC_A0 = 232, ARC_STEP = 15;
 
 export const polar = (a: number, r: number, c: P2 = HEART): P2 => ({ x: c.x + r * Math.cos((a * Math.PI) / 180), y: c.y + r * Math.sin((a * Math.PI) / 180) });
@@ -38,18 +38,19 @@ export function stageArc(n: number): { path: string; points: { at: P2; label: P2
     points: Array.from({ length: n }, (_, i) => { const a = ARC_A0 + ARC_STEP * i; return { at: polar(a, ARC_R), label: polar(a, ARC_R + 20), rot: a + 90 }; }) };
 }
 export function wallLines(): { x1: number; y1: number; x2: number; y2: number }[] {
-  return WALLS.flatMap(({ a, r1, r2 }) => [-2.6, 2.6].map((d) => {
-    const n = { x: -Math.sin((a * Math.PI) / 180) * d, y: Math.cos((a * Math.PI) / 180) * d }, p = polar(a, r1), q = polar(a, r2);
-    return { x1: p.x + n.x, y1: p.y + n.y, x2: q.x + n.x, y2: q.y + n.y };
-  }));
+  return WALLS.map(({ a, r1, r2 }) => { const p = polar(a, r1), q = polar(a, r2); return { x1: p.x, y1: p.y, x2: q.x, y2: q.y }; });
 }
 export const wallEnd = (): P2 => polar(WALLS[1].a, WALLS[1].r2 + 6);
 
-/** Cell sites of an organ: Vogel phyllotaxis (golden angle) from the centre outward in id order — growth, not a grid.
- *  Nearest neighbours ≈ √π·c = PITCH apart (D2 unit). */
+/** Concentric order of an organ's interior: an inner and an outer ring, both read clockwise from the top in node-id
+ *  order. The same geometry in Ω_A, Ω_O and Ω_R, so one attribute sits at the same place in all three organs (object
+ *  constancy, slot order A → O → R). */
+export const ORGAN_RINGS = { r1: 28, r2: 72 } as const;
 export function cellSites(space: "A" | "O" | "R", n: number): P2[] {
-  const c = LOBE[space], k0 = PITCH.x / Math.sqrt(Math.PI), g = Math.PI * (3 - Math.sqrt(5));
-  return Array.from({ length: n }, (_, k) => { const r = k0 * Math.sqrt(k + 0.5), a = k * g - Math.PI / 2; return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }; });
+  const c = LOBE[space], ni = n > 6 ? Math.round(n * 0.3) : 0, no = n - ni;
+  const ring = (k: number, m: number, r: number) => { const a = ((-90 + (360 * k) / m) * Math.PI) / 180; return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }; };
+  if (n === 1) return [{ ...c }];
+  return [...Array.from({ length: ni }, (_, k) => ring(k, ni, ORGAN_RINGS.r1)), ...Array.from({ length: no }, (_, k) => ring(k, no, ni ? ORGAN_RINGS.r2 : (ORGAN_RINGS.r1 + ORGAN_RINGS.r2) / 2))];
 }
 /** Register silhouettes (11.11): Ω_A sharp square, Ω_O chamfered, Ω_R octagon. */
 export function cellPath(space: "A" | "O" | "R", p: P2, s: number = CELL): string {
@@ -160,13 +161,13 @@ export function litFocus(c: P2): { fx: number; fy: number } {
   const dx = HEART.x - c.x, dy = HEART.y - c.y, d = Math.hypot(dx, dy) || 1;
   return { fx: 0.5 + (0.32 * dx) / d, fy: 0.5 + (0.32 * dy) / d };
 }
-export const FIELD_GEOM = { r: FIELD_BODY, inner: FIELD_BODY - 8 } as const;
-export interface Conduit { id: string; from: string; to: string; space: "A" | "O" | "R"; lane: number; a1: number; a2: number; d: string; crossesWall: boolean; segs: string[] }
+export const FIELD_GEOM = { r: FIELD_BODY, inner: FIELD_BODY - 8, aura: FIELD_BODY + 9 } as const;
+export interface Conduit { id: string; from: string; to: string; space: "A" | "O" | "R"; lane: number; a1: number; a2: number; d: string; crossesWall: boolean }
 export const LANES = { inner: 244, mid: 263, outer: 282 } as const;
 /** The Kelch-Strom (15.4): only the declared pipeline relations — F03 emulates Ω_A, Ω_A reaches Ω_O only through the F04
  *  window, Ω_O feeds F05, F05 reconstructs Ω_R. Concentric lanes between the field ring and the organ orbit; the wall is
  *  crossed only at the F04 gate. Angles in degrees, clockwise sweep when a2 > a1. */
-export const STREAM: readonly Omit<Conduit, "d" | "crossesWall" | "segs">[] = [
+export const STREAM: readonly Omit<Conduit, "d" | "crossesWall">[] = [
   { id: "F03>A", from: "F03", to: "A", space: "A", lane: LANES.inner, a1: 226, a2: 165 },
   { id: "A>F04", from: "A", to: "F04", space: "A", lane: LANES.mid, a1: 165, a2: 268 },
   { id: "F04>O", from: "F04", to: "O", space: "O", lane: LANES.mid, a1: 268, a2: 450 },
@@ -179,20 +180,37 @@ export function conduits(): Conduit[] {
     const p0 = polar(c.a1, edgeR(c.from)), p1 = polar(c.a1, c.lane), p2 = polar(c.a2, c.lane), p3 = polar(c.a2, edgeR(c.to));
     const sweep = c.a2 > c.a1 ? 1 : 0, large = Math.abs(c.a2 - c.a1) > 180 ? 1 : 0, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
     const lo = Math.min(c.a1, c.a2), hi = Math.max(c.a1, c.a2), inArc = (w: number) => [w, w + 360, w - 360].some((x) => x > lo && x < hi);
-    const pm = polar((c.a1 + c.a2) / 2, c.lane), half = Math.abs(c.a2 - c.a1) / 2 > 180 ? 1 : 0;
-    const segs = [`M ${f(p0)} L ${f(p1)}`, `M ${f(p1)} A ${c.lane} ${c.lane} 0 ${half} ${sweep} ${f(pm)}`, `M ${f(pm)} A ${c.lane} ${c.lane} 0 ${half} ${sweep} ${f(p2)}`, `M ${f(p2)} L ${f(p3)}`];
-    return { ...c, d: `M ${f(p0)} L ${f(p1)} A ${c.lane} ${c.lane} 0 ${large} ${sweep} ${f(p2)} L ${f(p3)}`, crossesWall: WALLS.some((w) => inArc(w.a)), segs };
+    return { ...c, d: `M ${f(p0)} L ${f(p1)} A ${c.lane} ${c.lane} 0 ${large} ${sweep} ${f(p2)} L ${f(p3)}`, crossesWall: WALLS.some((w) => inArc(w.a)) };
   });
 }
 
-/** Light wave of the Kelch-Strom (IC-28): pure opacity on the declared lanes, in the 14 s master period. The wave is anchored
- *  to the breath of the conduit's organ — it arrives at the organ as it inhales (inflow) or leaves it then (outflow); each
- *  of the four segments lags the previous by WAVE_STEP. Returns the phase (rad) per segment for data-vit-psi. */
-export const WAVE_STEP = 2 * Math.PI * 0.05;
-export function wavePsi(c: Pick<Conduit, "to" | "space">, organPsi: number): number[] {
-  const inflow = c.to === c.space, w = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-  return [0, 1, 2, 3].map((k) => w(organPsi + (inflow ? k - 3 : k) * WAVE_STEP));
+// ---- barrier as a projection in the potential field (11.4 SEM-019), static (VX) ------------------------------------
+/** The reference side of the barrier (F01–F03, Ω_A) lies in the heart's shadow: an annular sector between the two walls,
+ *  through 180°. Light never crosses the wall; it passes only the window F04. */
+export function barrierShadow(): string {
+  const [w0, w1] = [WALLS[1], WALLS[0]], r0 = 128, r1 = 404, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+  return `M ${f(polar(w0.a, r0))} L ${f(polar(w0.a, r1))} A ${r1} ${r1} 0 0 1 ${f(polar(w1.a, r1))} L ${f(polar(w1.a, r0))} A ${r0} ${r0} 0 0 0 ${f(polar(w0.a, r0))} Z`;
 }
+/** Lit edge of each wall: a light seam parallel to the wall on the side the heart's light reaches. */
+export function litEdges(): { x1: number; y1: number; x2: number; y2: number }[] {
+  return WALLS.map(({ a, r1, r2, lit }) => { const t = (a * Math.PI) / 180, n = { x: -Math.sin(t) * 5 * lit, y: Math.cos(t) * 5 * lit }, p = polar(a, r1), q = polar(a, r2);
+    return { x1: p.x + n.x, y1: p.y + n.y, x2: q.x + n.x, y2: q.y + n.y }; });
+}
+/** Lock glyph (SEM-019) on each wall, at two thirds of its length. */
+export const barrierGlyphs = (): P2[] => WALLS.map(({ a, r1, r2 }) => polar(a, r1 + ((r2 - r1) * 2) / 3));
+/** The window: the one narrow beam of the heart's light that passes the barrier, through F04 to the outer arc. */
+export function windowBeam(): string {
+  const a = WALLS[0].a, f = (q: P2) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+  return `M ${f(polar(a - 4, 128))} L ${f(polar(a - 2.2, ARC_R))} L ${f(polar(a + 2.2, ARC_R))} L ${f(polar(a + 4, 128))} Z`;
+}
+/** Aura shells of an organ (MOT20/22): uniform scale about the body, master period; each outer shell lags by AURA_LAG, so
+ *  the superposition undulates outward while every single carrier stays within A_max (D3). Phases in rad. */
+export const AURA_LAG = 2 * Math.PI * 0.07;
+export function auraPsi(psi: number): number[] {
+  const w = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  return [0, 1, 2].map((k) => w(psi - k * AURA_LAG));
+}
+export const HEART_CORONA = [HEART_GEOM.ring + 12, HEART_GEOM.ring + 28] as const;
 /** Label band of a field body: baseline radius and outer reach of its arc label (glyph height 9, descent 3). */
 export function fieldLabelReach(deg: number): number {
   return Math.sin((deg * Math.PI) / 180) < 0 ? FIELD_BODY + 6 + 9 : FIELD_BODY + 13 + 3;
@@ -202,3 +220,10 @@ export function fieldArcLength(deg: number): number {
   const r = Math.sin((deg * Math.PI) / 180) < 0 ? FIELD_BODY + 6 : FIELD_BODY + 13;
   return (r * (2 * 82) * Math.PI) / 180;
 }
+
+/** D3 lens (addendum v1.2.1): ranges of the manifest profile — A_max 6–8 %, ring opacity 0.35–0.45, luminance ±8 %,
+ *  ring 1–2 px. [css var, term, min, max, step, decimals]. */
+export const LENS_D3 = [["--manifest-amp", "bench.lens.amp", 0.06, 0.08, 0.0025, 4], ["--manifest-ring-alpha", "bench.lens.alpha", 0.35, 0.45, 0.01, 2],
+  ["--manifest-lum-delta", "bench.lens.lum", 0, 0.08, 0.005, 3], ["--manifest-ring-px", "bench.lens.ring", 1, 2, 0.25, 2]] as const;
+/** Demo emphasis per step (static attenuation of all other zones; no animated text opacity). */
+export const DEMO_ZONES: Readonly<Record<number, string | undefined>> = { 3: "organ-o", 5: "barrier", 6: "bridge", 7: "periphery", 8: "periphery field" };

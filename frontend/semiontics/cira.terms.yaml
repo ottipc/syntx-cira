@@ -2639,6 +2639,66 @@ terms:
   en: 'Workspace'
   de: 'Arbeitsfläche'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f07)'
+- key: bench.demo
+  internal: ui
+  en: 'Demo · 80 sec'
+  de: 'Demo · 80 Sek.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.pause
+  internal: ui
+  en: 'Pause demo'
+  de: 'Demo anhalten'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.resume
+  internal: ui
+  en: 'Resume demo'
+  de: 'Demo fortsetzen'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.stop
+  internal: ui
+  en: 'Stop demo'
+  de: 'Demo beenden'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.1
+  internal: ui
+  en: 'This is CIRA: one synthetic system, alive in three spaces — reference, observed, reconstructed. One heart, one breath, every part coupled.'
+  de: 'Das ist CIRA: ein synthetisches System, lebendig in drei Räumen — Referenz, Beobachtung, Rekonstruktion. Ein Herz, ein Atem, alles gekoppelt.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.2
+  internal: ui
+  en: 'The reference changes at node five. The observation window sees it, and its declared partners lock onto the same breath.'
+  de: 'Die Referenz ändert sich an Knoten fünf. Das Beobachtungsfenster sieht es, und die deklarierten Partner rasten auf denselben Atem ein.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.3
+  internal: ui
+  en: 'What the window cannot see stays dark and still. Silence is not an error. It is honest absence.'
+  de: 'Was das Fenster nicht sieht, bleibt dunkel und still. Stille ist kein Fehler. Sie ist ehrliche Abwesenheit.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.4
+  internal: ui
+  en: 'The engine fills the gaps from observations alone. Node eight, reconstructed — reference, observation and reconstruction open side by side.'
+  de: 'Die Engine füllt die Lücken allein aus Beobachtungen. Knoten acht, rekonstruiert — Referenz, Beobachtung und Rekonstruktion öffnen sich nebeneinander.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.5
+  internal: ui
+  en: 'Light never crosses the barrier. The engine is blind to the reference by construction; its only window is the observation.'
+  de: 'Licht überquert die Barriere nie. Die Engine ist für die Referenz konstruktionsbedingt blind; ihr einziges Fenster ist die Beobachtung.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.6
+  internal: ui
+  en: 'Outside the wall, evaluation reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.'
+  de: 'Außerhalb der Wand liest die Bewertung beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.7
+  internal: ui
+  en: 'A human stays in the loop. The engine marks hypotheses; a person approves or rejects, and a new round begins.'
+  de: 'Der Mensch bleibt in der Schleife. Die Engine markiert Hypothesen; ein Mensch gibt frei oder lehnt ab, und eine neue Runde beginnt.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
+- key: bench.demo.8
+  internal: ui
+  en: 'CIRA stops when nothing more is reconstructable. Hypotheses stay marked, nothing is invented, every state is reproducible.'
+  de: 'CIRA endet, wenn nichts mehr rekonstruierbar ist. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.'
+  meaning: 'View 00 demo, 80 s inside the 180 s presentation (1:10–2:30)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions

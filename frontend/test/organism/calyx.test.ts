@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import * as C from "../../src/semiontics/organism/calyx";
 import { membranePx } from "../../src/semiontics/organism/membrane";
+import { DEMO00, demoNext } from "../../src/semiontics/organism/demo00";
 import { VITAL } from "../../src/semiontics/generated/tokens";
 import { TERMS, type TermKey } from "../../src/language/generated/terms";
 import { readFileSync } from "node:fs";
@@ -16,9 +17,12 @@ describe("[M1] organism composition", () => {
     for (const k of ["A", "O", "R"] as const) expect(d(C.LOBE[k], C.HEART)).toBeCloseTo(C.ORGAN_ORBIT, 6);
     expect(C.LOBE.A.x).toBeLessThan(C.HEART.x); expect(C.LOBE.R.x).toBeGreaterThan(C.HEART.x); expect(C.LOBE.O.y).toBeGreaterThan(C.LOBE.A.y);
   });
-  it("phyllotaxis: axis-aligned signs keep a quiet gap ≥ 2·g_min (Chebyshev) and stay inside their organ", () => {
+  it("concentric order: same geometry in all three organs; signs keep a quiet gap ≥ 2·g_min (Chebyshev) and stay inside", () => {
+    const rel = (k: "A" | "O" | "R") => C.cellSites(k, 10).map((p) => ({ x: p.x - C.LOBE[k].x, y: p.y - C.LOBE[k].y }));
+    for (const k of ["O", "R"] as const) rel(k).forEach((p, i) => { expect(p.x).toBeCloseTo(rel("A")[i]!.x, 9); expect(p.y).toBeCloseTo(rel("A")[i]!.y, 9); });
     for (const k of ["A", "O", "R"] as const) {
       const s = C.cellSites(k, 10);
+      expect(s.filter((p) => Math.abs(d(p, C.LOBE[k]) - C.ORGAN_RINGS.r1) < 1e-6)).toHaveLength(3);
       for (let i = 0; i < s.length; i++) {
         expect(d(s[i]!, C.LOBE[k]) + C.CELL / Math.SQRT2).toBeLessThan(C.ORGAN_R);
         for (let j = i + 1; j < s.length; j++) expect(Math.max(Math.abs(s[i]!.x - s[j]!.x), Math.abs(s[i]!.y - s[j]!.y))).toBeGreaterThanOrEqual(C.CELL + 2 * VITAL.gap_min);
@@ -71,15 +75,42 @@ describe("[CP6] field labels, light wave", () => {
       for (const txt of [e.en, e.de]) expect(txt.length * 10.5 * (0.66 + 0.05), `${txt}`).toBeLessThan(C.fieldArcLength(a));
     });
   });
-  it("[IC-28] the wave runs only on the declared lanes; it arrives at the organ as it inhales (inflow) or leaves it then (outflow)", () => {
-    const c = C.conduits(); expect(c.every((x) => x.segs.length === 4)).toBe(true);
-    const inn = C.wavePsi({ to: "A", space: "A" }, 1), out = C.wavePsi({ to: "F04", space: "A" }, 1);
-    expect(inn[3]).toBeCloseTo(1, 9); expect(out[0]).toBeCloseTo(1, 9);
-    expect(inn[2]).toBeCloseTo(1 - C.WAVE_STEP, 9); expect(out[1]).toBeCloseTo(1 + C.WAVE_STEP, 9);
+  it("[IC-28] lanes breathe in phase with their organ (coupling, 10.1); nothing moves along a line (RES-05)", () => {
+    expect(C.conduits().every((x) => !("segs" in x))).toBe(true);
+    const a = C.auraPsi(1); expect(a[0]).toBeCloseTo(1, 9); expect(a[1]).toBeCloseTo(1 - C.AURA_LAG, 9); expect(a[2]).toBeCloseTo(1 - 2 * C.AURA_LAG, 9);
   });
   it("[IC-28] the wave is opacity only, master period, driven by the D3 lens", () => {
     const css = readFileSync(join(__dirname, "..", "..", "src", "app.css"), "utf-8"), k = /@keyframes vital-stream \{([^@]*?)\}\s*\n/.exec(css)![1]!;
     expect(k).not.toMatch(/transform|stroke-dash|offset|translate|scale/); expect(k).toMatch(/--manifest-ring-alpha/);
     expect(css).toMatch(/animation: vital-stream var\(--motion-brand-breath\)/);
+  });
+});
+
+describe("[CP7] barrier as light and shadow, D3 lens, demo", () => {
+  it("[SEM-019] the shadow covers exactly the reference side (F01–F03, Ω_A); the window F04 lies on the wall, outside the shadow", () => {
+    // a body lies in the shadow when its whole angular extent does (F04 straddles the wall: it is the window)
+    const half = (Math.asin(C.FIELD_BODY / C.RING_R) * 180) / Math.PI;
+    const inShadow = (deg: number, h = 0) => { const a = ((deg % 360) + 360) % 360; return a - h > C.WALLS[1].a && a + h < C.WALLS[0].a; };
+    expect(C.FIELD_ANGLES.map((a, i) => [i + 1, inShadow(a, half)]).filter(([, x]) => x).map(([i]) => i)).toEqual([1, 2, 3]);
+    expect(inShadow(C.ORGAN_ANGLES.A)).toBe(true); expect(inShadow(C.ORGAN_ANGLES.O)).toBe(false); expect(inShadow(C.ORGAN_ANGLES.R)).toBe(false);
+    expect(C.WALLS[0].r1).toBeGreaterThan(C.RING_R + C.FIELD_BODY);
+    expect(C.wallLines()).toHaveLength(2);
+  });
+  it("[D3] lens ranges are the manifest profile: A_max 6–8 %, ring 0.35–0.45, luminance ±8 %, 1–2 px; every aura shell within A_max", () => {
+    expect(C.LENS_D3.map(([, , lo, hi]) => [lo, hi])).toEqual([[0.06, 0.08], [0.35, 0.45], [0, 0.08], [1, 2]]);
+    const css = readFileSync(join(__dirname, "..", "..", "src", "app.css"), "utf-8");
+    const ks = [...css.matchAll(/--aura-k: ([0-9.]+)/g)].map((m) => Number(m[1])); expect(Math.max(...ks)).toBeLessThanOrEqual(1);
+    for (const kf of ["vital-aura", "vital-field", "vital-stream"]) expect(new RegExp(`@keyframes ${kf} \\{[^@]*?\\}\\s*\\}`).exec(css)?.[0] ?? "", kf).not.toMatch(/translate|rotate|stroke-dash|offset/);
+  });
+  it("[demo] 8 × 10 s = 80 s, from 1:10 to 2:30; narration in EN and DE, ≤ 25 words for 10 s of speech", () => {
+    expect(DEMO00.steps).toHaveLength(8); expect(DEMO00.start).toBe(70); expect(DEMO00.end).toBe(150); expect(DEMO00.ms).toBe(10000);
+    expect(DEMO00.steps.map((x) => x.at)).toEqual(["1:10", "1:20", "1:30", "1:40", "1:50", "2:00", "2:10", "2:20"]);
+    for (const x of DEMO00.steps) {
+      const e = TERMS[x.key as TermKey] as unknown as { en: string; de: string };
+      expect(e.en.split(/\s+/).length, x.key).toBeLessThanOrEqual(25); expect(e.de.length).toBeGreaterThan(0);
+      expect(x.tick).toBeGreaterThanOrEqual(0); expect(x.tick).toBeLessThanOrEqual(5);
+      if (x.focus) expect(x.focus).toMatch(/^cell:[aor]\/attr:n\d{2}\/state$/);
+    }
+    expect(demoNext(7)).toBeNull(); expect(demoNext(0)).toBe(1);
   });
 });

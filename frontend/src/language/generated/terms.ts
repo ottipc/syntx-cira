@@ -516,6 +516,18 @@ export type TermKey =
   | "bench.field.f05"
   | "bench.field.f06"
   | "bench.field.f07"
+  | "bench.demo"
+  | "bench.demo.pause"
+  | "bench.demo.resume"
+  | "bench.demo.stop"
+  | "bench.demo.1"
+  | "bench.demo.2"
+  | "bench.demo.3"
+  | "bench.demo.4"
+  | "bench.demo.5"
+  | "bench.demo.6"
+  | "bench.demo.7"
+  | "bench.demo.8"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1069,6 +1081,18 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.field.f05": { en: "Reconstruction", de: "Rekonstruktion", params: [] },
   "bench.field.f06": { en: "Evaluation", de: "Auswertung", params: [] },
   "bench.field.f07": { en: "Workspace", de: "Arbeitsfläche", params: [] },
+  "bench.demo": { en: "Demo · 80 sec", de: "Demo · 80 Sek.", params: [] },
+  "bench.demo.pause": { en: "Pause demo", de: "Demo anhalten", params: [] },
+  "bench.demo.resume": { en: "Resume demo", de: "Demo fortsetzen", params: [] },
+  "bench.demo.stop": { en: "Stop demo", de: "Demo beenden", params: [] },
+  "bench.demo.1": { en: "This is CIRA: one synthetic system, alive in three spaces — reference, observed, reconstructed. One heart, one breath, every part coupled.", de: "Das ist CIRA: ein synthetisches System, lebendig in drei Räumen — Referenz, Beobachtung, Rekonstruktion. Ein Herz, ein Atem, alles gekoppelt.", params: [] },
+  "bench.demo.2": { en: "The reference changes at node five. The observation window sees it, and its declared partners lock onto the same breath.", de: "Die Referenz ändert sich an Knoten fünf. Das Beobachtungsfenster sieht es, und die deklarierten Partner rasten auf denselben Atem ein.", params: [] },
+  "bench.demo.3": { en: "What the window cannot see stays dark and still. Silence is not an error. It is honest absence.", de: "Was das Fenster nicht sieht, bleibt dunkel und still. Stille ist kein Fehler. Sie ist ehrliche Abwesenheit.", params: [] },
+  "bench.demo.4": { en: "The engine fills the gaps from observations alone. Node eight, reconstructed — reference, observation and reconstruction open side by side.", de: "Die Engine füllt die Lücken allein aus Beobachtungen. Knoten acht, rekonstruiert — Referenz, Beobachtung und Rekonstruktion öffnen sich nebeneinander.", params: [] },
+  "bench.demo.5": { en: "Light never crosses the barrier. The engine is blind to the reference by construction; its only window is the observation.", de: "Licht überquert die Barriere nie. Die Engine ist für die Referenz konstruktionsbedingt blind; ihr einziges Fenster ist die Beobachtung.", params: [] },
+  "bench.demo.6": { en: "Outside the wall, evaluation reads both sides. Exact fractions for distance, accuracy and coverage. No overall score.", de: "Außerhalb der Wand liest die Bewertung beide Seiten. Exakte Brüche für Distanz, Genauigkeit und Abdeckung. Kein Gesamtscore.", params: [] },
+  "bench.demo.7": { en: "A human stays in the loop. The engine marks hypotheses; a person approves or rejects, and a new round begins.", de: "Der Mensch bleibt in der Schleife. Die Engine markiert Hypothesen; ein Mensch gibt frei oder lehnt ab, und eine neue Runde beginnt.", params: [] },
+  "bench.demo.8": { en: "CIRA stops when nothing more is reconstructable. Hypotheses stay marked, nothing is invented, every state is reproducible.", de: "CIRA endet, wenn nichts mehr rekonstruierbar ist. Hypothesen bleiben markiert, nichts wird erfunden, jeder Zustand ist reproduzierbar.", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },
