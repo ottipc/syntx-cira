@@ -458,6 +458,7 @@
 | `organism.shell.orbit` | ui | Orbit | Orbit | interface label: ordered ring of nodes (ADR-0009, LF-09) |
 | `organism.shell.cell` | ui | Tissue | Gewebe | interface label: cells around the nodes (ADR-0009, LF-09) |
 | `organism.shell.hyper` | ui | Focus disc | Fokusscheibe | interface label: hyperbolic disc around the focus (ADR-0009, LF-09) |
+| `bench.living` | ui | Living field (test bench) | Lebendes Feld (Prüfstand) | interface label: View 00 test-bench page outside the eleven views (ADR-0009, DQ-04) |
 | `focus.linked` | SEM-038 | Linked to selection | Mit Auswahl verknüpft | documented relation of the focused item (architecture v2.0.3, 04.4) |
 | `focus.absent` | FOCUS_ABSENT | Selected item is not shown in this view | Ausgewähltes Element ist in dieser Ansicht nicht enthalten | Q.focus set but not present in the view (04.2) |
 | `metric.bar` | RationalBar | {v} on a scale from 0 to 1 | {v} auf einer Skala von 0 bis 1 | accessible name of the optional 0–1 bar; repeats the exact fraction (03.9) |

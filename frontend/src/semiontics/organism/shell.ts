@@ -169,3 +169,18 @@ export function homotopyKeyframes(from: ReadonlyMap<string, P2>, to: ReadonlyMap
 /** True if the homotopy actually moves something (no animation for an unchanged layout). */
 export const moves = (from: ReadonlyMap<string, P2>, to: ReadonlyMap<string, P2>): boolean =>
   [...to].some(([id, q]) => { const p = from.get(id); return p !== undefined && (p.x !== q.x || p.y !== q.y); });
+
+/** View 00 (LF-18): sites of n cells on a row-major grid inside a lobe rectangle, in the order given. */
+export function gridSites(ids: readonly string[], r: Rect): Map<string, P2> {
+  const n = Math.max(1, ids.length), cols = Math.max(1, Math.ceil(Math.sqrt((n * r.w) / r.h))), rows = Math.ceil(n / cols);
+  return new Map(ids.map((id, i) => [id, { x: r.x + ((i % cols) + 0.5) * (r.w / cols), y: r.y + (Math.floor(i / cols) + 0.5) * (r.h / rows) }] as const));
+}
+/** Closed SVG path through polygon points. */
+export const polyD = (p: readonly P2[]): string => (p.length ? `M ${p.map((q) => `${q.x} ${q.y}`).join(" L ")} Z` : "");
+/** Polygon centroid (vertex mean; enough to place a glyph inside a convex cell). */
+export const polyCentre = (p: readonly P2[]): P2 => ({ x: p.reduce((s, q) => s + q.x, 0) / Math.max(1, p.length), y: p.reduce((s, q) => s + q.y, 0) / Math.max(1, p.length) });
+/** Ids evenly on a ring of radius r around c, starting at the top, clockwise in the given order (View 00 inner ring). */
+export const orbitRing = (ids: readonly string[], c: P2, r: number): Map<string, P2> =>
+  new Map(ids.map((id, i) => { const a = (2 * Math.PI * i) / Math.max(1, ids.length) - Math.PI / 2; return [id, { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }] as const; }));
+/** Half-diagonal of a sign area: largest distance from its site to a polygon vertex (area condition, LNP-37). */
+export const polyRadius = (p: readonly P2[], c: P2): number => Math.max(0, ...p.map((q) => Math.hypot(q.x - c.x, q.y - c.y)));

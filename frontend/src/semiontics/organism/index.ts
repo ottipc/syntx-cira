@@ -7,6 +7,7 @@ export * as potential from "./potential";
 export * as membrane from "./membrane";
 export * as zoom from "./zoom";
 export * as shells from "./shell";
-export { homotopyKeyframes, moves, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell } from "./shell";
+export { gridSites, homotopyKeyframes, moves, orbitRing, polyCentre, polyD, polyRadius, powerCells, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell } from "./shell";
+export { membranePx } from "./membrane";
 export * as identity from "./identity";
 export * as organismMath from "./math";

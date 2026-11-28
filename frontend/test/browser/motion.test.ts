@@ -7,7 +7,7 @@ import type { Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MOTION } from "../../src/semiontics/generated/tokens";
 import { EXP, snapshot } from "../helpers/snapshots";
-import { type Env, open, start, stop } from "./harness";
+import { consoleErrors, type Env, open, start, stop } from "./harness";
 
 let env: Env;
 beforeAll(async () => { env = await start(); }, 120000);
@@ -629,3 +629,36 @@ describe("[L7][LF-09] topology shells", () => {
   }, 90000);
 });
 const HOMOTOPY_K = 4;
+
+// L8 (ADR-0009): View 00 test bench in the browser (LF-18, L14, L28, AC-18 parts).
+describe("[L8][LF-18] View 00 test bench", () => {
+  const bench = `/bench/living/${EXP.baseline}?tick=3`;
+  it("[AC-18] own route, only existing endpoints, no rail; three lobes, the wall, the bridge as three separate bands (L28)", async () => {
+    const p = await open(env, bench);
+    const r = await p.evaluate(() => ({
+      rail: document.querySelectorAll(".zone-b").length, lobes: document.querySelectorAll(".bench-lobe").length,
+      wall: document.querySelectorAll('.bench-wall[data-sem="SEM-019"]').length, bands: [...document.querySelectorAll<HTMLElement>(".bench-band")].map((e) => e.dataset.metric),
+      bridgeShapes: document.querySelectorAll(".bench-bridge svg polygon, .bench-bridge svg path, .bench-bridge [data-sum], .bench-bridge [data-delta]").length,
+      membranes: document.querySelectorAll(".bench-membrane, .bench-frame").length, cells: document.querySelectorAll(".bench-cell").length }));
+    const errors = consoleErrors(p);
+    await p.context().close();
+    expect(errors).toEqual([]);
+    expect(env.misses).toEqual([]);
+    expect(r).toMatchObject({ rail: 0, lobes: 3, wall: 1, bands: ["M01", "M05", "M11"], bridgeShapes: 0, membranes: 3 });
+    expect(r.cells).toBeGreaterThan(10);
+  }, 60000);
+  it("[L14] VL3 under FROZEN_TEST: two independent runs give bit-identical pictures", async () => {
+    const shot = async () => {
+      const p = await open(env, bench, { width: 1440, height: 900 }, "no-preference", { initScript: "organism-frozen" });
+      await p.click('input[name="organism-level"][value="VL3"]');
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const png = await p.screenshot({ animations: "disabled", caret: "hide" });
+      const halos = await p.evaluate(() => document.querySelectorAll(".bench-cell .vit-halo").length);
+      await p.context().close();
+      return { png, halos };
+    };
+    const a = await shot(), b = await shot();
+    expect(a.halos).toBeGreaterThan(0);
+    expect(a.png.equals(b.png)).toBe(true);
+  }, 90000);
+});

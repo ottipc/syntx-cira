@@ -2332,6 +2332,11 @@ terms:
   en: Focus disc
   de: Fokusscheibe
   meaning: 'interface label: hyperbolic disc around the focus (ADR-0009, LF-09)'
+- key: bench.living
+  internal: ui
+  en: Living field (test bench)
+  de: Lebendes Feld (Prüfstand)
+  meaning: 'interface label: View 00 test-bench page outside the eleven views (ADR-0009, DQ-04)'
 - key: focus.linked
   internal: SEM-038
   en: Linked to selection

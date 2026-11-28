@@ -455,6 +455,7 @@ export type TermKey =
   | "organism.shell.orbit"
   | "organism.shell.cell"
   | "organism.shell.hyper"
+  | "bench.living"
   | "focus.linked"
   | "focus.absent"
   | "metric.bar"
@@ -938,6 +939,7 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "organism.shell.orbit": { en: "Orbit", de: "Orbit", params: [] },
   "organism.shell.cell": { en: "Tissue", de: "Gewebe", params: [] },
   "organism.shell.hyper": { en: "Focus disc", de: "Fokusscheibe", params: [] },
+  "bench.living": { en: "Living field (test bench)", de: "Lebendes Feld (Prüfstand)", params: [] },
   "focus.linked": { en: "Linked to selection", de: "Mit Auswahl verknüpft", params: [] },
   "focus.absent": { en: "Selected item is not shown in this view", de: "Ausgewähltes Element ist in dieser Ansicht nicht enthalten", params: [] },
   "metric.bar": { en: "{v} on a scale from 0 to 1", de: "{v} auf einer Skala von 0 bis 1", params: ["v"] },

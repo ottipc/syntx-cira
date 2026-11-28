@@ -44,3 +44,20 @@ export function insideContour(p: MembranePlan, q: Pt): boolean {
   const ang = Math.atan2(q.y - p.centroid.y, q.x - p.centroid.x), k = Math.round(((ang + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * p.radii.length) % p.radii.length;
   return Math.hypot(q.x - p.centroid.x, q.y - p.centroid.y) < p.radii[k]!;
 }
+
+/** Membrane in pixel space: the field is evaluated in units of `unit` px (σ, λ are unit-free); returns the plan and the
+ *  contour as an SVG path with its gaps left open. */
+export function membranePx(members: readonly MemberBox[], others: readonly MemberBox[], unit: number, a = 0.3): { plan: MembranePlan; d: string } {
+  const s = (m: MemberBox): MemberBox => ({ ...m, at: { x: m.at.x / unit, y: m.at.y / unit }, r: m.r / unit });
+  const plan = membranePlan(members.map(s), others.map(s), a);
+  if (!plan.draw) return { plan, d: "" };
+  const inGap = (ang: number) => plan.gaps.some(([lo, hi]) => { const w = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const t = w(ang - lo); return t <= w(hi - lo); });
+  let d = "", pen = false;
+  plan.radii.forEach((r, k) => {
+    const ang = (2 * Math.PI * k) / plan.radii.length, x = (plan.centroid.x + r * Math.cos(ang)) * unit, y = (plan.centroid.y + r * Math.sin(ang)) * unit;
+    if (inGap(ang)) { pen = false; return; }
+    d += `${pen ? "L" : "M"} ${x} ${y} `; pen = true;
+  });
+  return { plan, d: plan.gaps.length ? d.trim() : `${d.trim()} Z` };
+}
