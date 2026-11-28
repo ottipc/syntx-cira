@@ -4,6 +4,7 @@
 // The frame-budget window and the modal/quarantine observer run only while the level carries continuous motion
 // (VL2/VL3); at the default VL1 the organism adds no observer and no sampler.
 import { useEffect, useMemo, useState } from "react";
+import { useVitalSync } from "./useVitalSync";
 import {
   BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, hasContinuousMotion, minLevel, p95,
   useReducedMotion, type Level, type OrganismValue,
@@ -55,6 +56,7 @@ export function useOrganismRoot(): { value: OrganismValue; attrs: { "data-organi
 
   const clock = clockState({ test, reduced, paused, hidden, modal: env.modal, quarantine: env.quarantine });
   const level = effectiveLevel(requested, ceiling, clock);
+  useVitalSync(level, clock);
   const value = useMemo<OrganismValue>(() => ({ clock, level, requested, ceiling, paused, setPaused, setLevel }),
     [clock, level, requested, ceiling, paused]);
   return { value, attrs: { "data-organism-clock": clock, "data-organism-level": level } };

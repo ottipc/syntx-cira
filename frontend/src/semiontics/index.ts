@@ -31,4 +31,7 @@ export { RationalBar } from "./primitives/RationalBar";
 export {
   BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, EXPERIMENTAL_LEVELS, hasContinuousMotion, LEVEL_CAPS, LEVELS,
   minLevel, ORGANISM_DEFAULT, OrganismContext, p95, useOrganism, type ClockState, type Level, type OrganismValue,
+  haloPlan, homeostasisTarget, MASTER_PERIOD_MS, nearestGap, vitalOf, type Box,
 } from "./organism";
+export { semAttrs } from "./primitives/_util";
+export type { VClass } from "./generated/sem";

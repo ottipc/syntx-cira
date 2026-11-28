@@ -532,3 +532,45 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .organism-controls > .btn { align-self: flex-start; }
 .organism-level { display: flex; align-items: center; gap: var(--space-8); color: var(--ink-1); }
 .shell:not([data-organism-clock="RUNNING"]) .ambient * { animation-play-state: paused; }
+/* LF-12 halo (SK-04, MOT20; ADR-0009): only while signs breathe (VL3). A hairline ring outside the carrier's border box —
+   the content area never changes (AC-12). Achromatic, centric, no travelling waves (R-X1–R-X4). Scale and luminance share
+   the master period; the shell aligns them to Ψ(τ). Event priority folds the ring in (80 ms); MOT26 breathes it in again. */
+:root {
+  --vit-ring: 1px;
+  --vit-ring-svg: 2px;
+  /* runtime values written per carrier by the shell (halo plan); these are the pre-measurement defaults */
+  --vit-sx: 1;
+  --vit-sy: 1;
+  --vit-bt: 0px;
+  --vit-br: 0px;
+  --vit-bb: 0px;
+  --vit-bl: 0px;
+}
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:not(svg *) { position: relative; isolation: isolate; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:not(svg *)::before { content: ""; position: absolute; z-index: -1;
+  inset: calc(-1 * var(--vit-bt)) calc(-1 * var(--vit-br)) calc(-1 * var(--vit-bb)) calc(-1 * var(--vit-bl));
+  pointer-events: none; border-radius: inherit; background: transparent;
+  box-shadow: 0 0 0 var(--vit-ring) var(--ink-2); opacity: var(--vital-halo-alpha); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]::before, .shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo {
+  scale: 1; transition: scale var(--motion-decor-yield) ease-out;
+  animation: vital-scale var(--motion-brand-breath) ease-in-out infinite, vital-lum var(--motion-brand-breath) ease-in-out infinite; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo { fill: none; stroke: var(--ink-2); stroke-width: var(--vit-ring-svg);
+  opacity: var(--vital-halo-alpha); transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.zone-c [data-vit] > .vit-halo { display: none; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo { display: inline; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-room="0"]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-room="0"] > .vit-halo { display: none; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:is([data-vit-hold], [data-vit-shift])::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:is([data-vit-hold], [data-vit-shift]) > .vit-halo {
+  scale: calc(1 / var(--vit-sx, 1)) calc(1 / var(--vit-sy, 1)); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-hold]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-hold] > .vit-halo { transition-duration: var(--motion-hover); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-shift]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-shift] > .vit-halo { transition-duration: 0s; }
+.shell:not([data-organism-clock="RUNNING"]) .zone-c [data-vit]::before, .shell:not([data-organism-clock="RUNNING"]) .zone-c [data-vit] > .vit-halo {
+  animation-play-state: paused; }
+.shell[data-organism-clock="FROZEN_TEST"] .zone-c [data-vit]::before, .shell[data-organism-clock="FROZEN_TEST"] .zone-c [data-vit] > .vit-halo,
+.shell[data-organism-clock="STATIC_REDUCED"] .zone-c [data-vit]::before, .shell[data-organism-clock="STATIC_REDUCED"] .zone-c [data-vit] > .vit-halo {
+  animation: none; }
+@keyframes vital-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--vit-sx, 1), var(--vit-sy, 1)); } }
+@keyframes vital-lum { 0%, 100% { opacity: var(--vital-halo-alpha); } 50% { opacity: calc(var(--vital-halo-alpha) + var(--vital-lum-delta)); } }

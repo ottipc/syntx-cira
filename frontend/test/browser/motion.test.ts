@@ -418,3 +418,95 @@ describe("[L3][LF-03][LNP-21] organism clock", () => {
     expect(r).toMatchObject({ clock: "STATIC_REDUCED", level: "VL0", running: 0 });
   }, 60000);
 });
+
+// L4 (ADR-0009): living signs in the running app (LF-12, SK-04, AC-12, LNP-28). VL1 is today's GUI; signs breathe at VL3.
+describe("[L4][LF-12][SK-04] halo", () => {
+  const VIEWS11 = ["SYSTEM_FIELD_OVERVIEW", "TOPOLOGY_GRAPH", "TEMPORAL_STATE_EXPLORER", "OBSERVATION_INSPECTOR", "FORWARD_SWEEP_INSPECTOR",
+    "INVERSE_SWEEP_INSPECTOR", "STRUCTURAL_GAP_INSPECTOR", "ARCHITECTURAL_CLOSURE_INSPECTOR", "STRUCTURAL_METRICS", "SCENARIO_COMPARISON", "EVENT_TIMELINE"];
+  const level = async (p: Page, l: string) => {
+    await p.click('[data-term="action.control"]');
+    await p.click(`input[name="organism-level"][value="${l}"]`);
+    await p.click('[data-term="action.control"]');
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  };
+  const geometry = (p: Page) => p.evaluate(() => [...document.querySelectorAll(".zone-c-content *")].map((e) => {
+    const r = e.getBoundingClientRect(); return `${e.tagName}:${r.x.toFixed(2)},${r.y.toFixed(2)},${r.width.toFixed(2)},${r.height.toFixed(2)}`; }));
+
+  it("[L11 ext] at VL1 the pseudo slot of every living carrier is free in all eleven views, and no halo animation runs", async () => {
+    const taken: string[] = [];
+    for (const v of VIEWS11) {
+      const p = await open(env, url(v));
+      const r = await p.evaluate(() => ({
+        hosts: document.querySelectorAll(".zone-c [data-vit]").length,
+        taken: [...document.querySelectorAll<HTMLElement>(".zone-c [data-vit]")].filter((e) => getComputedStyle(e, "::before").content !== "none")
+          .map((e) => `${e.dataset.sem}.${e.className}`),
+        vital: document.getAnimations().filter((a) => /^vital-/.test((a as CSSAnimation).animationName ?? "")).length }));
+      await p.context().close();
+      taken.push(...r.taken.map((t) => `${v}: ${t}`));
+      expect(r.vital, v).toBe(0);
+    }
+    expect(taken).toEqual([]);
+  }, 180000);
+
+  it("[AC-12] VL3: layout of Zone C is unchanged and the content area of every living carrier is bit-identical over the phases 0, π/2, π, 3π/2", async () => {
+    const p = await open(env, url("TEMPORAL_STATE_EXPLORER"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    const g1 = await geometry(p);
+    await level(p, "VL3");
+    const g3 = await geometry(p);
+    expect(g3).toEqual(g1);
+    const hosts = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>(".zone-c [data-vit]:not(svg *)")].filter((e) => e.dataset.vitRoom === "1" && !e.querySelector("[data-vit]"))
+      // the content area: whole pixels strictly inside the border box (the ring lies outside it)
+      .slice(0, 8).map((e) => { const r = e.getBoundingClientRect(), x = Math.ceil(r.left), y = Math.ceil(r.top);
+        return { x, y, w: Math.floor(r.right) - x, h: Math.floor(r.bottom) - y }; }));
+    expect(hosts.length).toBeGreaterThan(3);
+    const shots: Buffer[][] = [];
+    for (const q of [0, 0.25, 0.5, 0.75]) {
+      await p.evaluate((q) => { for (const a of document.getAnimations()) if (/^vital-/.test((a as CSSAnimation).animationName ?? "")) { a.pause(); a.currentTime = q * 14000; } }, q);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      shots.push(await Promise.all(hosts.map((b) => p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h } }))));
+    }
+    const ring = await p.evaluate(() => { const e = [...document.querySelectorAll<HTMLElement>(".zone-c [data-vit]")].find((x) => x.dataset.vitRoom === "1")!;
+      return { shadow: getComputedStyle(e, "::before").boxShadow, sx: Number(e.style.getPropertyValue("--vit-sx")) }; });
+    await p.context().close();
+    for (let i = 1; i < shots.length; i++) for (let k = 0; k < hosts.length; k++) expect(shots[i]![k]!.equals(shots[0]![k]!), `host ${k} phase ${i}`).toBe(true);
+    expect(ring.shadow).not.toBe("none");
+    expect(ring.sx).toBeGreaterThanOrEqual(1);
+  }, 90000);
+
+  it("[LF-03 #3] VL3: every halo animation runs on the master period, aligned to one phase; pause stops all of them; VL1 removes them", async () => {
+    const p = await open(env, url("TEMPORAL_STATE_EXPLORER"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    await level(p, "VL3");
+    await p.waitForTimeout(300);
+    const read = () => p.evaluate(() => document.getAnimations().filter((a) => /^vital-/.test((a as CSSAnimation).animationName ?? ""))
+      .map((a) => ({ d: Number(a.effect?.getTiming().duration), ph: (Number(a.currentTime) % 14000 + 14000) % 14000, s: a.playState })));
+    const run = await read();
+    await p.click('[data-term="action.control"]');
+    await p.click('[data-term="organism.pause"]');
+    const paused = await read();
+    await p.click('[data-term="organism.pause"]');
+    await p.click(`input[name="organism-level"][value="VL1"]`);
+    const off = await read();
+    await p.context().close();
+    expect(run.length).toBeGreaterThan(4);
+    for (const a of run) { expect(a.d).toBe(14000); expect(a.s).toBe("running"); }
+    const ph = run.map((a) => a.ph), spread = Math.max(...ph) - Math.min(...ph);
+    expect(Math.min(spread, 14000 - spread), "one shared phase (ψ = 0 before L5)").toBeLessThan(50);
+    expect(paused.every((a) => a.s === "paused")).toBe(true);
+    expect(off).toEqual([]);
+  }, 90000);
+
+  it("[LNP-28] VL3: during the tick commit (event band) the halos of the committing carriers fold in, and come back afterwards", async () => {
+    const p = await open(env, url("TEMPORAL_STATE_EXPLORER"), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+    await level(p, "VL3");
+    const r = await p.evaluate(async () => {
+      const held: number[] = [];
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      for (let f = 0; f < 60; f++) { await new Promise((res) => requestAnimationFrame(res)); held.push(document.querySelectorAll("[data-vit-hold]").length); }
+      await new Promise((res) => setTimeout(res, 600));
+      return { peak: Math.max(...held), after: document.querySelectorAll("[data-vit-hold]").length };
+    });
+    await p.context().close();
+    expect(r.peak).toBeGreaterThan(0);
+    expect(r.after).toBe(0);
+  }, 90000);
+});
