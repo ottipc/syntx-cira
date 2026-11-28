@@ -26,3 +26,4 @@ Grundlage: `docs/architecture/living-nsfe/…_v1.2.0_FROZEN.md`, Freeze-Vermerk 
 |---|---|---|
 | L0 | 2026-11-28 | Architektur v1.2.0 FROZEN, Freeze-Vermerk und dieses ADR ins Repository; keine Codeänderung |
 | L1 | 2026-11-28 | Register v1.2.0: Vitalitätsklassen und Vitalkanäle je SEM (11.4), SEM-039 Mitatmung, SEM-040 Entscheidungssiegel, DEC-09, Tokengruppen band/vital/phase/potential/silence/membrane/homotopy, `perception_origin`; `network.pulse` 9 s → 14 s (DQ-03); Generator prüft L1/L11/L12/L17/L19/L20, LNP-01, 22.4, AC-17; Korrektur IC-25 |
+| L2 | 2026-11-28 | Orakel vor dem Kern: `semiontics/organism/math.ts` (Kreismetrik, goldene Spreizung und Kapazität, geschlossene Kuramoto-Lösung, kritische Dämpfung, ρ_κ, Biegung, Membranfunktion mit Invariante und Flächenbedingung); `test/organism/oracle.test.ts` reproduziert K1, K2, K3, K4, K5, C1, C2, C3 aus Kap. 24 |
