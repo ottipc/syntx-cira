@@ -82,3 +82,4 @@
 - Owner IMPLEMENTATION GO für Living NSFE v1.2.0 FROZEN; Branch `feature/living-nsfe` ab `4e08ec7`.
 - Wiedereinstieg nach E-11: STATUS (Gate 05 bestanden, 1027 Tests), NEXT, `make resume`.
 - L0: Architektur v1.2.0 (Prüfsumme e5f2b132…), Freeze-Vermerk, ADR-0009 (Registry) ins Repository. Keine Codeänderung.
+- L1: Register + Generator (REQ LF-02, LF-12, L1, L11, L12, L17, L19, L20, LNP-01, AC-17). Registertest `test/organism/register.test.ts` (13). Erster Verify: 2 rot (U18 Netzpuls 9000, TX23 DEC-Liste) → F2 IC-25, Erwartungen an v1.2.0 angeglichen, keine Lockerung. Zweiter Verify: Backend, Lints, trace_check grün; Frontend 793/793, 0 übersprungen; nur Drift der generierten Dateien (vor Commit erwartet).

@@ -97,7 +97,7 @@
   --motion-quarantine: 0ms;
   --motion-drawer: 160ms;
   --motion-stage: 200ms;
-  --motion-network-pulse: 9000ms;
+  --motion-network-pulse: 14000ms;
   --motion-hover: 80ms;
   --motion-focus: 120ms;
   --motion-scrub: 140ms;
@@ -202,6 +202,27 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-linear: linear;
   --ease-sine: ease-in-out;
+  --vital-amp-max: 0.04;
+  --vital-halo-alpha: 0.1;
+  --vital-lum-delta: 0.03;
+  --vital-gap-min: 3;
+  --vital-h-focus: 0.6;
+  --vital-h-path: 0.25;
+  --vital-class-V1: 0.35;
+  --vital-class-V2: 0.7;
+  --vital-class-V3: 1.0;
+  --phase-min-deg: 30;
+  --phase-k-lock: 3.0;
+  --phase-lock-eps: 0.05;
+  --potential-focus-max: 8;
+  --potential-iterations: 300;
+  --potential-d-min: 48;
+  --silence-margin: 8;
+  --membrane-gap-deg: 18;
+  --membrane-sigma: 0.75;
+  --membrane-lambda: 1.1;
+  --homotopy-duration: 700;
+  --homotopy-k-mov: 4;
 }
 html[data-profile='projector'] { --col-surface-void: #000000; --col-surface-field: #04070A; --col-surface-panel: #111A22; --col-border-hairline: #2A3A4B; --col-border-strong: #546D86; --col-attn-tint-actual: #08161E; --col-attn-tint-observed: #18140A; --col-attn-tint-reconstructed: #121020; --pattern-open-hatch-opacity: 0.18; --pattern-outside-crosshatch-opacity: 0.16; }
 [data-mode='presentation'] {

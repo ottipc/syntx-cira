@@ -25,3 +25,4 @@ Grundlage: `docs/architecture/living-nsfe/…_v1.2.0_FROZEN.md`, Freeze-Vermerk 
 | Einheit | Datum | Inhalt |
 |---|---|---|
 | L0 | 2026-11-28 | Architektur v1.2.0 FROZEN, Freeze-Vermerk und dieses ADR ins Repository; keine Codeänderung |
+| L1 | 2026-11-28 | Register v1.2.0: Vitalitätsklassen und Vitalkanäle je SEM (11.4), SEM-039 Mitatmung, SEM-040 Entscheidungssiegel, DEC-09, Tokengruppen band/vital/phase/potential/silence/membrane/homotopy, `perception_origin`; `network.pulse` 9 s → 14 s (DQ-03); Generator prüft L1/L11/L12/L17/L19/L20, LNP-01, 22.4, AC-17; Korrektur IC-25 |

@@ -2267,6 +2267,16 @@ terms:
   en: Focus
   de: Fokus
   meaning: ''
+- key: organism.coresp
+  internal: SEM-039
+  en: Breathes with its declared coupling
+  de: Atmet mit seiner deklarierten Kopplung
+  meaning: 'shared breath phase of a declared coupling component (ADR-0009, LNP-18)'
+- key: organism.seal
+  internal: SEM-040
+  en: Decision seal
+  de: Entscheidungssiegel
+  meaning: 'human approval or rejection recorded as AuthorityRecord (ADR-0009, LNP-39)'
 - key: focus.linked
   internal: SEM-038
   en: Linked to selection

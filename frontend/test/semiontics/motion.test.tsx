@@ -9,7 +9,8 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("[U18] motion tokens (05.2 M0/M1)", () => {
   it("durations of the harmonic scale; everything touching data ≤ 200 ms and a multiple of 20 ms", () => {
     expect(MOTION).toMatchObject({ 0: 0, hover: 80, focus: 120, scrub: 140, drawer: 160, carry: 160, tick: 180, stage: 200, loading: 100,
-      quarantine: 0, network_pulse: 9000, brand_breath: 14000, ambient_drift: 36000, decor_yield: 480 });
+      quarantine: 0, network_pulse: 14000, brand_breath: 14000,  // IC-25: v1.2.0 master period (ADR-0009)
+      ambient_drift: 36000, decor_yield: 480 });
     for (const k of ["hover", "focus", "scrub", "drawer", "carry", "tick", "stage"] as const) {
       expect(MOTION[k]).toBeLessThanOrEqual(200);
       expect(MOTION[k] % 20).toBe(0);

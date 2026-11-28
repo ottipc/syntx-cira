@@ -42,6 +42,8 @@
 | SEM-036 | Presentation frame | frame | `border.strong` | — | — | Session.mode_presentation | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | PresentationFrame | `mode.presentation` | no change of meaning |
 | SEM-037 | Coupling line | line | `space.reconstructed` | — | — | CouplingStatus=EFFECTIVE/POSSIBLE/UNKNOWN_OPEN | 2, 5, 6, 8 | RelationEdgePath | `cpl` | coupling status, separate from topology relation type (GK-04, ADR-0005) |
 | SEM-038 | Linked to selection | outline-offset-solid | `ink.secondary` | — | — | Focus.resonant | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | ResonanceMark | `focus.linked` | never a similarity, never a value agreement; only documented relations of the focused item (04.4) |
+| SEM-039 | Co-respiration | co-phase | `ink.secondary` | — | — | Organism.co_respiration | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | Halo | `organism.coresp` | never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18) |
+| SEM-040 | Decision seal | seal square solid | `ink.primary` | — | — | AuthorityRecord.decision | 8 | DecisionSeal | `organism.seal` | never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2) |
 
 ## Decoration (no sign)
 
@@ -57,3 +59,4 @@
 | DEC-06 | emblem axes | zone C, reserve ground only | three vertical lines at the ring centre and both outer-ring tangents, brand.core at decor.axis.alpha | none — compositional geometry derived from the emblem |
 | DEC-07 | vignette | zone C, centred on the anchor | radial darkening toward the edges (void), static | none |
 | DEC-08 | emblem light | zone C, inside the reserve column | radial brand.core glow (decor.light.alpha → 0 within decor.light.radius × R); breathes with DEC-04; dims while a focus scope is active | none — the single light source of the workspace; never changes with data |
+| DEC-09 | morphogenetic ground | view 00 only (living field overview), layer L0 | static Gray-Scott texture generated once at build time from a fixed seed (< 120 KiB); breathes only by transform with the master period | none — never encodes data (ADR-0009, DQ-12) |

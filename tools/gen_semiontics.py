@@ -286,7 +286,9 @@ def gen_tokens_css(tok: dict[str, Any]) -> str:
         L.append(f"  {cssvar('z.' + k)}: {v};")
     for k, v in tok["zone"].items():
         L.append(f"  {cssvar('zone.' + k)}: {v}px;")
-    for group, prefix, unit in (("component", "cmp", "px"), ("decor", "decor", ""), ("comp", "comp", ""), ("light", "light", "px"), ("depth", "depth", ""), ("easing", "ease", "")):
+    for group, prefix, unit in (("component", "cmp", "px"), ("decor", "decor", ""), ("comp", "comp", ""), ("light", "light", "px"), ("depth", "depth", ""), ("easing", "ease", ""),
+                                ("vital", "vital", ""), ("phase", "phase", ""), ("potential", "potential", ""), ("silence", "silence", ""),
+                                ("membrane", "membrane", ""), ("homotopy", "homotopy", "")):
         for k, v in tok.get(group, {}).items():
             L.append(f"  {cssvar(prefix + '.' + k)}: {v}{'' if k.endswith('alpha') else unit};")
     L.append("}")
@@ -373,6 +375,19 @@ def gen_sem_ts(doc: dict[str, Any], enums: dict[str, list[str]]) -> str:
     for k, v in sorted(prim.items()):
         L.append(f"  {ts_str(k)}: [{', '.join(ts_str(x) for x in v)}],")
     L.append("};\n")
+    # organismic register (ADR-0009, LF-02, LF-12): vitality class per SEM (or per bound value) and its vital channels
+    L.append('export type VClass = "V0" | "V1" | "V2" | "V3" | "VX";')
+    L.append("export const VITALITY: Readonly<Record<SemId, VClass | Readonly<Record<string, VClass>>>> = {")
+    for s in sems:
+        v = s["vitality"]
+        L.append(f"  {ts_str(s['id'])}: " + (ts_str(v) if isinstance(v, str) else "{ " + ", ".join(f"{k}: {ts_str(x)}" for k, x in v.items()) + " }") + ",")
+    L.append("};\n")
+    L.append("export const VITAL_CHANNELS: Readonly<Record<SemId, readonly string[]>> = {")
+    for s in sems:
+        L.append(f"  {ts_str(s['id'])}: [{', '.join(ts_str(c) for c in s['vital_channels'])}],")
+    L.append("};\n")
+    ev = next((s.get("endpoint_vitality") for s in sems if s.get("endpoint_vitality")), {})
+    L.append("export const COUPLING_VITALITY: Readonly<Record<string, VClass>> = {" + ", ".join(f"{k}: {ts_str(x)}" for k, x in ev.items()) + "};\n")
     L.append("export const CANONICAL_GLYPH_TEST = " + ts_str("><≈→↔⊕⊖⊗⊘∆∇∑∂Σ") + ";")
     return "\n".join(L) + "\n"
 
@@ -477,7 +492,61 @@ def check(doc: dict[str, Any], terms: dict[str, Any], enums: dict[str, list[str]
                 if p not in x.get("params", []):
                     errs.append(f"terms: {x['key']} uses undeclared parameter {p}")
     _, cerr = color_report(doc["tokens"])
-    return errs + cerr + deco_errs
+    return errs + cerr + deco_errs + organism_check(doc)
+
+
+def organism_check(doc: dict[str, Any]) -> list[str]:
+    """ADR-0009 register laws: L11/L12 (register part), L17 (halo contrast proof), L19, L20, LNP-01 bands, AC-17 origins."""
+    tok, errs = doc["tokens"], []
+    if "vital" not in tok:
+        return errs
+    vital_set = {"halo_scale", "halo_luminance", "membrane_threshold", "shadow_length"}
+    origins = {"SYNTHETIC", "FIXTURE", "ENGINE", "IMPORTED", "ILLUSTRATIVE"}
+    by = {s["id"]: s for s in doc["sems"]}
+    for s in doc["sems"]:
+        v, ch = s["vitality"], s["vital_channels"]
+        cls = [v] if isinstance(v, str) else list(v.values())
+        if any(c not in ("V0", "V1", "V2", "V3", "VX") for c in cls):
+            errs.append(f"L1: {s['id']} has an unknown vitality class")
+        if set(ch) - vital_set:
+            errs.append(f"L11: {s['id']} uses non-vital channels {sorted(set(ch) - vital_set)}")
+        if all(c in ("V0", "VX") for c in cls) and ch:
+            errs.append(f"L12: {s['id']} is silent or fixed but has vital channels")
+        if str(s["channels"]["color"]).startswith("open.") and cls != ["V0"]:
+            errs.append(f"L12: absence carrier {s['id']} must be V0")
+        if not isinstance(v, str) and set(v) & origins:
+            errs.append(f"L19: {s['id']} vitality keyed by data origin")
+    if by.get("SEM-010", {}).get("vitality") != by.get("SEM-011", {}).get("vitality"):
+        errs.append("L20: satisfied and violated signs differ in vitality")
+    band, of = tok["band"], tok["band_of"]
+    for k, ms in tok["motion"].items():
+        b = of.get(k)
+        if b is None:
+            errs.append(f"LNP-01: motion token {k} not classified")
+        elif b == "E" and not band["event_min_ms"] <= ms <= band["event_max_ms"]:
+            errs.append(f"LNP-01: {k} = {ms} ms outside band E")
+        elif b == "R" and not band["resp_min_hz"] <= 1000 / ms <= band["resp_max_hz"]:
+            errs.append(f"LNP-01: {k} = {ms} ms outside band R")
+        elif b == "DECOR" and not 1000 / ms < band["resp_min_hz"]:
+            errs.append(f"LNP-01: {k} decor drift faster than band R")
+        elif b == "ZERO" and ms != 0:
+            errs.append(f"LNP-01: {k} must be 0 ms")
+    if float(tok["vital"]["amp.max"]) > 0.04:
+        errs.append("22.4: vital amplitude above the frozen 4 % band")
+    # L17: halo ink at its maximum alpha under any text never drops text below the minimum
+    col, rules = resolve(tok), tok["contrast_rules"]
+    a = float(tok["vital"]["halo.alpha"]) + float(tok["vital"]["lum.delta"])
+    for surf in ("surface.field", "surface.panel"):
+        g = _mix(col["ink.secondary"], col[surf], a)
+        for t in rules["text_tokens"]:
+            if contrast(col[t], g) < rules["text_min"]:
+                errs.append(f"L17: {t} on halo over {surf} = {contrast(col[t], g):.2f}")
+    po = doc.get("perception_origin", {})
+    for grp in ("vital", "phase", "potential", "silence", "membrane", "homotopy"):
+        for k in tok[grp]:
+            if not str(po.get(f"{grp}.{k}", "")).strip():
+                errs.append(f"AC-17: parameter {grp}.{k} without origin")
+    return errs
 
 
 def generate() -> dict[Path, str]:
@@ -497,7 +566,8 @@ def generate() -> dict[Path, str]:
         ROOT / "frontend/src/semiontics/generated/sem.ts": gen_sem_ts(doc, enums),
         ROOT / "frontend/src/semiontics/generated/tokens.ts": HEADER + "\n".join(
             f"export const {g.upper()} = {json.dumps({k.replace('.', '_'): v for k, v in doc['tokens'][g].items()}, sort_keys=True)} as const;"
-            for g in ("graph", "zone", "z", "motion", "component", "decor", "comp", "light", "depth", "easing") if g in doc["tokens"]) + "\n",
+            for g in ("graph", "zone", "z", "motion", "component", "decor", "comp", "light", "depth", "easing",
+                      "band", "vital", "phase", "potential", "silence", "membrane", "homotopy") if g in doc["tokens"]) + "\n",
         ROOT / "frontend/src/language/generated/terms.ts": gen_terms_ts(terms, enums, classified),
         ROOT / "frontend/test/generated/sem-cases.json": json.dumps(cases, ensure_ascii=False, indent=1) + "\n",
         ROOT / "docs/gui/semiontic-register.md": docs_register(doc),
