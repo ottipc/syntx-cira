@@ -662,3 +662,45 @@ describe("[L8][LF-18] View 00 test bench", () => {
     expect(a.png.equals(b.png)).toBe(true);
   }, 90000);
 });
+
+// L9 (ADR-0009): VL3 is experimental and opt-in; metabolism and budgets (LF-16, AC-16, 14.10).
+describe("[L9][LF-16] metabolism", () => {
+  const toVL3 = async (p: Page) => {
+    await p.click('[data-term="action.control"]');
+    await p.click('input[name="organism-level"][value="VL3"]');
+    await p.click('[data-term="action.control"]');
+  };
+  it("[SK-01] the app opens at VL1 in every view; VL3 is only reached by choice", async () => {
+    const p = await open(env, url("TEMPORAL_STATE_EXPLORER"));
+    const r = await p.evaluate(() => document.querySelector<HTMLElement>(".shell")!.dataset.organismLevel);
+    await p.context().close();
+    expect(r).toBe("VL1");
+  }, 60000);
+  it("[AC-16] software renderer: an exceeded frame budget lowers VL3 to VL1 within the window, without losing information", async () => {
+    const p = await open(env, url("TEMPORAL_STATE_EXPLORER"), { width: 1440, height: 900 }, "no-preference", { initScript: "slow-frames" });
+    const text0 = await p.evaluate(() => document.querySelector(".zone-c-content")!.textContent);
+    await toVL3(p);
+    await p.waitForFunction(() => document.querySelector<HTMLElement>(".shell")!.dataset.organismLevel === "VL1", undefined, { timeout: 30000 });
+    const r = await p.evaluate(() => ({ text: document.querySelector(".zone-c-content")!.textContent,
+      vital: document.getAnimations().filter((a) => /^vital-/.test((a as CSSAnimation).animationName ?? "")).length }));
+    await p.context().close();
+    expect(r.text).toBe(text0);
+    expect(r.vital).toBe(0);
+  }, 90000);
+  it("[14.10] VL3: at most N_anim = 96 continuously animated layers, only compositor properties", async () => {
+    for (const v of ["TEMPORAL_STATE_EXPLORER", "TOPOLOGY_GRAPH", "STRUCTURAL_METRICS"]) {
+      const p = await open(env, url(v), { width: 1440, height: 900 }, "no-preference", { initScript: "steady-frames" });
+      await toVL3(p);
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => {
+        const inf = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity && /^vital-/.test((a as CSSAnimation).animationName ?? ""));
+        const layers = new Set(inf.map((a) => { const e = a.effect as KeyframeEffect; return `${(e.target as Element).tagName}#${[...document.querySelectorAll("*")].indexOf(e.target as Element)}${e.pseudoElement ?? ""}`; }));
+        const props = new Set(inf.flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !["offset", "easing", "composite", "computedOffset"].includes(x)))));
+        return { layers: layers.size, props: [...props].sort() };
+      });
+      await p.context().close();
+      expect(r.layers, v).toBeLessThanOrEqual(96);
+      expect(r.props, v).toEqual(["opacity", "transform"]);
+    }
+  }, 120000);
+});
