@@ -1,6 +1,6 @@
 # ADR-0010 — Organismische Bewegungsgrammatik (Living NSFE Addendum v1.3)
 
-Status: angenommen (Owner Architecture Evolution GO + Full Implementation GO, 2026-11-28; GPT bestätigt)
+Status: ACCEPTED · Owner Architecture Evolution GO + Full Implementation GO, 2026-11-28; GPT bestätigt
 Branch: `review/lnsfe-organism` (ab `lnsfe-visual-cp7`; CP7 bleibt erhalten). Freeze v1.2.0, Addendum v1.2.1, `main`,
 Deployment und System unverändert.
 
