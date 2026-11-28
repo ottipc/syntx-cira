@@ -1,5 +1,9 @@
 # NEXT
 
+## Visuelle Manifestation M1 (Branch `review/lnsfe-visual`, Addendum v1.2.1)
+
+Beschlüsse D1–D9: `docs/architecture/living-nsfe/ADDENDUM_v1.2.1_Kalibrierung.md`. Stand: Addendum erstellt, Implementation GO ausstehend.
+
 ## Organismische GUI (Branch `feature/living-nsfe`, ADR-0009)
 
 Architektur Living NSFE v1.2.0 FROZEN (`docs/architecture/living-nsfe/`), Owner IMPLEMENTATION GO 2026-11-28.
