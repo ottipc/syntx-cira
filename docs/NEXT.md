@@ -2,7 +2,7 @@
 
 ## Organismische Bewegungsgrammatik (Branch `review/lnsfe-organism`, Addendum v1.3, ADR-0010)
 
-Stand: **O1 erledigt** (G1–G13, Lupe v1.3, Demo 80 s mit Sprechtext v1.3; Gate `lnsfe-organism-cp8`). Offen: Endwerte der Lupe v1.3, Leistung auf Präsentationshardware (Governor 05.6.3), Grammatik über View 00 hinaus (bisher nur G13-Aufladung in allen Sichten).
+Stand: **O1–O2 erledigt** (O2: Addendum v1.3.1, Harmonie, Zeitstrom G14; Gate `lnsfe-organism-cp9`; CP8 als Tag erhalten). Offen: Endwerte der Lupe v1.3, Leistung auf Präsentationshardware (Governor 05.6.3), Grammatik über View 00 hinaus (bisher nur G13-Aufladung in allen Sichten).
 
 ## Visuelle Manifestation M1 (Branch `review/lnsfe-visual`, Addendum v1.2.1)
 

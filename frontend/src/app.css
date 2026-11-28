@@ -780,7 +780,7 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
    Every carrier stays within D3 (A ≤ A_max, luminance ±lum_delta, 14 s); intensity comes from the superposition of
    phase-lagged shells and from coherence, not from amplitude (3.2). */
 .living-bench .bench-skin-glow { --aura-k: 0.25; }
-.living-bench .bench-skin-glow.aura { fill: none; filter: url(#bh-soft); }
+.living-bench .bench-skin-glow.aura { filter: none; }
 .living-bench .bench-skin-glow.aura.s0 { --aura-k: 0.5; stroke-width: 22; stroke-opacity: 0.24; transform-origin: 50% 50%; }
 .living-bench .bench-skin-glow.aura.s1 { --aura-k: 0.75; stroke-width: 46; stroke-opacity: 0.13; transform-origin: 47% 53%; }
 .living-bench .bench-skin-glow.aura.s2 { --aura-k: 1; stroke-width: 82; stroke-opacity: 0.075; transform-origin: 53% 47%; }
@@ -907,11 +907,11 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 /* G13 resonance: the addressed element charges, the rest dims, impulse to the heart and back to the partners (1.75 s) */
 .og-res-line { fill: none; stroke: var(--ink-1); stroke-opacity: 0.28; stroke-width: 1; stroke-dasharray: 3 4; }
 .og-res-pulse { fill: none; stroke: var(--ink-1); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 4 96; filter: url(#bh-glow); animation: vital-impulse 1.75s linear infinite; }
-.bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-cell:not(:hover), .bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-field:not(:hover) { opacity: 0.6; }
-.living-bench .bench-cell:hover > .vit-halo, .living-bench .bench-cell[data-focus-state="focused"] > .vit-halo { stroke-width: 3; stroke-opacity: 1; animation-duration: 1.75s; }
-.living-bench .bench-field:hover > .vit-halo { stroke-width: 3; stroke-opacity: 1; animation-duration: 1.75s; }
+.bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-cell:not(:hover), .bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-field:not(:hover) { opacity: 0.85; }
+.living-bench .bench-cell:hover > .vit-halo, .living-bench .bench-cell[data-focus-state="focused"] > .vit-halo { stroke-width: 3; stroke-opacity: 1; }
+.living-bench .bench-field:hover > .vit-halo { stroke-width: 3; stroke-opacity: 1; }
 .living-bench .bench-field:hover circle.body { stroke-width: 2.6; stroke-opacity: 1; }
-.bench-canvas:has(.bench-cell:hover, .bench-field:hover, .bench-cell[data-focus-state="focused"]) .og-beat { animation-duration: 3.5s; }
+/* (v1.3.1) the heart answers an address with an extra resonance corona — its own beat never changes tempo (no phase jump) */
 /* demo couplings: 7 the heart holds its beat (a human decides); 8 the orbits come to rest */
 .living-bench[data-demo-step="7"] .og-beat, .living-bench[data-demo-step="7"] .og-pulse { animation-play-state: paused; }
 .living-bench[data-demo-step="8"] :is(.og-rot, .og-depth-dot, .og-glyph) { animation-play-state: paused; }
@@ -919,7 +919,7 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
 .shell:not([data-organism-clock="RUNNING"]) .living-bench * { animation-play-state: paused !important; }
 .shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench * { animation: none !important; }
 /* v1.3 G13 across the application (VL3): an addressed carrier charges — its halo pulses at 1.75 s (harmonic) */
-.shell[data-organism-level="VL3"] .zone-c [data-vit]:hover::before, .shell[data-organism-level="VL3"] .zone-c [data-vit]:hover > .vit-halo { animation-duration: 1.75s; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:hover { --vital-halo-alpha: 0.85; }
 /* v1.3 performance: no filter on any continuously animated carrier (filters re-rasterise every frame); softness from
    width and alpha instead — keeps VL3 within the frame budget (05.6.3) on presentation hardware */
 .living-bench :is(.og-impulse, .og-glyph, .og-depth-dot, .og-absorb, .og-shimmer, .og-sat, .og-res-pulse, .og-run, .bench-skin-glow, .bench-cell > .vit-halo, .bench-field > .vit-halo, .bench-heart-corona) { filter: none; }
@@ -929,3 +929,74 @@ tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(-
    gradients, widths and alpha. The DEC-09 texture is dropped — the ground is static and clean (DLL reference). */
 .living-bench .bench-canvas * { filter: none !important; }
 .living-bench .bench-ground { display: none; }
+/* ===== Addendum v1.3.1 · harmony, plasticity, one phase field, time stream (G14). Density of CP8 kept. ===== */
+:root { --og-ease: cubic-bezier(0.37, 0, 0.63, 1); --og-settle: cubic-bezier(0.16, 0.84, 0.44, 1); }
+/* skins on the organ: gradient-filled luminous membranes (+6/+12/+20 px), fine edge, small undulation */
+.lobe-a .bench-skin-glow.aura { fill: url(#og-skin-A); } .lobe-o .bench-skin-glow.aura { fill: url(#og-skin-O); } .lobe-r .bench-skin-glow.aura { fill: url(#og-skin-R); }
+.living-bench .bench-skin-glow.aura.s0 { stroke-width: 1.8; stroke-opacity: 0.6; fill-opacity: 0.9; }
+.living-bench .bench-skin-glow.aura.s1 { stroke-width: 1.3; stroke-opacity: 0.38; fill-opacity: 0.6; }
+.living-bench .bench-skin-glow.aura.s2 { stroke-width: 1; stroke-opacity: 0.22; fill-opacity: 0.38; }
+.og-ellipse.e0 { transform: scale(calc(1 + 0.014 * var(--og-aura)), calc(1 - 0.01 * var(--og-aura))); }
+.og-ellipse.e1 { transform: scale(calc(1 - 0.012 * var(--og-aura)), calc(1 + 0.016 * var(--og-aura))); }
+.og-ellipse.e2 { transform: scale(calc(1 + 0.02 * var(--og-aura)), calc(1 - 0.014 * var(--og-aura))); }
+@keyframes vital-aura { 0%, 100% { transform: scale(1); opacity: calc(1 - 0.3 * min(1, var(--og-aura))); }
+  50% { transform: scale(calc(1 + 0.04 * var(--aura-k) * var(--og-aura))); opacity: 1; } }
+.shell[data-organism-level] .living-bench .bench-lobe .bench-skin-glow { animation-timing-function: var(--og-ease); }
+/* soft rhythms: sine easing everywhere; the double beat decays gently */
+.living-bench .og-beat { animation-timing-function: var(--og-ease); }
+@keyframes vital-heartbeat { 0% { transform: scale(1); opacity: 0.7; } 6% { transform: scale(calc(1 + 0.07 * var(--og-heart))); opacity: 1; }
+  12% { transform: scale(calc(1 + 0.035 * var(--og-heart))); opacity: 0.86; } 19% { transform: scale(calc(1 + 0.055 * var(--og-heart))); opacity: 0.97; }
+  45% { transform: scale(calc(1 + 0.01 * var(--og-heart))); opacity: 0.78; } 100% { transform: scale(1); opacity: 0.7; } }
+.og-pulse { animation-timing-function: var(--og-settle); }
+.og-void, .og-glyph.g5:not(.r-still), .og-glyph.g6:not(.r-still), .og-shimmer, .bench-field > .vit-halo { animation-timing-function: var(--og-ease) !important; }
+/* comets: bright head at the front end of a fading tail */
+.og-impulse { stroke-width: 5; } .og-impulse.tail { stroke-width: 2.6; stroke-opacity: min(0.5, calc(0.4 * var(--og-impulse))); }
+.og-run.tail, .og-res-pulse.tail { stroke-width: 2; stroke-opacity: 0.4; }
+/* plasticity: rim light toward the heart on organs and field bodies; finer depth staging */
+.og-rim { fill: none; stroke-width: 2.4; pointer-events: none; } .bench-field .og-rim { stroke-width: 1.8; }
+.og-depth-ring { stroke-opacity: 0.14; } .og-depth { opacity: calc(0.45 * var(--og-depth)); }
+/* resonance corona: the heart answers an address, in half its beat */
+.og-rescorona { fill: none; stroke: var(--ink-1); stroke-width: 1.5; stroke-opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: vital-rescorona 3.5s var(--og-ease) infinite; }
+.bench-canvas:has(.bench-cell:hover, .bench-field:hover, .bench-cell[data-focus-state="focused"]) .og-rescorona { stroke-opacity: 0.75; }
+@keyframes vital-rescorona { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.14); opacity: 1; } }
+/* tick change = heart event: one strong beat and a wave through the organism (state change, once) */
+.og-tickbeat { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: event-tickbeat 1.6s var(--og-settle) 1 both; }
+@keyframes event-tickbeat { from { transform: scale(0.2); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+.og-tickflash { fill: none; stroke: var(--col-brand-core); stroke-width: 6; transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: event-tickflash 0.9s var(--og-settle) 1 both; }
+@keyframes event-tickflash { from { transform: scale(1); opacity: 0.95; } to { transform: scale(1.3); opacity: 0; } }
+/* Kuramoto coherence ring: contracts as the resonant set locks (r → 1) */
+.og-coherence { fill: none; stroke: var(--col-brand-core); stroke-width: 1.4; stroke-dasharray: 1 6; stroke-opacity: 0.22; transform-box: fill-box; transform-origin: center;
+  transition: transform 0.8s var(--og-settle), stroke-opacity 0.8s var(--og-settle); }
+.og-coherence[data-coherent] { transform: scale(0.93); stroke-opacity: 0.85; }
+/* G14 time stream of the demo: a living thread with eight phase nodes, a light front, the clock */
+.living-bench { --og-clockw: calc(var(--space-32) * 6); }
+.og-stream { position: relative; height: calc(var(--space-16) * 3); margin-bottom: var(--space-8); }
+.og-stream-track { position: absolute; left: var(--space-24); right: var(--og-clockw); top: 0; height: var(--space-16); overflow: hidden; }
+.og-stream-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--bp-2); background: var(--col-brand-core); opacity: 0.35;
+  animation: vital-streamglow 7s var(--og-ease) infinite; }
+@keyframes vital-streamglow { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.75; } }
+.og-stream-fill { position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--col-brand-core) 70%, var(--ink-1)) center / 100% calc(var(--bp-2) * 2) no-repeat; }
+.og-stream-fill::after { content: ""; position: absolute; right: 0; top: 0; width: var(--space-16); height: var(--space-16); box-sizing: border-box; border-radius: 50%; transform: translateX(50%);
+  background: radial-gradient(circle, var(--ink-1) 0, var(--col-brand-core) 35%, transparent 70%); }
+.og-node { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-2); font-family: var(--font-mono); font-size: var(--bp-10); letter-spacing: 0.08em; }
+.og-node .og-nodecore { margin-top: calc(var(--space-4) * 0.5); width: var(--space-12); height: var(--space-12); border-radius: 50%; background: var(--col-surface-void);
+  border: var(--border-width-emphasis) solid var(--col-brand-core); }
+.og-node.done .og-nodecore { background: var(--col-brand-core); } .og-node.now { color: var(--ink-1); font-weight: 600; }
+.og-node.now .og-nodecore { background: var(--ink-1); animation: vital-nodebeat 7s var(--og-ease) infinite; }
+@keyframes vital-nodebeat { 0%, 100% { transform: scale(1); opacity: 0.8; } 8% { transform: scale(1.4); opacity: 1; } 40% { transform: scale(1.1); opacity: 0.9; } }
+.og-node:hover { color: var(--ink-1); } .og-node:focus-visible { outline: var(--border-width-emphasis) solid var(--col-brand-core); outline-offset: var(--space-4); }
+.og-node.n0 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.000); }
+.og-node.n1 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.125); }
+.og-node.n2 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.250); }
+.og-node.n3 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.375); }
+.og-node.n4 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.500); }
+.og-node.n5 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.625); }
+.og-node.n6 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.750); }
+.og-node.n7 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.875); }
+.og-clock { position: absolute; right: 0; top: 0; font-size: var(--bp-14); color: var(--ink-1); letter-spacing: 0.06em; }
+.living-bench[data-demo-step] .bench-canvas { max-height: calc(100vh - var(--space-32) * 8); }

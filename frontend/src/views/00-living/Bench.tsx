@@ -1,11 +1,11 @@
 // View 00 — M1 Kelch-Strom, the living organism (Living NSFE v1.2.0 ch. 15; addendum v1.2.1; LF-18). Test-bench route outside
 // VIEW_IDS (D8). Only existing endpoints (15.15). Every geometry from semiontics (calyx, membrane, phase); values only in Z1
 // slots next to the focus and in the bridge (exact, from P). Breath, resonance and pause from the organism clock.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ep, useProjection } from "../../access";
 import type { ExperimentViewResponse, FieldsResponse, GovernanceProjection, MetricsProjection, ObservationProjection, ResultsProjection, StateProjection } from "../../access";
 import { useT, type TermKey } from "../../language";
-import { calyx, couplingSpec, DEMO00, demoNext, ExecPill, grammar, FocusScope, membranePx, OmegaText, OmegaTspans, OriginBadge, restPhases, SEM, semAttrs, useFocusHandle, useFocusItem, useOrganism, MANIFEST } from "../../semiontics";
+import { calyx, couplingSpec, DEMO00, DEMO_TOTAL_MS, demoClockText, ExecPill, grammar, FocusScope, membranePx, membraneSkins, phaseLeft, stepAt, stepStartMs, OmegaText, OmegaTspans, OriginBadge, restPhases, SEM, semAttrs, useFocusHandle, useFocusItem, useOrganism, MANIFEST } from "../../semiontics";
 import { sessionUrl, type SessionKey, type ViewKey } from "../../session";
 import { GuardedAll } from "../_common";
 import { bridge, fieldRing, lobeCouplings, lobes, resolveResonance, resonanceVM, slots, violations, type LobeCell, type Lobes } from "./model";
@@ -44,19 +44,23 @@ function Organ({ k, l, psi, onHover }: { k: K; l: Lobes; psi: number; onHover: (
   // D1/D2: membrane in cell-pitch units, whole sign areas (half diagonal + g_min); without proof a frame (9.6.3)
   const m = useMemo(() => membranePx(l[k].map((cell, i) => ({ id: cell.id, at: G.sites[i]!, r: G.r, open: cell.open })),
     G.others.map((at, i) => ({ id: `x:${i}`, at, r: G.r, open: false })), calyx.PITCH.x), [l, k, G]);
+  // v1.3.1: luminous skins lie on the organ (+6/+12/+20 px of the certified contour)
+  const skins = useMemo(() => membraneSkins(l[k].map((cell, i) => ({ id: cell.id, at: G.sites[i]!, r: G.r, open: cell.open })),
+    G.others.map((at, i) => ({ id: `x:${i}`, at, r: G.r, open: false })), calyx.PITCH.x, grammar.SKIN_GROW), [l, k, G]);
   return (
     <g className={`bench-lobe lobe-${k.toLowerCase()}`} data-space={k} data-demo-zone={`organ-${k.toLowerCase()}`} role="group" aria-label={t(short)}>
       <g data-vit-psi={psi.toFixed(6)}>
         {m.plan.draw ? <>{calyx.auraPsi(psi).map((w, j) => <g key={j} className={`og-wobble w${j}`} data-vit-psi={w.toFixed(6)}><g className={`og-ellipse e${j}`}>
-          <path className={`bench-skin-glow aura s${j}`} d={m.body} /></g></g>)}
-          <path className="bench-organ-body" d={m.body} /><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
+          <path className={`bench-skin-glow aura s${j}`} d={skins[j] ?? m.body} fill={`url(#og-skin-${k})`} /></g></g>)}
+          <path className="bench-organ-body" d={m.body} /><path className="og-rim" d={m.body} stroke={`url(#og-rim-${k})`} /><path className="bench-skin-glow anim" d={m.d} /><path className="bench-membrane anim" d={m.d} data-membrane={k} /></>
           : <rect className="bench-frame" x={G.frame.x} y={G.frame.y} width={G.frame.w} height={G.frame.h} data-membrane-frame={k} />}
       </g>
       <circle className="bench-organ-ring" cx={calyx.LOBE[k].x} cy={calyx.LOBE[k].y} r={calyx.ORGAN_RINGS.r1} aria-hidden="true" />
       <circle className="bench-organ-ring" cx={calyx.LOBE[k].x} cy={calyx.LOBE[k].y} r={calyx.ORGAN_RINGS.r2} aria-hidden="true" />
       <text className={`bench-lobe-title lobe-${k.toLowerCase()}`} x={G.title.x} y={G.title.y} textAnchor={G.title.anchor}><OmegaTspans text={`${om} · `} /><tspan>{t(short).toUpperCase()}</tspan></text>
       <text className="bench-lobe-sub" x={G.sub.x} y={G.sub.y} textAnchor={G.title.anchor}>{t(hint)}</text>
-      <path className="og-run" d={grammar.organRun(k)} pathLength={100} />
+      <path className="og-run tail" d={grammar.organRun(k)} pathLength={100} strokeDasharray={grammar.cometDash(1).tail} />
+      <path className="og-run" d={grammar.organRun(k)} pathLength={100} strokeDasharray={grammar.cometDash(1).head} />
       {l[k].map((cell, i) => <Cell key={cell.id} c={cell} k={k} at={G.sites[i]!} onHover={onHover} />)}
     </g>
   );
@@ -69,12 +73,30 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
   const [demo, setDemo] = useState<{ i: number; on: boolean } | null>(() => (new URLSearchParams(window.location.search).get("demo") === "1" ? { i: 0, on: true } : null));
   const step = demo ? DEMO00.steps[demo.i] ?? null : null;
   useEffect(() => { if (step) { setTick(step.tick); setFocus(step.focus); } }, [step]);
+  // G14 time stream: one master clock (a Web Animation on the stream's light front) drives step, clock and progress
+  const anim = useRef<Animation | null>(null), [ms, setMs] = useState(0);
+  const attachStream = useCallback((el: HTMLDivElement | null) => {
+    if (!el || anim.current) return;
+    const a = el.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0%)" }], { duration: DEMO_TOTAL_MS, easing: "linear", fill: "forwards" });
+    a.onfinish = () => setDemo((d) => (d ? { i: d.i, on: false } : d));
+    anim.current = a;
+  }, []);
   useEffect(() => {
-    if (!demo?.on) return undefined;
-    const id = window.setTimeout(() => setDemo((d) => { const n = d ? demoNext(d.i) : null; return d && n !== null ? { i: n, on: true } : d ? { i: d.i, on: false } : null; }), DEMO00.ms);
-    return () => window.clearTimeout(id);
+    if (!demo) { anim.current?.cancel(); anim.current = null; setMs(0); return undefined; }
+    if (demo.on) anim.current?.play(); else anim.current?.pause();
+    const id = window.setInterval(() => { const t0 = Number(anim.current?.currentTime ?? 0), i = stepAt(t0); setMs(t0); setDemo((d) => (d && d.i !== i ? { i, on: d.on } : d)); }, 250);
+    return () => window.clearInterval(id);
   }, [demo]);
-  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDemo(null); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
+  const seek = (i: number) => { if (anim.current) anim.current.currentTime = stepStartMs(i); setMs(stepStartMs(i)); setDemo((d) => (d ? { i, on: d.on } : d)); };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDemo(null);
+      if (e.key === "ArrowRight") setDemo((d) => { if (d && anim.current) anim.current.currentTime = stepStartMs(grammar.demoFwd(d.i)); return d ? { i: grammar.demoFwd(d.i), on: d.on } : d; });
+      if (e.key === "ArrowLeft") setDemo((d) => { if (d && anim.current) anim.current.currentTime = stepStartMs(grammar.demoPrev(d.i)); return d ? { i: grammar.demoPrev(d.i), on: d.on } : d; });
+    };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, []);
+  const clk = demoClockText(ms);
   const [lv, setLv] = useState<Record<string, number>>({ "--manifest-amp": MANIFEST.amp, "--manifest-ring-alpha": MANIFEST.ring_alpha, "--manifest-lum-delta": MANIFEST.lum_delta, "--manifest-ring-px": MANIFEST.ring_px, ...grammar.LENS_DEFAULTS });
   const k = { ...s, tick };
   const ex = useProjection<ExperimentViewResponse>(ep.experiment(k));
@@ -148,6 +170,13 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   <radialGradient id="bh-vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" className="g-void" stopOpacity="0" /><stop offset="1" className="g-void" stopOpacity=".85" /></radialGradient>
                   <radialGradient id="bh-edge" cx=".5" cy=".45" r=".72"><stop offset=".78" stopColor="black" /><stop offset="1" stopColor="white" /></radialGradient>
                   <mask id="bh-edge-mask"><rect x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="url(#bh-edge)" /></mask>
+                  {(["A", "O", "R"] as K[]).map((kk) => { const c = calyx.LOBE[kk], rl = grammar.rimLine(c, calyx.ORGAN_R); return (<g key={kk}>
+                    <radialGradient id={`og-skin-${kk}`} gradientUnits="userSpaceOnUse" cx={c.x} cy={c.y} r={grammar.SKIN_GRAD_R}>
+                      <stop offset=".62" className={`g-space-${kk.toLowerCase()}`} stopOpacity="0" /><stop offset=".86" className={`g-space-${kk.toLowerCase()}`} stopOpacity=".42" />
+                      <stop offset="1" className={`g-space-${kk.toLowerCase()}`} stopOpacity="0" /></radialGradient>
+                    <linearGradient id={`og-rim-${kk}`} gradientUnits="userSpaceOnUse" {...rl}><stop offset=".45" className="g-ink" stopOpacity="0" /><stop offset="1" className="g-ink" stopOpacity=".75" /></linearGradient></g>); })}
+                  {ring.map((q) => <linearGradient key={q.id} id={`og-rimf-${q.label}`} gradientUnits="userSpaceOnUse" {...grammar.rimLine(q.at, calyx.FIELD_GEOM.r)}>
+                    <stop offset=".5" className="g-ink" stopOpacity="0" /><stop offset="1" className="g-ink" stopOpacity=".8" /></linearGradient>)}
                   <mask id="og-lit"><rect x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="white" />
                     <path d={grammar.shadowSector(0, 640)} fill="black" /></mask>
                   <pattern id="bh-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" className="hatch-line" /></pattern>
@@ -162,7 +191,10 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 <rect className="bench-vignette" x={calyx.STAGE.x} y={calyx.STAGE.y} width={calyx.STAGE.w} height={calyx.STAGE.h} fill="url(#bh-vignette)" aria-hidden="true" />
                 <g className="bench-heart" aria-hidden="true" data-vit-psi="0" data-demo-zone="field">
                   <g mask="url(#og-lit)"><circle className="og-pulse" cx={calyx.HEART.x} cy={calyx.HEART.y} r={grammar.PULSE.r1} vectorEffect="non-scaling-stroke" /></g>
+                  <g mask="url(#og-lit)"><circle key={`tick${tick}`} className="og-tickbeat" cx={calyx.HEART.x} cy={calyx.HEART.y} r={grammar.PULSE.r1} vectorEffect="non-scaling-stroke" /></g>
                   {calyx.HEART_CORONA.map((r0, i) => <circle key={r0} className={`bench-heart-corona og-beat c${i}`} cx={calyx.HEART.x} cy={calyx.HEART.y} r={r0} />)}
+                  <circle className="og-rescorona" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_CORONA[1]} />
+                  <circle key={`flash${tick}`} className="og-tickflash" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.ring} />
                   <circle className="bench-heart-glow og-beat" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.glow} fill="url(#bh-heart)" />
                   <circle className="bench-heart-core" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.core} />
                   <circle className="bench-heart-ring" cx={calyx.HEART.x} cy={calyx.HEART.y} r={calyx.HEART_GEOM.ring} />
@@ -171,7 +203,8 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 {([["fwd", "FORWARD", grammar.ENGINE_ORBITS.fwd], ["inv", "INVERSE", grammar.ENGINE_ORBITS.inv]] as const).map(([cls, stage, r0]) => (
                   <g key={cls} className={`og-eng ${cls} r-${grammar.rhythmOf(x.stage_status.find((q) => q.stage === stage)?.status)}`} data-vit-psi="0" aria-hidden="true">
                     <circle className="og-orbit" cx={calyx.HEART.x} cy={calyx.HEART.y} r={r0} />
-                    {grammar.satellites(r0, 3, r0).map((q, i) => <circle key={i} className="og-sat og-rot og-orbiting" cx={q.x} cy={q.y} r={3.2} />)}</g>))}
+                    {grammar.satellitesAt(r0, grammar.SAT_ANGLES[cls]).map((q, i) => <circle key={i} className="og-sat og-rot og-orbiting" cx={q.x} cy={q.y} r={3.2} />)}</g>))}
+                <circle className="og-coherence" cx={calyx.HEART.x} cy={calyx.HEART.y} r={grammar.COHERENCE_R} aria-hidden="true" data-coherent={focus ? "" : undefined} />
                 <text className="bench-caption" x={calyx.HEART_GEOM.caption.x} y={calyx.HEART_GEOM.caption.y} textAnchor="middle">{t("bench.heart")}</text>
                 <g className="bench-arc">
                   <path d={arc.path} className="bench-arc-line" />
@@ -192,10 +225,11 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 </g>
                 {ring.map((q, i) => { const st = grammar.fieldStatus(i, x.stage_status, x.status), gl = grammar.fieldGlyph(i, q.at); return (<g key={q.id} className={`bench-field${q.gate ? " gate" : ""}`} data-field={q.id} data-demo-zone={q.gate ? "barrier" : "field"}
                   data-stage-status={st} onPointerEnter={() => setHover(q.id)} onPointerLeave={() => setHover(null)}>
-                  {q.gate ? null : <circle className="vit-halo" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.aura} data-vit-psi="0" />}
+                  {q.gate ? null : <circle className="vit-halo" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.aura} data-vit-psi={grammar.FIELD_PSI.toFixed(6)} />}
                   <circle className="body" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} fill={`url(#bh-lit-f${ring.indexOf(q)})`} />
                   <circle className="inner" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.inner} />
                   <circle className="spec" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} fill={`url(#bh-spec-f${ring.indexOf(q)})`} />
+                  <circle className="og-rim" cx={q.at.x} cy={q.at.y} r={calyx.FIELD_GEOM.r} stroke={`url(#og-rimf-${q.label})`} />
                   <g className={`og-glyph g${i} r-${grammar.rhythmOf(st)}`} data-vit-psi="0" aria-hidden="true"><circle className="og-bound" cx={q.at.x} cy={q.at.y} r={gl.bound} />
                     {gl.d ? <path d={gl.d} /> : null}{gl.dots.map((d0, j) => <circle key={j} className="og-gdot" cx={d0.x} cy={d0.y} r={2.4} />)}</g>
                   <text className="bench-field-id" x={q.idAt.x} y={q.idAt.y} textAnchor="middle">{q.label}</text></g>); })}
@@ -222,11 +256,13 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   {calyx.conduits().map((c0) => <g key={c0.id} className={`bench-conduit space-${c0.space.toLowerCase()}`} data-conduit={c0.id}>
                     <path className="glow" d={c0.d} /><path className="core" d={c0.d} />
                     <g data-vit-psi={psi(c0.space).toFixed(6)}><path className="wave anim" d={c0.d} /></g>
-                    <path className="og-impulse" d={c0.d} pathLength={100} strokeDasharray={grammar.impulseDash(grammar.impulseCount(grammar.livingCount(l[c0.space])))} /></g>)}
+                    {(() => { const cd = grammar.cometDash(grammar.impulseCount(grammar.livingCount(l[c0.space]))); return (<g data-vit-psi={grammar.lanePsi(c0.lane).toFixed(6)}>
+                      <path className="og-impulse tail" d={c0.d} pathLength={100} strokeDasharray={cd.tail} /><path className="og-impulse" d={c0.d} pathLength={100} strokeDasharray={cd.head} /></g>); })()}</g>)}
                 </g>
                 <g className="bench-eval-lanes" aria-hidden="true" data-demo-zone="bridge">
                   {grammar.evalLanes().map((e0) => <g key={e0.id} className={`bench-conduit eval space-${e0.space.toLowerCase()}`} data-conduit={e0.id}>
-                    <path className="core" d={e0.d} /><path className="og-impulse" d={e0.d} pathLength={100} strokeDasharray={grammar.impulseDash(grammar.impulseCount(grammar.livingCount(l[e0.space])))} /></g>)}
+                    <path className="core" d={e0.d} />{(() => { const cd = grammar.cometDash(grammar.impulseCount(grammar.livingCount(l[e0.space]))); return (<g data-vit-psi={grammar.lanePsi(grammar.PULSE.r1).toFixed(6)}>
+                      <path className="og-impulse tail" d={e0.d} pathLength={100} strokeDasharray={cd.tail} /><path className="og-impulse" d={e0.d} pathLength={100} strokeDasharray={cd.head} /></g>); })()}</g>)}
                 </g>
                 {(["A", "O", "R"] as K[]).map((kk) => <Organ key={kk} k={kk} l={l} psi={psi(kk)} onHover={setHover} />)}
                 {(() => { const src = hover ?? focus; if (!src) return null;
@@ -235,9 +271,11 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   const partners = attr ? (["A", "O", "R"] as K[]).filter((kk) => kk !== sp).map((kk) => sitesOf(kk).get(attr)).filter((q) => q !== undefined) : [];
                   return (<g className="og-res" aria-hidden="true">
                     <path className="og-res-line" d={grammar.resonanceCurve(from, calyx.HEART)} />
-                    <g data-vit-psi="0"><path className="og-res-pulse" d={grammar.resonanceCurve(from, calyx.HEART)} pathLength={100} /></g>
+                    <g data-vit-psi="0"><path className="og-res-pulse tail" d={grammar.resonanceCurve(from, calyx.HEART)} pathLength={100} strokeDasharray={grammar.cometDash(1).tail} />
+                      <path className="og-res-pulse" d={grammar.resonanceCurve(from, calyx.HEART)} pathLength={100} strokeDasharray={grammar.cometDash(1).head} /></g>
                     {partners.map((q, i) => <g key={i}><path className="og-res-line" d={grammar.resonanceCurve(calyx.HEART, q)} />
-                      <g data-vit-psi={grammar.RES_RETURN.toFixed(6)}><path className="og-res-pulse" d={grammar.resonanceCurve(calyx.HEART, q)} pathLength={100} /></g></g>)}
+                      <g data-vit-psi={grammar.RES_RETURN.toFixed(6)}><path className="og-res-pulse tail" d={grammar.resonanceCurve(calyx.HEART, q)} pathLength={100} strokeDasharray={grammar.cometDash(1).tail} />
+                        <path className="og-res-pulse" d={grammar.resonanceCurve(calyx.HEART, q)} pathLength={100} strokeDasharray={grammar.cometDash(1).head} /></g></g>)}
                   </g>); })()}
                 {z1 ? (["A", "O", "R"] as K[]).map((kk) => {
                   const at = sitesOf(kk).get(fAttr!); if (!at) return null; const p = calyx.slotGeom(at, kk);
@@ -267,9 +305,14 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                   <text className="t2" x={P.t3.x} y={P.t3.y}>{t("bench.periphery.r4")}</text>
                 </g>
               </svg>
-              {step ? <div className="bench-narration" {...semAttrs("SEM-033", "demo.step")} aria-live="polite">
-                <span className="k">{t("bench.demo")} · {step.n}/{DEMO00.steps.length} · {step.at}</span>
-                <p>{t(step.key as TermKey)}</p></div> : null}
+              {step && demo ? <div className="bench-narration" {...semAttrs("SEM-033", "demo.step")}>
+                <div className="og-stream" role="group" aria-label={t("bench.demo.stream")}>
+                  <div className="og-stream-track"><div className="og-stream-fill" ref={attachStream} /></div>
+                  {DEMO00.steps.map((st, j) => <button key={st.n} type="button" className={`og-node n${j} ${grammar.nodeState(j, demo.i)}`} data-phase={st.n} onClick={() => seek(j)}
+                    aria-current={j === demo.i ? "step" : undefined}><i className="og-nodecore" data-vit-psi="0" /><span>{t(`bench.demo.phase.${st.n}` as TermKey)}</span></button>)}
+                  <span className="og-clock mono-value">{clk.elapsed} / {clk.total} · {clk.pres}</span>
+                </div>
+                <p aria-live="polite">{t(step.key as TermKey)}</p></div> : null}
               </div>
             </FocusScope>
             <aside className="bench-right">
@@ -289,13 +332,16 @@ export function LivingBench({ s, emblem, controls }: { s: SessionKey; emblem: st
                 </>) : <p className="bench-p">{t("bench.focus.none")}</p>}
                 <h3 className="bench-h3">{t("bench.organism")}</h3>
                 <dl className="bench-dl"><dt>{t("bench.phases")}</dt><dd><OmegaText text={`Ω_A ${calyx.degLabel(psi("A"))} · Ω_O ${calyx.degLabel(psi("O"))} · Ω_R ${calyx.degLabel(psi("R"))}`} /></dd>
-                  <dt>{t("bench.amp")}</dt><dd className="mono-value">{MANIFEST.amp}</dd></dl>
+                  <dt>{t("bench.amp")}</dt><dd className="mono-value">{MANIFEST.amp}</dd>
+                  {fAttr ? <><dt>{t("bench.coherence")}</dt><dd className="mono-value">{t("bench.coherence.rest")} {grammar.orderParameter((["a", "o", "r"] as const).map((sp) => rest.psi.get(`cell:${sp}/${fAttr}`)).filter((q) => q !== undefined)).toFixed(2)} · {t("bench.coherence.locked")} {grammar.LOCKED_R.toFixed(2)}</dd></> : null}</dl>
                 <details className="bench-lens"><summary data-term="bench.lens">{t("bench.lens")}</summary>
                   {calyx.LENS_D3.map(([v, term, lo, hi, st0, dp]) => <label key={v}><span>{t(term as TermKey)}</span>
                     <span className="bench-lens-row"><input type="range" min={lo} max={hi} step={st0} value={lv[v]}
                       onChange={(ev) => { setLv({ ...lv, [v]: Number(ev.target.value) }); lens(v, v === "--manifest-ring-px" ? `${ev.target.value}px` : ev.target.value); }} />
                       <output className="mono-value">{(lv[v] ?? 0).toFixed(dp)}</output></span></label>)}
                   <h3 className="bench-h3">{t("bench.lens.og")}</h3>
+                  <div className="bench-pair">{(["studio", "screen", "calm"] as const).map((pk) => <button key={pk} type="button" className="btn" data-preset={pk}
+                    onClick={() => { const pv = grammar.PRESETS[pk]; setLv({ ...lv, ...pv }); for (const [v, val] of Object.entries(pv)) lens(v, String(val)); }}>{t(`bench.lens.preset.${pk}` as TermKey)}</button>)}</div>
                   {grammar.LENS_OG.map(([v, term, lo, hi, st0, dp]) => <label key={v}><span>{t(term as TermKey)}</span>
                     <span className="bench-lens-row"><input type="range" min={lo} max={hi} step={st0} value={lv[v]}
                       onChange={(ev) => { setLv({ ...lv, [v]: Number(ev.target.value) }); lens(v, ev.target.value); }} />

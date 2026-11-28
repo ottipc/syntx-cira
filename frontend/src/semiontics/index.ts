@@ -32,12 +32,12 @@ export {
   BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, EXPERIMENTAL_LEVELS, hasContinuousMotion, LEVEL_CAPS, LEVELS,
   minLevel, ORGANISM_DEFAULT, OrganismContext, p95, useOrganism, type ClockState, type Level, type OrganismValue,
   haloPlan, homeostasisTarget, lockSchedule, MASTER_PERIOD_MS, nearestGap, vitalOf, type Box,
-  gridSites, homotopyKeyframes, membranePx, moves, orbitRing, polyCentre, polyD, polyRadius, powerCells, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell,
+  gridSites, homotopyKeyframes, membranePx, membraneSkins, moves, orbitRing, polyCentre, polyD, polyRadius, powerCells, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell,
 } from "./organism";
 export { semAttrs } from "./primitives/_util";
 export type { VClass } from "./generated/sem";
 export { OmegaText, OmegaTspans } from "./primitives/OmegaText";
 export * as calyx from "./organism/calyx";
 export * as grammar from "./organism/grammar";
-export { DEMO00, demoNext, type Demo00Step } from "./organism/demo00";
+export { DEMO00, DEMO_TOTAL_MS, demoClockText, demoNext, phaseLeft, stepAt, stepStartMs, type Demo00Step } from "./organism/demo00";
 export { restPhases, couplingSpec } from "./organism/phase";

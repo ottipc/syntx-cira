@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as C from "../../src/semiontics/organism/calyx";
 import * as G from "../../src/semiontics/organism/grammar";
+import { DEMO_TOTAL_MS, demoClockText, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
+import { membraneSkins, membranePx } from "../../src/semiontics/organism/membrane";
 
 const CSS = readFileSync(join(__dirname, "..", "..", "src", "app.css"), "utf-8");
 const BENCH = readFileSync(join(__dirname, "..", "..", "src", "views", "00-living", "Bench.tsx"), "utf-8");
@@ -13,7 +15,8 @@ const block = CSS.slice(CSS.indexOf("Addendum v1.3 · organismic motion grammar"
 
 describe("[v1.3] organismic motion grammar", () => {
   it("[band plan] every period of the grammar is a harmonic of the 14 s master; fastest 1.75 s (< 3 Hz flash limit)", () => {
-    const secs = [...block.matchAll(/(?:animation(?:-duration)?:[^;]*?)(?:calc\()?(\d+(?:\.\d+)?)s/g)].map((m) => Number(m[1]));
+    // cyclic motion only; one-shot events (`event-*`, band E/Φ: "einmalig kurz = Änderung") are not on the band plan
+    const secs = [...block.matchAll(/(?:animation(?:-duration)?:(?![^;]*event-)[^;]*?)(?:calc\()?(\d+(?:\.\d+)?)s/g)].map((m) => Number(m[1]));
     expect(secs.length).toBeGreaterThan(15);
     for (const s of secs) expect(HARMONICS, `${s}s`).toContain(s);
     expect(1 / Math.min(...secs)).toBeLessThan(3);
@@ -63,5 +66,44 @@ describe("[v1.3] organismic motion grammar", () => {
     expect(G.LENS_OG).toHaveLength(6); for (const [, , lo, hi] of G.LENS_OG) { expect(lo).toBeLessThanOrEqual(0.1); expect(hi).toBe(2.5); }
     expect(block).toMatch(/\.shell:not\(\[data-organism-clock="RUNNING"\]\) \.living-bench \* \{ animation-play-state: paused !important; \}/);
     expect(block).toMatch(/\.shell:is\(\[data-organism-clock="FROZEN_TEST"\], \[data-organism-clock="STATIC_REDUCED"\]\) \.living-bench \* \{ animation: none !important; \}/);
+  });
+});
+
+describe("[v1.3.1] harmony, plasticity, time stream", () => {
+  it("[skins] the luminous skins lie on the organ: +6/+12/+20 px of the certified contour", () => {
+    const g = C.organGeom("A", { A: 10, O: 10, R: 10 }), mem = g.sites.map((at, i) => ({ id: `a${i}`, at, r: g.r, open: false })), oth = g.others.map((at, i) => ({ id: `x${i}`, at, r: g.r, open: false }));
+    const body = membranePx(mem, oth, C.PITCH.x).body, sk = membraneSkins(mem, oth, C.PITCH.x, G.SKIN_GROW);
+    expect(sk).toHaveLength(3);
+    const firstPt = (d: string) => d.match(/-?\d+(\.\d+)?/g)!.slice(0, 2).map(Number);
+    const [bx, by] = firstPt(body), c = C.LOBE.A;
+    sk.forEach((d, i) => { const [x, y] = firstPt(d); expect(Math.hypot(x! - c.x, y! - c.y) - Math.hypot(bx! - c.x, by! - c.y)).toBeCloseTo(G.SKIN_GROW[i]!, 0); });
+  });
+  it("[comet] the head sits at the front end of its tail (same offset, one body)", () => {
+    for (const n of [1, 2, 3]) { const c = G.cometDash(n), h = c.head.split(" ").map(Number), t = c.tail.split(" ").map(Number);
+      expect(h[0]! + h[1]! + h[2]!).toBeCloseTo(t[0]!, 6); expect(h[0]! + h[1]! + h[2]! + h[3]!).toBeCloseTo(100 / n, 2); expect(t[0]! + t[1]!).toBeCloseTo(100 / n, 2); }
+  });
+  it("[phase field] field bodies and lanes take their phase from the pulse wave's arrival", () => {
+    expect(G.arrivalMs(G.PULSE.r0)).toBe(0); expect(G.arrivalMs(G.PULSE.r1)).toBeCloseTo(G.PULSE.travel * G.PULSE.period, 6);
+    expect(G.FIELD_PSI).toBeCloseTo(G.arrivalPsi(C.RING_R), 9); expect(G.lanePsi(260)).toBeGreaterThan(G.FIELD_PSI);
+    for (const a of [...G.SAT_ANGLES.fwd, ...G.SAT_ANGLES.inv]) expect(Math.min(...C.FIELD_ANGLES.map((f) => Math.abs(((a - f + 540) % 360) - 180)))).toBeLessThanOrEqual(10);
+  });
+  it("[hover] an address never changes a tempo (no phase jump) and dims at most 15 %", () => {
+    const hover = [...block.matchAll(/([^{}]*:hover[^{}]*)\{([^}]*)\}/g)];
+    expect(hover.length).toBeGreaterThan(2);
+    for (const m of hover) { expect(m[2], m[1]).not.toMatch(/animation-duration/); const o = /(?<![-\w])opacity: ([0-9.]+)/.exec(m[2]!); if (o) expect(Number(o[1])).toBeGreaterThanOrEqual(0.85); }
+  });
+  it("[coherence] Kuramoto order parameter: 1 when locked, < 1 when spread", () => {
+    expect(G.orderParameter([1, 1, 1])).toBeCloseTo(1, 9); expect(G.orderParameter([0, Math.PI])).toBeCloseTo(0, 9);
+    expect(G.orderParameter([0, 2.09, 4.19])).toBeLessThan(0.01); expect(G.orderParameter([])).toBe(0);
+  });
+  it("[presets] Studio · Screen · Calm lie inside the lens ranges; Studio = defaults", () => {
+    for (const p of Object.values(G.PRESETS)) for (const [v, lo, hi] of G.LENS_OG.map(([v0, , l0, h0]) => [v0, l0, h0] as const)) { expect(p[v]).toBeGreaterThanOrEqual(lo); expect(p[v]).toBeLessThanOrEqual(hi); }
+    expect(G.PRESETS.studio).toEqual(G.LENS_DEFAULTS);
+  });
+  it("[G14] one master clock: steps, seeking and clock texts follow the elapsed time", () => {
+    expect(DEMO_TOTAL_MS).toBe(80000); expect([0, 9999, 10000, 45000, 79999, 90000].map(stepAt)).toEqual([0, 0, 1, 4, 7, 7]);
+    expect(stepStartMs(3)).toBe(30000); expect(demoClockText(42500)).toEqual({ elapsed: "0:42", total: "1:20", pres: "1:52", sec: 42 });
+    expect(["done", "now", "next"]).toEqual([G.nodeState(1, 2), G.nodeState(2, 2), G.nodeState(3, 2)]);
+    expect(block).toMatch(/@keyframes vital-nodebeat/); expect(block).toMatch(/\.og-node\.n7 \{ left: calc/);
   });
 });

@@ -538,6 +538,21 @@
 | `bench.lens.og.rotation` | ui | Rotation | Rotation | View 00 calibration lens, organism intensity (addendum v1.3) |
 | `bench.lens.og.cells` | ui | Cells | Zellen | View 00 calibration lens, organism intensity (addendum v1.3) |
 | `bench.lens.og.depth` | ui | Depth | Tiefe | View 00 calibration lens, organism intensity (addendum v1.3) |
+| `bench.demo.stream` | ui | Demo time stream | Zeitstrom der Demo | View 00 (addendum v1.3.1) |
+| `bench.coherence` | ui | Coherence r | Kohärenz r | View 00 (addendum v1.3.1) |
+| `bench.coherence.rest` | ui | at rest | in Ruhe | View 00 (addendum v1.3.1) |
+| `bench.coherence.locked` | ui | locked | eingerastet | View 00 (addendum v1.3.1) |
+| `bench.lens.preset.studio` | ui | Studio | Studio | View 00 (addendum v1.3.1) |
+| `bench.lens.preset.screen` | ui | Screen | Leinwand | View 00 (addendum v1.3.1) |
+| `bench.lens.preset.calm` | ui | Calm | Ruhig | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.1` | ui | Heart | Herz | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.2` | ui | Reference | Referenz | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.3` | ui | Silence | Stille | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.4` | ui | Engine | Engine | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.5` | ui | Barrier | Barriere | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.6` | ui | Evaluation | Bewertung | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.7` | ui | Human | Mensch | View 00 (addendum v1.3.1) |
+| `bench.demo.phase.8` | ui | Rest | Ruhe | View 00 (addendum v1.3.1) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |

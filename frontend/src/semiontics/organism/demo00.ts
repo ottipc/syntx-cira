@@ -19,3 +19,15 @@ export const DEMO00 = {
 } as const;
 /** Next step index, or null at the end (the demo stops on the last step). */
 export const demoNext = (i: number): number | null => (i + 1 < DEMO00.steps.length ? i + 1 : null);
+
+// ---- G14 time stream (v1.3.1): one master clock for the whole demo ----------------------------------------------------
+export const DEMO_TOTAL_MS = DEMO00.steps.length * DEMO00.ms;
+export const stepAt = (ms: number): number => Math.min(DEMO00.steps.length - 1, Math.max(0, Math.floor(ms / DEMO00.ms)));
+export const stepStartMs = (i: number): number => i * DEMO00.ms;
+/** Clock texts for the time stream: elapsed / total, presentation time; whole seconds (the numbers step, never tween). */
+export function demoClockText(ms: number): { elapsed: string; total: string; pres: string; sec: number } {
+  const sec = Math.min(Math.floor(ms / 1000), DEMO_TOTAL_MS / 1000);
+  return { elapsed: clock(sec), total: clock(DEMO_TOTAL_MS / 1000), pres: clock(DEMO00.start + sec), sec };
+}
+/** Phase nodes on the stream: position (% of the track) of each phase start. */
+export const phaseLeft = (i: number): string => `${((100 * i) / DEMO00.steps.length).toFixed(3)}%`;

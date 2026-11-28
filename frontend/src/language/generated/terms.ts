@@ -535,6 +535,21 @@ export type TermKey =
   | "bench.lens.og.rotation"
   | "bench.lens.og.cells"
   | "bench.lens.og.depth"
+  | "bench.demo.stream"
+  | "bench.coherence"
+  | "bench.coherence.rest"
+  | "bench.coherence.locked"
+  | "bench.lens.preset.studio"
+  | "bench.lens.preset.screen"
+  | "bench.lens.preset.calm"
+  | "bench.demo.phase.1"
+  | "bench.demo.phase.2"
+  | "bench.demo.phase.3"
+  | "bench.demo.phase.4"
+  | "bench.demo.phase.5"
+  | "bench.demo.phase.6"
+  | "bench.demo.phase.7"
+  | "bench.demo.phase.8"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1107,6 +1122,21 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.lens.og.rotation": { en: "Rotation", de: "Rotation", params: [] },
   "bench.lens.og.cells": { en: "Cells", de: "Zellen", params: [] },
   "bench.lens.og.depth": { en: "Depth", de: "Tiefe", params: [] },
+  "bench.demo.stream": { en: "Demo time stream", de: "Zeitstrom der Demo", params: [] },
+  "bench.coherence": { en: "Coherence r", de: "Kohärenz r", params: [] },
+  "bench.coherence.rest": { en: "at rest", de: "in Ruhe", params: [] },
+  "bench.coherence.locked": { en: "locked", de: "eingerastet", params: [] },
+  "bench.lens.preset.studio": { en: "Studio", de: "Studio", params: [] },
+  "bench.lens.preset.screen": { en: "Screen", de: "Leinwand", params: [] },
+  "bench.lens.preset.calm": { en: "Calm", de: "Ruhig", params: [] },
+  "bench.demo.phase.1": { en: "Heart", de: "Herz", params: [] },
+  "bench.demo.phase.2": { en: "Reference", de: "Referenz", params: [] },
+  "bench.demo.phase.3": { en: "Silence", de: "Stille", params: [] },
+  "bench.demo.phase.4": { en: "Engine", de: "Engine", params: [] },
+  "bench.demo.phase.5": { en: "Barrier", de: "Barriere", params: [] },
+  "bench.demo.phase.6": { en: "Evaluation", de: "Bewertung", params: [] },
+  "bench.demo.phase.7": { en: "Human", de: "Mensch", params: [] },
+  "bench.demo.phase.8": { en: "Rest", de: "Ruhe", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },

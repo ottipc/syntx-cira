@@ -31,7 +31,11 @@ export function absorbPoints(): { at: P2; psi: number }[] {
 
 // ---- G3/G4 engine orbits, depth orbits ----------------------------------------------------------------------------------
 export const ENGINE_ORBITS = { fwd: 124, inv: 131 } as const;
+/** Satellite start angles: on field bodies (F04 · F07 · F01 forward, F02 · F05 · F07 inverse); one revolution =
+ *  56 s = 8 beats, so the satellites pass the field ring in the heart's rhythm. */
+export const SAT_ANGLES = { fwd: [268, 28, 148], inv: [188, 312, 30] } as const;
 export const satellites = (r: number, n: number, a0 = 0): P2[] => Array.from({ length: n }, (_, i) => polar(a0 + (360 * i) / n, r));
+export const satellitesAt = (r: number, angles: readonly number[]): P2[] => angles.map((a) => polar(a, r));
 export const DEPTH = [{ r: 455, n: 3, cls: "back" }, { r: 508, n: 4, cls: "mid" }, { r: 562, n: 5, cls: "front" }] as const;
 
 // ---- G5 impulses on declared lanes -------------------------------------------------------------------------------------
@@ -40,6 +44,13 @@ export const DEPTH = [{ r: 455, n: 3, cls: "back" }, { r: 508, n: 4, cls: "mid" 
 export const impulseCount = (living: number): number => (living === 0 ? 0 : Math.min(3, Math.max(1, Math.round(living / 4))));
 /** Dash pattern for n impulses on a path with pathLength 100. */
 export const impulseDash = (n: number): string => (n === 0 ? "0 100" : `3 ${(100 / n - 3).toFixed(2)}`);
+/** Comet (v1.3.1): head and fading tail with the same offset — the head sits at the front end of its tail, so both move
+ *  as one body without any phase trick. */
+export function cometDash(n: number): { head: string; tail: string } {
+  if (n === 0) return { head: "0 100", tail: "0 100" };
+  const per = 100 / n;
+  return { head: `0 8.5 2.5 ${(per - 11).toFixed(2)}`, tail: `11 ${(per - 11).toFixed(2)}` };
+}
 /** Evaluation lanes (15.20): F06 reads Ω_A and Ω_R from outside the wall — into the bridge, never through the wall. */
 export function evalLanes(): { id: string; space: "A" | "R"; d: string }[] {
   const a0 = { x: LOBE.A.x - 20, y: LOBE.A.y + ORGAN_R + 4 }, a1 = { x: 470, y: 888 };
@@ -107,3 +118,41 @@ export const LENS_DEFAULTS: Readonly<Record<string, number>> = Object.fromEntrie
 /** Living signs of an organ: carriers with a vitality class (V0 absence and fixed signs carry none). A vitality
  *  property of the presentation, not a domain count; drives the impulses on the organ's lanes (G5). */
 export const livingCount = (cs: readonly { sem: SemId; epi: string | null }[]): number => cs.filter((c) => "data-vit" in semAttrs(c.sem, undefined, c.epi ?? undefined)).length;
+
+// ---- v1.3.1 one phase field: every motion takes its phase from the heart's pulse wave ---------------------------------
+/** Arrival of the pulse wave at radius r (ms after the lub), and its phase on the master circle. */
+export const arrivalMs = (r: number): number => (PULSE.travel * PULSE.period * Math.max(0, r - PULSE.r0)) / (PULSE.r1 - PULSE.r0);
+export const arrivalPsi = (r: number): number => psiOfMs(arrivalMs(r));
+/** Field bodies swell when the wave reaches them; lanes launch their impulse when the wave reaches the lane start. */
+export const FIELD_PSI = arrivalPsi(RING_R);
+export const lanePsi = (startR: number): number => arrivalPsi(startR);
+/** Skins of an organ: luminous membranes at +6/+12/+20 px; phase lag outward (a wave across the skin). */
+export const SKIN_GROW = [6, 12, 20] as const;
+
+// ---- G13 coherence (Kuramoto order parameter) ----------------------------------------------------------------------------
+/** r = |mean(e^{iψ})| over the phases of a resonant set: 1 = fully coherent, near 0 = spread. */
+export function orderParameter(psis: readonly number[]): number {
+  if (!psis.length) return 0;
+  const c = psis.reduce((s0, p) => s0 + Math.cos(p), 0) / psis.length, s1 = psis.reduce((s0, p) => s0 + Math.sin(p), 0) / psis.length;
+  return Math.hypot(c, s1);
+}
+export const COHERENCE_R = 236 as const;
+
+// ---- lens presets -------------------------------------------------------------------------------------------------------
+export const PRESETS: Readonly<Record<"studio" | "screen" | "calm", Readonly<Record<string, number>>>> = {
+  studio: { "--og-heart": 1, "--og-aura": 1, "--og-impulse": 1, "--og-rotation": 1, "--og-cells": 1, "--og-depth": 1 },
+  screen: { "--og-heart": 1.6, "--og-aura": 1.5, "--og-impulse": 1.7, "--og-rotation": 1, "--og-cells": 1.4, "--og-depth": 1.4 },
+  calm: { "--og-heart": 0.6, "--og-aura": 0.7, "--og-impulse": 0.5, "--og-rotation": 0.6, "--og-cells": 0.6, "--og-depth": 0.5 },
+};
+
+/** Rim light of a body: a linear gradient across it, bright on the side facing the heart (the only light source). */
+export function rimLine(c: P2, r: number): { x1: number; y1: number; x2: number; y2: number } {
+  const dx = HEART.x - c.x, dy = HEART.y - c.y, d = Math.hypot(dx, dy) || 1;
+  return { x1: c.x - (dx / d) * r, y1: c.y - (dy / d) * r, x2: c.x + (dx / d) * r, y2: c.y + (dy / d) * r };
+}
+export const SKIN_GRAD_R = ORGAN_R + 34;
+export const LOCKED_R = 1;
+/** Phase node state on the time stream (G14). */
+export const nodeState = (j: number, i: number): "done" | "now" | "next" => (j < i ? "done" : j === i ? "now" : "next");
+export const demoPrev = (i: number): number => Math.max(0, i - 1);
+export const demoFwd = (i: number): number => Math.min(7, i + 1);

@@ -72,3 +72,18 @@ export function membranePx(members: readonly MemberBox[], others: readonly Membe
   }
   return { plan, d: d.trim(), body };
 }
+
+/** Luminous skins (addendum v1.3.1): the certified closed contour grown radially by each offset in px — the skins lie
+ *  on the organ, they never float away from it. */
+export function membraneSkins(members: readonly MemberBox[], others: readonly MemberBox[], unit: number, grows: readonly number[], a = 0.3): string[] {
+  const sc = (m: MemberBox): MemberBox => ({ ...m, at: { x: m.at.x / unit, y: m.at.y / unit }, r: m.r / unit });
+  const plan = membranePlan(members.map(sc), others.map(sc), a);
+  if (!plan.draw) return [];
+  const n = plan.radii.length;
+  return grows.map((g) => {
+    const P = plan.radii.map((r, k) => { const ang = (2 * Math.PI * k) / n, rr = r + g / unit; return { x: (plan.centroid.x + rr * Math.cos(ang)) * unit, y: (plan.centroid.y + rr * Math.sin(ang)) * unit }; });
+    const seg = (i: number) => { const p0 = P[(i - 1 + n) % n]!, p1 = P[i]!, p2 = P[(i + 1) % n]!, p3 = P[(i + 2) % n]!;
+      return `C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} `; };
+    let d = `M ${P[0]!.x.toFixed(1)} ${P[0]!.y.toFixed(1)} `; for (let i = 0; i < n; i++) d += seg(i); return `${d}Z`;
+  });
+}

@@ -2734,6 +2734,81 @@ terms:
   en: 'Depth'
   de: 'Tiefe'
   meaning: 'View 00 calibration lens, organism intensity (addendum v1.3)'
+- key: bench.demo.stream
+  internal: ui
+  en: 'Demo time stream'
+  de: 'Zeitstrom der Demo'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.coherence
+  internal: ui
+  en: 'Coherence r'
+  de: 'Kohärenz r'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.coherence.rest
+  internal: ui
+  en: 'at rest'
+  de: 'in Ruhe'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.coherence.locked
+  internal: ui
+  en: 'locked'
+  de: 'eingerastet'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.lens.preset.studio
+  internal: ui
+  en: 'Studio'
+  de: 'Studio'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.lens.preset.screen
+  internal: ui
+  en: 'Screen'
+  de: 'Leinwand'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.lens.preset.calm
+  internal: ui
+  en: 'Calm'
+  de: 'Ruhig'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.1
+  internal: ui
+  en: 'Heart'
+  de: 'Herz'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.2
+  internal: ui
+  en: 'Reference'
+  de: 'Referenz'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.3
+  internal: ui
+  en: 'Silence'
+  de: 'Stille'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.4
+  internal: ui
+  en: 'Engine'
+  de: 'Engine'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.5
+  internal: ui
+  en: 'Barrier'
+  de: 'Barriere'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.6
+  internal: ui
+  en: 'Evaluation'
+  de: 'Bewertung'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.7
+  internal: ui
+  en: 'Human'
+  de: 'Mensch'
+  meaning: 'View 00 (addendum v1.3.1)'
+- key: bench.demo.phase.8
+  internal: ui
+  en: 'Rest'
+  de: 'Ruhe'
+  meaning: 'View 00 (addendum v1.3.1)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions
