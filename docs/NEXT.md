@@ -40,3 +40,4 @@ Umgebung bzw. dieses Mandats:
 4. **RV-GUI-07** — Demo-Zeitfenster und Hauptsequenz bestätigen (`frontend/src/demo/demo.steps.json`, Test AK-11).
 5. Push: Schreibzugriff auf `ottipc/syntx-cira` in dieser Umgebung nicht gewährt — Commits liegen lokal; Übergabe als
    Git-Bundle/Patch möglich.
+- 2026-11-29 · O4 (Addendum v1.3.3, CP11) umgesetzt; offen: Verify, Gate `lnsfe-organism-gate-o4`, Tag `lnsfe-organism-cp11`, Aufnahmen, Paket.
