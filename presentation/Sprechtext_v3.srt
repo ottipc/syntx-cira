@@ -1,0 +1,115 @@
+1
+00:00:00,400 --> 00:00:02,500
+A blackout can happen at any time.
+
+2
+00:00:03,100 --> 00:00:07,040
+In hospitals, public services or emergency services.
+
+3
+00:00:06,900 --> 00:00:08,420
+How prepared are we?
+
+4
+00:00:10,500 --> 00:00:14,170
+When information is lost, it is not gone completely.
+
+5
+00:00:14,200 --> 00:00:18,100
+Information can be missing while its relationships remain.
+
+6
+00:00:18,600 --> 00:00:25,010
+Those relationships let us reconstruct what is missing, and they show us what we truly cannot know.
+
+7
+00:00:26,000 --> 00:00:28,860
+So the question is: what can we reconstruct?
+
+8
+00:00:35,400 --> 00:00:37,520
+CIRA keeps three spaces apart.
+
+9
+00:00:37,400 --> 00:00:41,540
+Ground Truth is the complete state of our synthetic experiment.
+
+10
+00:00:41,400 --> 00:00:44,560
+Observation is what the AI is allowed to see.
+
+11
+00:00:44,400 --> 00:00:47,960
+Reconstruction is what the AI recovers from it.
+
+12
+00:00:48,000 --> 00:00:50,900
+The AI never receives Ground Truth.
+
+13
+00:00:51,200 --> 00:01:00,410
+Afterwards, CIRA compares the reconstruction with Ground Truth and measures what was recovered, how well it matches, and what remains open.
+
+14
+00:01:01,000 --> 00:01:02,220
+Here is CIRA.
+
+15
+00:01:10,600 --> 00:01:15,250
+This recording shows test results from a fixture. One heart sets the beat.
+
+16
+00:01:20,600 --> 00:01:25,840
+When I select an information packet, its partners in all three spaces resonate.
+
+17
+00:01:30,400 --> 00:01:35,010
+Every time step is a heartbeat: states change, values never move.
+
+18
+00:01:40,400 --> 00:01:45,840
+The engine only proposes. A human decides and opens the analytic view.
+
+19
+00:01:50,400 --> 00:01:55,500
+Exact fractions, with numerator and denominator, and no overall score.
+
+20
+00:02:00,500 --> 00:02:04,880
+The topology shows where a node sits and which relations carry it.
+
+21
+00:02:10,400 --> 00:02:14,910
+One attribute, three spaces: reference, observed, reconstructed.
+
+22
+00:02:20,500 --> 00:02:24,750
+And back to the living organism: same experiment, same moment.
+
+23
+00:02:30,800 --> 00:02:33,100
+CIRA starts long before a crisis.
+
+24
+00:02:32,950 --> 00:02:38,910
+It is designed to be model-independent: different AI models connect to the same measurement system.
+
+25
+00:02:38,750 --> 00:02:45,140
+We evaluate, measure and calibrate them, so civilian services are prepared before information is lost.
+
+26
+00:02:45,100 --> 00:02:51,260
+And when a crisis comes, AI can recover what is recoverable and show what remains unknown.
+
+27
+00:02:51,100 --> 00:02:52,740
+You can try CIRA now.
+
+28
+00:02:54,400 --> 00:02:56,310
+CIRA, powered by SYNTX.
+
+29
+00:02:57,000 --> 00:02:58,040
+Thank you.

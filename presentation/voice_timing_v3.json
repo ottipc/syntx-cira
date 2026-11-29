@@ -1,0 +1,209 @@
+{
+ "voice": "am_michael",
+ "pitch": "v3.0.0",
+ "sentences": [
+  {
+   "cue": "S01",
+   "start": 0.4,
+   "end": 2.2,
+   "speed": 1.0,
+   "text": "A blackout can happen at any time."
+  },
+  {
+   "cue": "S01",
+   "start": 3.1,
+   "end": 6.74,
+   "speed": 1.0,
+   "text": "In hospitals, public services or emergency services."
+  },
+  {
+   "cue": "S01",
+   "start": 6.9,
+   "end": 8.12,
+   "speed": 1.0,
+   "text": "How prepared are we?"
+  },
+  {
+   "cue": "S02",
+   "start": 10.5,
+   "end": 13.87,
+   "speed": 1.0,
+   "text": "When information is lost, it is not gone completely."
+  },
+  {
+   "cue": "S02",
+   "start": 14.2,
+   "end": 17.8,
+   "speed": 1.0,
+   "text": "Information can be missing while its relationships remain."
+  },
+  {
+   "cue": "S02",
+   "start": 18.6,
+   "end": 24.71,
+   "speed": 1.0,
+   "text": "Those relationships let us reconstruct what is missing, and they show us what we truly cannot know."
+  },
+  {
+   "cue": "S02",
+   "start": 26.0,
+   "end": 28.56,
+   "speed": 1.0,
+   "text": "So the question is: what can we reconstruct?"
+  },
+  {
+   "cue": "S03",
+   "start": 35.4,
+   "end": 37.22,
+   "speed": 1.0,
+   "text": "CIRA keeps three spaces apart."
+  },
+  {
+   "cue": "S03",
+   "start": 37.4,
+   "end": 41.24,
+   "speed": 1.014,
+   "text": "Ground Truth is the complete state of our synthetic experiment."
+  },
+  {
+   "cue": "S03",
+   "start": 41.4,
+   "end": 44.26,
+   "speed": 1.166,
+   "text": "Observation is what the AI is allowed to see."
+  },
+  {
+   "cue": "S03",
+   "start": 44.4,
+   "end": 47.66,
+   "speed": 1.0,
+   "text": "Reconstruction is what the AI recovers from it."
+  },
+  {
+   "cue": "S03",
+   "start": 48.0,
+   "end": 50.6,
+   "speed": 1.0,
+   "text": "The AI never receives Ground Truth."
+  },
+  {
+   "cue": "S03",
+   "start": 51.2,
+   "end": 60.11,
+   "speed": 1.0,
+   "text": "Afterwards, CIRA compares the reconstruction with Ground Truth and measures what was recovered, how well it matches, and what remains open."
+  },
+  {
+   "cue": "S03",
+   "start": 61.0,
+   "end": 61.92,
+   "speed": 1.0,
+   "text": "Here is CIRA."
+  },
+  {
+   "cue": "F1",
+   "start": 70.6,
+   "end": 74.95,
+   "speed": 1.0,
+   "text": "This recording shows test results from a fixture. One heart sets the beat."
+  },
+  {
+   "cue": "F1",
+   "start": 80.6,
+   "end": 85.54,
+   "speed": 1.0,
+   "text": "When I select an information packet, its partners in all three spaces resonate."
+  },
+  {
+   "cue": "F2",
+   "start": 90.4,
+   "end": 94.71,
+   "speed": 1.0,
+   "text": "Every time step is a heartbeat: states change, values never move."
+  },
+  {
+   "cue": "F2",
+   "start": 100.4,
+   "end": 105.54,
+   "speed": 1.0,
+   "text": "The engine only proposes. A human decides and opens the analytic view."
+  },
+  {
+   "cue": "F3",
+   "start": 110.4,
+   "end": 115.2,
+   "speed": 1.0,
+   "text": "Exact fractions, with numerator and denominator, and no overall score."
+  },
+  {
+   "cue": "F3",
+   "start": 120.5,
+   "end": 124.58,
+   "speed": 1.0,
+   "text": "The topology shows where a node sits and which relations carry it."
+  },
+  {
+   "cue": "F4",
+   "start": 130.4,
+   "end": 134.61,
+   "speed": 1.0,
+   "text": "One attribute, three spaces: reference, observed, reconstructed."
+  },
+  {
+   "cue": "F4",
+   "start": 140.5,
+   "end": 144.45,
+   "speed": 1.0,
+   "text": "And back to the living organism: same experiment, same moment."
+  },
+  {
+   "cue": "S05",
+   "start": 150.8,
+   "end": 152.8,
+   "speed": 1.036,
+   "text": "CIRA starts long before a crisis."
+  },
+  {
+   "cue": "S05",
+   "start": 152.95,
+   "end": 158.61,
+   "speed": 1.215,
+   "text": "It is designed to be model-independent: different AI models connect to the same measurement system."
+  },
+  {
+   "cue": "S05",
+   "start": 158.75,
+   "end": 164.84,
+   "speed": 1.216,
+   "text": "We evaluate, measure and calibrate them, so civilian services are prepared before information is lost."
+  },
+  {
+   "cue": "S05",
+   "start": 165.1,
+   "end": 170.96,
+   "speed": 1.08,
+   "text": "And when a crisis comes, AI can recover what is recoverable and show what remains unknown."
+  },
+  {
+   "cue": "S05",
+   "start": 171.1,
+   "end": 172.44,
+   "speed": 1.0,
+   "text": "You can try CIRA now."
+  },
+  {
+   "cue": "S05",
+   "start": 174.4,
+   "end": 176.01,
+   "speed": 1.0,
+   "text": "CIRA, powered by SYNTX."
+  },
+  {
+   "cue": "S05",
+   "start": 177.0,
+   "end": 177.74,
+   "speed": 1.0,
+   "text": "Thank you."
+  }
+ ]
+}
