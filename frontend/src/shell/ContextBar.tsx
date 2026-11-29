@@ -23,7 +23,7 @@ export function ContextBar({ actions }: { actions: ReactNode }) {
           <span className="mono-value" data-term="ui.tick_of">{t("ui.tick_of", { t: session.tick, n: x.ticks.last })}</span>
         </>) : <span className="secondary">{t("product.tagline")}</span>}
       </div>
-      {back ? <a className="organism-return" href={back} data-action="organism-return" data-term="bench.return"><i aria-hidden="true" />{t("bench.return")}</a> : null}
+      {back ? <a className="organism-return" href={back} data-action="organism-return" data-term="bench.return">{t("bench.return")}</a> : null}
       <span className="spacer" />
       <button type="button" className="chip" aria-pressed={session.mode === "presentation"} data-term="ui.mode.presentation"
         onClick={() => go({ mode: session.mode === "presentation" ? "standard" : "presentation" })}>{t("ui.mode.presentation")}</button>

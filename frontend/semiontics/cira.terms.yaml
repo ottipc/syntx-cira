@@ -2847,7 +2847,7 @@ terms:
 - key: bench.demo.watch.8
   internal: ui
   en: 'Watch: the pointer on Living organism; back to the heart.'
-  de: 'Achte auf: den Zeiger auf Lebender Organismus; zurück zum Herz.'
+  de: 'Achte auf: den Zeiger auf Organismus; zurück zum Herz.'
   meaning: 'View 00 presentation legibility (addendum v1.3.1)'
 - key: bench.read
   internal: ui
@@ -2887,7 +2887,7 @@ terms:
 - key: bench.return
   internal: ui
   en: 'Living organism'
-  de: 'Lebender Organismus'
+  de: 'Organismus'
   meaning: 'joint demo / bidirectional navigation (addendum v1.3.2)'
 - key: bench.stage.definitions
   internal: ui

@@ -560,7 +560,7 @@
 | `bench.demo.watch.5` | ui | Watch: distance and accuracy share one denominator. | Achte auf: Distanz und Genauigkeit teilen einen Nenner. | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.demo.watch.6` | ui | Watch: node eight and its relations light up. | Achte auf: Knoten acht und seine Relationen leuchten auf. | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.demo.watch.7` | ui | Watch: the row of node eight across the three spaces. | Achte auf: die Zeile von Knoten acht über die drei Räume. | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.demo.watch.8` | ui | Watch: the pointer on Living organism; back to the heart. | Achte auf: den Zeiger auf Lebender Organismus; zurück zum Herz. | View 00 presentation legibility (addendum v1.3.1) |
+| `bench.demo.watch.8` | ui | Watch: the pointer on Living organism; back to the heart. | Achte auf: den Zeiger auf Organismus; zurück zum Herz. | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read` | ui | Reading the motion | Bewegung lesen | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.1` | ui | Heartbeat — the system clock | Herzschlag — der Systemtakt | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.2` | ui | Light impulse — information flows | Lichtimpuls — Information fließt | View 00 presentation legibility (addendum v1.3.1) |
@@ -568,7 +568,7 @@
 | `bench.read.4` | ui | Dark, slow breath — not observed | Dunkler, langsamer Atem — nicht beobachtet | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.5` | ui | Red double rings — a rule is violated | Rote Doppelringe — eine Regel ist verletzt | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.6` | ui | Red line — barrier; only the window lets light through | Rote Linie — Barriere; nur das Fenster lässt Licht durch | View 00 presentation legibility (addendum v1.3.1) |
-| `bench.return` | ui | Living organism | Lebender Organismus | joint demo / bidirectional navigation (addendum v1.3.2) |
+| `bench.return` | ui | Living organism | Organismus | joint demo / bidirectional navigation (addendum v1.3.2) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |
