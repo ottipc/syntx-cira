@@ -110,3 +110,4 @@
 - 2026-11-29 · O3-Fix (IC-32): Verify rot (TX28 DE ctx-exp geklemmt, TX29 33 Baselines). Pille kompakt, DE „Organismus“, Baselines nach Sichtprüfung ersetzt; Teilläufe TX28 DE 66/66, TX29 33/33 grün.
 - 2026-11-29 · O3-Gate: verify 940/940 (0 Skips), Gate 1187/0/0 sha256:ae35beed…; Tag lnsfe-organism-cp10. Nächstes: Owner-Review CP10 lokal.
 - 2026-11-29 · O4 / CP11: Addendum v1.3.3 (Ruhe, Tiefe, Lesbarkeit) nach Kalibrierung A–D = ja; Tests zuerst (grammar v1.3.3, calyx Bogenzeile 11), Umsetzung Bench/CSS/Begriffe, IC-33 Governor-Aufwärmphase. Ebenen 71 ≤ CP10 73.
+- 2026-11-29 · O4-Gate: verify 948/948 (0 Skips), Gate 1195/0/0 sha256:629401c3…; Tag lnsfe-organism-cp11.
