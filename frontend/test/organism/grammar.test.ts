@@ -7,6 +7,7 @@ import * as C from "../../src/semiontics/organism/calyx";
 import * as G from "../../src/semiontics/organism/grammar";
 import { actionsBefore, DEMO00, DEMO_ACTIONS, DEMO_TOTAL_MS, demoClockText, dueActions, stepAt, stepStartMs } from "../../src/semiontics/organism/demo00";
 import { benchUrl } from "../../src/session/params";
+import { BUDGET_WARMUP_FRAMES } from "../../src/semiontics/organism/clock";
 import { TERMS, type TermKey } from "../../src/language/generated/terms";
 import { membraneSkins, membranePx } from "../../src/semiontics/organism/membrane";
 
@@ -144,5 +145,66 @@ describe("[v1.3.2] glow rims, bidirectional navigation, joint demo", () => {
     DEMO_ACTIONS.forEach((a, i) => { if (a.kind === "click" || a.kind === "focusEl") { const p = DEMO_ACTIONS[i - 1]!; expect(p.kind).toBe("point"); expect("sel" in p && p.sel).toBe(a.sel); } });
     expect(dueActions(12000, [])).toEqual([0, 1, 2]); expect(dueActions(12000, [0, 1])).toEqual([2]); expect(actionsBefore(10500)).toEqual([0]);
     for (const s0 of DEMO00.steps) { const e = TERMS[s0.key as TermKey] as unknown as { en: string }; expect(e.en.split(/\s+/).length).toBeLessThanOrEqual(14); }
+  });
+});
+
+describe("[v1.3.3] calm, depth, legibility (CP11)", () => {
+  const b3 = CSS.slice(CSS.indexOf("Addendum v1.3.3"));
+  const deg = (r: number) => (r * 180) / Math.PI, gap = (a: number, b: number) => { const d = Math.abs(deg(a) - deg(b)) % 360; return Math.min(d, 360 - d); };
+  it("[M2] cascade: heart first, Ω_A 120° behind, Ω_O 240°, Ω_R with the next heartbeat; peristaltic lag inner → seam → haze", () => {
+    expect(gap(G.CASCADE.A, 0)).toBeCloseTo(120, 6); expect(gap(G.CASCADE.O, 0)).toBeCloseTo(120, 6); expect(G.CASCADE.R).toBeCloseTo(0, 9);
+    expect(gap(G.CASCADE.A, G.CASCADE.O)).toBeCloseTo(120, 6);
+    for (const k of ["A", "O", "R"] as const) { const [s0, s1, s2] = G.membranePsi(k); expect(gap(s0!, G.CASCADE[k])).toBeCloseTo(0, 6); expect(gap(s0!, s1!)).toBeCloseTo(360 * 400 / 14000, 4); expect(gap(s0!, s2!)).toBeCloseTo(360 * 800 / 14000, 4); }
+    expect(BENCH).toMatch(/grammar\.CASCADE\[kk\]/);
+  });
+  it("[M5] three membrane layers per organ, all 14 s, never rotating; vigor and the Auras slider set the stroke", () => {
+    for (const c of ["og-haze", "og-skin", "og-glowrim"]) expect(BENCH, c).toContain(`className="${c}`);
+    expect(BENCH).not.toMatch(/className="bench-skin-glow anim"/);
+    for (const k of ["vital-skin", "vital-haze", "vital-glowrim"]) { const m = new RegExp(`@keyframes ${k} \\{([\\s\\S]*?\\})\\s*\\}`).exec(b3)?.[1] ?? /@keyframes vital-glowrim \{([\s\S]*?\})\s*\}/.exec(block)![1]!;
+      expect(m, k).not.toMatch(/rotate/); expect(m, k).toMatch(/--og-aura/); expect(m, k).toMatch(/--og-vigor/); }
+    expect(b3).toMatch(/\.bench-lobe :is\(\.og-skin, \.og-glowrim, \.og-haze\) \{ animation-duration: 14s; \}/);
+    expect(G.HAZE_R).toBeGreaterThan(C.ORGAN_R + 40);
+  });
+  it("[M3] quiet lanes: thin core, a 28 s drift in flow direction, impulses at 7 s, a one-shot surge per step or focus", () => {
+    expect(b3).toMatch(/\.living-bench \.bench-conduit \.core \{ stroke-width: 1; stroke-opacity: 0\.35; \}/);
+    expect(b3).toMatch(/\.og-drift \{[^}]*animation: vital-impulse 28s linear infinite/);
+    expect(b3).toMatch(/\.living-bench \.og-impulse \{ animation-duration: 7s; \}/);
+    expect(b3).toMatch(/@keyframes event-surge/); expect(BENCH).toMatch(/key=\{`s\$\{surge\}`\}/);
+  });
+  it("[M4] heart in four layers: depth wave (thirds), light breath, corona (112 s), shock wave and welcome bloom", () => {
+    expect(G.DEEP_PSI.map((p) => Math.round(deg(p)))).toEqual([0, 240, 120]);
+    for (const c of ["og-well", "og-heartlight", "og-corona", "og-tickbeat", "og-bloom"]) expect(BENCH, c).toContain(c);
+    expect((G.coronaRays(16, 96, 150).match(/Z/g) ?? []).length).toBe(16);
+    expect(b3).toMatch(/\.og-corona \{[^}]*vital-rot 112s/);
+    expect(BENCH).not.toContain("og-depth-dot");
+  });
+  it("[M6] field space behind the stage: nebulae behind their organs, stars in parallax, transform and opacity only", () => {
+    const pct = (k: "A" | "O" | "R") => ({ x: ((C.LOBE[k].x - C.STAGE.x) / C.STAGE.w) * 100, y: ((C.LOBE[k].y - C.STAGE.y) / C.STAGE.h) * 100 });
+    for (const k of ["A", "O", "R"] as const) {
+      const m = new RegExp(`\\.og-neb\\.${k.toLowerCase()} \\{ left: ([0-9.]+)%; top: ([0-9.]+)%;`).exec(b3)!;
+      expect(Math.abs(Number(m[1]) - pct(k).x), k).toBeLessThan(1); expect(Math.abs(Number(m[2]) - pct(k).y), k).toBeLessThan(1);
+    }
+    expect(BENCH).toMatch(/className="og-atmo"/);
+    for (const k of ["vital-nebula", "vital-drift", "vital-twinkle"]) { const m = new RegExp(`@keyframes ${k} \\{([\\s\\S]*?\\})\\s*\\}`).exec(b3)![1]!; expect(m, k).not.toMatch(/fill|stroke|color|width|height|left|top/); }
+  });
+  it("[M7] legible labels: every field title fits its body (EN/DE), new stage classes ≥ 11 units, a contrast seam without filter", () => {
+    for (let i = 1; i <= 7; i++) { const e = TERMS[`bench.field.title.f0${i}` as TermKey] as unknown as { en: string; de: string };
+      for (const txt of [e.en, e.de]) for (const l of G.fieldTitle(txt, C.HEART).lines) {
+        expect(l.text.length, txt).toBeLessThanOrEqual(11);
+        expect(G.FIELD_TITLE.fit / (l.text.length * G.FIELD_TITLE.size * G.FIELD_TITLE.em), txt).toBeGreaterThanOrEqual(0.85);
+        expect(Math.abs(l.y - C.HEART.y) + G.FIELD_TITLE.size / 2, txt).toBeLessThan(C.FIELD_GEOM.inner);
+      } }
+    const sizes = [...b3.matchAll(/font-size: var\(--bp-([0-9_]+)\)/g)].map((m) => Number(m[1]!.replace("_", ".")));
+    expect(sizes.length).toBeGreaterThan(8); for (const s0 of sizes) expect(s0).toBeGreaterThanOrEqual(G.LABEL.minimum);
+    expect(b3).toMatch(/paint-order: stroke/); expect(b3).not.toMatch(/filter: url/);
+  });
+  it("[IC-33] the frame-budget window measures motion, not loading: warm-up frames are skipped first", () => {
+    expect(BUDGET_WARMUP_FRAMES).toBeGreaterThanOrEqual(60);
+    expect(readFileSync(join(__dirname, "..", "..", "src", "shell", "OrganismProvider.tsx"), "utf-8")).toMatch(/if \(warm < BUDGET_WARMUP_FRAMES\)/);
+  });
+  it("[M8/M9] status line from existing projections; demo stage dims the side panels, the decision lifts the left one", () => {
+    expect(BENCH).toMatch(/t\("bench\.status", \{ v: tension\.length, d: conflicts \}\)/); expect(BENCH).toMatch(/t\("bench\.heart", \{ t: tick, n: x\.ticks\.last \}\)/);
+    expect(b3).toMatch(/html\[data-demo-phase\] \.living-bench :is\(\.bench-left, \.bench-right\) \{ opacity: 0\.5/);
+    expect(b3).toMatch(/html\[data-demo-phase="4"\] \.living-bench \.bench-left \{ opacity: 1/);
   });
 });

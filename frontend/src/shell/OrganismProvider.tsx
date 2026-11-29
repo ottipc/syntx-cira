@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useVitalSync } from "./useVitalSync";
 import {
-  BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, hasContinuousMotion, minLevel, p95,
+  BUDGET_WARMUP_FRAMES, BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, hasContinuousMotion, minLevel, p95,
   useReducedMotion, type Level, type OrganismValue, type TopoShell,
 } from "../semiontics";
 
@@ -45,8 +45,9 @@ export function useOrganismRoot(initial: Level = DEFAULT_LEVEL): { value: Organi
 
   useEffect(() => {
     if (!continuous || typeof requestAnimationFrame === "undefined") return undefined;
-    const frames: number[] = []; let last = 0, raf = 0;
+    const frames: number[] = []; let last = 0, raf = 0, warm = 0;
     const sample = (t: number) => {
+      if (warm < BUDGET_WARMUP_FRAMES) { warm++; last = t; raf = requestAnimationFrame(sample); return; }
       if (last) frames.push(t - last); last = t;
       if (frames.length < BUDGET_WINDOW) { raf = requestAnimationFrame(sample); return; }
       setCeiling((c) => budgetCeiling(c, p95(frames)));

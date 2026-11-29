@@ -1060,3 +1060,130 @@ html[data-demo-phase="4"] .living-bench :is(.og-beat, .og-pulse) { animation-pla
 @keyframes vital-pointer { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
 /* while the demo runs, the analytic workspace can scroll its content clear of the overlay */
 html[data-demo-phase] .shell:not(.bench) main.zone-c { padding-bottom: 30vh; scroll-padding-bottom: 30vh; }
+/* ===== Addendum v1.3.3 · calm, depth, legibility (CP11): tiers M1, cascade M2, quiet lanes M3, heart M4, membranes M5,
+   field space M6, label hierarchy M7, status line M8, demo stage M9. No filter on the stage; text never moves. ===== */
+:root {
+  --bp-11_5: 11.5px;
+  --bp-12_5: 12.5px;
+  --bp-16: 16px;
+  --bp-22: 22px;
+  --og-tile-s1: 211px 173px, 157px 239px, 293px 197px, 97px 113px, 131px 89px, 173px 151px;
+  --og-tile-tw: 389px 317px, 271px 353px;
+}
+.living-bench { --og-deep-k: 1; }
+/* M6 field space: a living room behind the stage (compositor layers, transform/opacity only, 28–112 s) */
+.bench-stagecol { position: relative; }
+.bench-stagecol > .bench-canvas { position: relative; z-index: 1; }
+.og-atmo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: min(1, calc(0.5 + 0.5 * var(--og-depth))); }
+.og-neb { position: absolute; width: 46%; aspect-ratio: 1; margin: -23% 0 0 -23%; border-radius: 50%; will-change: transform, opacity;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--og-neb) 24%, transparent), color-mix(in srgb, var(--og-neb) 8%, transparent) 58%, transparent);
+  animation: vital-nebula 112s var(--og-ease) infinite; }
+.og-neb.h { left: 50%; top: 43.9%; width: 64%; margin: -32% 0 0 -32%; --og-neb: var(--col-brand-core); animation-duration: 56s; }
+.og-neb.a { left: 16.2%; top: 54.8%; --og-neb: var(--col-space-actual); }
+.og-neb.o { left: 50%; top: 85.9%; --og-neb: var(--col-space-observed); animation-direction: reverse; }
+.og-neb.r { left: 83.8%; top: 54.8%; --og-neb: var(--col-space-reconstructed); animation-direction: alternate; }
+@keyframes vital-nebula { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; } 50% { transform: translate(1.5%, -1%) scale(1.08); opacity: 1; } }
+.og-stars { position: absolute; inset: calc(var(--space-32) * -2); background-repeat: repeat; will-change: transform; }
+.og-stars.s1 { opacity: 0.55; background-size: var(--og-tile-s1); animation: vital-drift 112s var(--og-ease) infinite alternate;
+  background-image: radial-gradient(circle at 23% 31%, color-mix(in srgb, var(--ink-1) 80%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 71% 64%, color-mix(in srgb, var(--ink-1) 60%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 44% 82%, color-mix(in srgb, var(--col-brand-core) 70%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 61% 17%, var(--ink-2) 0 var(--bp-1), transparent var(--bp-1)), radial-gradient(circle at 12% 58%, var(--ink-3) 0 var(--bp-1), transparent var(--bp-1)),
+    radial-gradient(circle at 83% 91%, var(--ink-2) 0 var(--bp-1), transparent var(--bp-1)); }
+.og-stars.tw { background-size: var(--og-tile-tw); animation: vital-twinkle 28s var(--og-ease) infinite;
+  background-image: radial-gradient(circle at 37% 43%, var(--ink-1) 0 var(--bp-1), color-mix(in srgb, var(--col-brand-core) 40%, transparent) var(--bp-2), transparent var(--bp-7_5)),
+    radial-gradient(circle at 76% 22%, var(--ink-1) 0 var(--bp-1), color-mix(in srgb, var(--col-space-reconstructed) 40%, transparent) var(--bp-2), transparent var(--bp-7_5)); }
+@keyframes vital-drift { from { transform: translate(0, 0); } to { transform: translate(-1.2%, -0.8%); } }
+@keyframes vital-twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.75; } }
+.living-bench .bench-vignette { opacity: 0.85; }
+/* M4 heart: depth wave, light breath, corona, shock wave, welcome bloom */
+.og-corona { fill: url(#og-corona); stroke: none; opacity: min(1, calc(0.38 * var(--og-heart))); transform-box: fill-box; transform-origin: center;
+  animation: vital-rot 112s linear infinite; }
+.og-heartlight { fill: url(#og-heartlight); stroke: none; transform-box: fill-box; transform-origin: center; animation: vital-heartlight 14s var(--og-ease) infinite; }
+@keyframes vital-heartlight { 0%, 100% { opacity: min(1, calc(0.35 * var(--og-heart))); transform: scale(0.9); } 50% { opacity: min(1, calc(0.95 * var(--og-heart))); transform: scale(1); } }
+.og-well { fill: none; stroke: var(--col-brand-core); stroke-width: 2.4; transform-box: fill-box; transform-origin: center; opacity: 0; animation: vital-well 14s linear infinite; }
+@keyframes vital-well { 0% { transform: scale(0.16); opacity: 0; } 14% { opacity: min(0.95, calc(0.7 * var(--og-heart) * var(--og-deep-k))); } 100% { transform: scale(1); opacity: 0; } }
+.og-bloom { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: event-bloom 2.8s var(--og-settle) 0.3s 1 both; }
+@keyframes event-bloom { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.living-bench .bench-heart-glow { opacity: 0.85; }
+.living-bench .og-pulse { stroke-width: 2.4; }
+/* the outer rings of the centre step back so the middle carries */
+.living-bench .og-orbit { stroke-opacity: 0.2; } .living-bench .og-eng .og-sat { opacity: 0.7; }
+.living-bench .og-eng.r-calm .og-rot { animation-duration: calc(112s / var(--og-rotation)); }
+.living-bench .og-coherence { stroke-opacity: 0.16; } .living-bench .bench-orbit { stroke-opacity: 0.08; }
+/* M5 membranes: inner skin, seam, outer haze — 14 s for every organ, cascade phase, peristaltic lag, vigor × Auras */
+.living-bench .og-haze { stroke: none; transform-box: fill-box; transform-origin: center; }
+.lobe-a .og-haze { fill: url(#og-haze-A); } .lobe-o .og-haze { fill: url(#og-haze-O); } .lobe-r .og-haze { fill: url(#og-haze-R); }
+.living-bench .og-haze.tense { fill: url(#og-haze-T); }
+.living-bench .og-skin { stroke: none; transform-box: fill-box; transform-origin: center; }
+.lobe-a .og-skin { fill: url(#og-skinin-A); } .lobe-o .og-skin { fill: url(#og-skinin-O); } .lobe-r .og-skin { fill: url(#og-skinin-R); }
+.living-bench .og-glowrim { fill: none; stroke-width: 2.6; stroke-opacity: 0.75; --rim-k: 1; }
+.shell[data-organism-level="VL2"] .living-bench .og-haze, .shell[data-organism-level="VL3"] .living-bench .og-haze { animation: vital-haze 14s var(--og-ease) infinite; }
+.shell[data-organism-level="VL2"] .living-bench .og-skin, .shell[data-organism-level="VL3"] .living-bench .og-skin { animation: vital-skin 14s var(--og-ease) infinite; }
+.shell[data-organism-level] .living-bench .bench-lobe :is(.og-skin, .og-glowrim, .og-haze) { animation-duration: 14s; }
+@keyframes vital-skin { 0%, 100% { transform: scale(1); opacity: calc(0.4 + 0.2 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + 0.012 * var(--og-aura) * var(--og-vigor))); opacity: 1; } }
+@keyframes vital-haze { 0%, 100% { transform: scale(1); opacity: calc(0.35 + 0.25 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.035 + 0.06 * var(--og-vigor)) * var(--og-aura))); opacity: 1; } }
+@keyframes vital-glowrim { 0%, 100% { transform: scale(1); opacity: calc(0.5 - 0.15 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.015 + 0.035 * var(--og-vigor)) * var(--og-aura) * var(--rim-k))); opacity: 1; } }
+.og-flare { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: event-flare 1.6s var(--og-settle) 0.35s 1 both; }
+.lobe-a .og-flare { stroke: var(--col-space-actual); } .lobe-o .og-flare { stroke: var(--col-space-observed); } .lobe-r .og-flare { stroke: var(--col-space-reconstructed); }
+@keyframes event-flare { from { transform: scale(1); opacity: 0.95; } to { transform: scale(1.14); opacity: 0; } }
+/* the overtone: the innermost run keeps each organ's own rhythm, calmer */
+.shell[data-organism-level] .living-bench .lobe-a .og-run { animation-duration: 28s; } .shell[data-organism-level] .living-bench .lobe-o .og-run { animation-duration: 14s; }
+.shell[data-organism-level] .living-bench .lobe-r .og-run { animation-duration: 7s; }
+/* M3 quiet lanes: fine carriers, a slow drift in flow direction, calmer impulses, a one-shot surge per event */
+.living-bench .bench-conduit .core { stroke-width: 1; stroke-opacity: 0.35; }
+.living-bench .bench-conduit .glow { stroke-width: 5; stroke-opacity: 0.06; }
+.living-bench .bench-conduit.eval .core { stroke-width: 1; stroke-opacity: 0.3; }
+.og-drift { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0.4 2.6; stroke-opacity: 0.55; animation: vital-impulse 28s linear infinite; }
+.bench-conduit.space-a .og-drift { stroke: var(--col-space-actual); } .bench-conduit.space-o .og-drift { stroke: var(--col-space-observed); }
+.bench-conduit.space-r .og-drift { stroke: var(--col-space-reconstructed); }
+.living-bench .og-impulse { animation-duration: 7s; }
+.living-bench .og-impulse:not(.tail) { stroke-width: 3.4; } .living-bench .og-impulse.tail { stroke-width: 1.8; }
+.og-surge { fill: none; stroke: var(--ink-1); stroke-width: 4; stroke-linecap: round; opacity: 0; animation: event-surge 1.75s var(--og-ease) 1 both; }
+@keyframes event-surge { 0% { stroke-dashoffset: 100; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.living-bench .bench-chain { stroke-width: 1; stroke-opacity: 0.6; }
+.living-bench .bench-arc-line { stroke-width: 1.4; stroke-opacity: 0.45; }
+/* M7 label hierarchy: function first, number small; larger sizes; a dark contrast seam (paint-order) instead of a filter */
+.bench-canvas :is(.bench-ftitle, .bench-fid, .bench-field-name, .bench-lobe-title, .bench-lobe-sub, .bench-kicker, .bench-stage-label, .bench-caption, .bench-status,
+  .bench-wall-label, .bench-tension-label, .bench-note-svg, .bench-tick text, .bench-periphery text) {
+  paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 3.5; stroke-linejoin: round; }
+.bench-ftitle { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-12); font-weight: 700; letter-spacing: 0.02em; fill: var(--ink-1); }
+.bench-fid { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--col-brand-core); }
+.living-bench .bench-field.gate .bench-fid { fill: var(--col-eval-violation); }
+.bench-glyph-wm { opacity: 0.28; }
+.living-bench .bench-field-name { font-size: var(--bp-11); font-weight: 600; fill: var(--ink-2); }
+.living-bench .bench-lobe-title { font-size: var(--bp-16); } .living-bench .bench-lobe-title .omega { font-size: var(--bp-16); }
+.living-bench .bench-lobe-sub { font-size: var(--bp-12_5); fill: var(--ink-1); }
+.living-bench .bench-kicker { font-size: var(--bp-11_5); }
+.bench-ksub { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-11); font-weight: 500; letter-spacing: 0.01em; fill: var(--ink-2); }
+.living-bench .bench-stage-label { font-size: var(--bp-11); fill: var(--ink-1); }
+.living-bench .bench-tick text { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-caption { font-size: var(--bp-11); fill: var(--col-brand-core); }
+.bench-status { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-11); fill: var(--ink-1); }
+.living-bench .bench-wall-label { font-size: var(--bp-11_5); }
+.living-bench .bench-tension-label { font-size: var(--bp-12); }
+.living-bench .bench-note-svg { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-periphery .t1 { font-size: var(--bp-12); } .living-bench .bench-periphery .t2 { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-band .frac { font-size: var(--bp-16); }
+/* M9 demo stage: side panels step back (the decision lifts the left one), the stage fills the height above a flatter overlay */
+html[data-demo-phase] .living-bench :is(.bench-left, .bench-right) { opacity: 0.5; transition: opacity 0.6s; }
+html[data-demo-phase="4"] .living-bench .bench-left { opacity: 1; }
+html[data-demo-phase="4"] .living-bench [data-action="approve"] { box-shadow: 0 0 0 var(--bp-2) var(--col-brand-core), 0 0 var(--space-16) color-mix(in srgb, var(--col-brand-core) 60%, transparent); }
+html[data-demo-phase] .living-bench .bench-canvas { max-height: calc(100vh - var(--space-32) * 6.5); }
+html[data-demo-phase="1"] .living-bench { --og-deep-k: 1.5; }
+html[data-demo-phase="2"] .living-bench .bench-canvas :is([data-demo-zone="bridge"], [data-demo-zone="periphery"]) { opacity: 0.6; }
+html[data-demo-phase="3"] .living-bench .bench-canvas :is([data-demo-zone="bridge"], [data-demo-zone="periphery"]) { opacity: 0.6; }
+html[data-demo-phase="4"] .living-bench .bench-canvas [data-demo-zone] { opacity: 0.7; }
+.og-director { padding: var(--space-8) var(--space-16) var(--space-8); }
+.og-director .og-stream { height: calc(var(--space-16) * 2.2); }
+.og-dir-text { font-size: var(--bp-22); }
+/* analytic GUI during the demo: the active view and the focus frame read at a distance */
+html[data-demo-phase] .shell:not(.bench) .zone-b [aria-current="page"] { color: var(--ink-1); box-shadow: inset var(--border-width-emphasis) 0 0 var(--col-brand-core);
+  background: color-mix(in srgb, var(--col-brand-core) 16%, transparent); }
+html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline: var(--border-width-emphasis) solid var(--col-brand-core); outline-offset: var(--bp-2); }
+/* the resonance corona runs only while something is addressed (no hidden layer at rest) */
+.living-bench .og-rescorona { animation: none; }
+.living-bench .og-rescorona[data-addressed] { animation: vital-rescorona 3.5s var(--og-ease) infinite; }

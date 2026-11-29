@@ -104,7 +104,7 @@ export function organGeom(space: "A" | "O" | "R", counts: Readonly<Record<"A" | 
   const c = LOBE[space], others = (["A", "O", "R"] as const).filter((k) => k !== space).flatMap((k) => cellSites(k, counts[k]));
   // titles outside the tissue: A/R above the body, Ω_O on its right shoulder (the stream enters O from above)
   const title = space === "O" ? { x: c.x + ORGAN_R - 18, y: c.y - ORGAN_R + 12, anchor: "start" as const } : { x: c.x, y: c.y - ORGAN_R - 18, anchor: "middle" as const };
-  const sub = space === "O" ? { x: title.x, y: title.y + 16 } : { x: c.x, y: c.y + ORGAN_R + 35 };
+  const sub = space === "O" ? { x: title.x, y: title.y + 17 } : { x: c.x, y: c.y + ORGAN_R + 41 };
   return { sites: cellSites(space, counts[space]), others, r: (CELL / 2) * Math.SQRT2 + 3, title, sub, frame: { x: c.x - ORGAN_R, y: c.y - ORGAN_R, w: 2 * ORGAN_R, h: 2 * ORGAN_R } };
 }
 export const HEART_GEOM = { glow: 230, core: 74, ring: 88, emblem: { x: HEART.x - 62, y: HEART.y - 64, w: 124, h: 124 }, caption: { x: HEART.x, y: HEART.y + 105 } } as const;
@@ -129,7 +129,7 @@ export function ringGeom(ids: readonly string[]): { id: string; label: string; a
 }
 export const WALL_LABEL = { title: { x: wallEnd().x - 6, y: wallEnd().y + 16 }, sub: { x: wallEnd().x - 6, y: wallEnd().y + 30 } } as const;
 /** One label for the violated rules, under the Ω_A title (outside the tissue). */
-export const TENSION_LABEL: P2 = { x: LOBE.A.x, y: LOBE.A.y + ORGAN_R + 53 };
+export const TENSION_LABEL: P2 = { x: LOBE.A.x, y: LOBE.A.y + ORGAN_R + 59 };
 export const tensionGeom = (p: P2) => ({ c: p, field: 56, ring: 30, label: { x: p.x, y: p.y - 40 } });
 /** Z1 slot of the focused sign: outside its organ, on the ray from the organ centre through the sign (no sign is covered). */
 export function slotGeom(p: P2, space: "A" | "O" | "R") {

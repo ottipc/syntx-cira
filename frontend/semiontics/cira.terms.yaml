@@ -2454,13 +2454,13 @@ terms:
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.time
   internal: ui
-  en: 'Time · rounds'
-  de: 'Zeit · Runden'
+  en: 'Time'
+  de: 'Zeit'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.process
   internal: ui
-  en: 'Process · outer arc'
-  de: 'Prozess · äußerer Bogen'
+  en: 'Process'
+  de: 'Prozess'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.window
   internal: ui
@@ -2474,8 +2474,8 @@ terms:
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.barrier.sub
   internal: ui
-  en: 'the engine never sees Ω_A'
-  de: 'die Engine sieht Ω_A nie'
+  en: 'the engine never sees the truth Ω_A'
+  de: 'die Engine sieht die Wahrheit Ω_A nie'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.violated
   internal: ui
@@ -2489,41 +2489,44 @@ terms:
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.bridge
   internal: ui
-  en: 'Evaluation bridge · outside the wall'
-  de: 'Evaluationsbrücke · außerhalb der Wand'
+  en: 'Evaluation'
+  de: 'Auswertung'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.bridge.bracket
   internal: ui
-  en: 'same denominator W(D_det) · M05 stands apart'
-  de: 'gleicher Nenner W(D_det) · M05 steht abgesetzt'
+  en: 'distance & accuracy: one base · coverage separate'
+  de: 'Abstand & Genauigkeit: eine Basis · Abdeckung getrennt'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.periphery
   internal: ui
-  en: 'Periphery · decisions'
-  de: 'Peripherie · Entscheidungen'
+  en: 'Human decision'
+  de: 'Entscheidung'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.periphery.pending
   internal: ui
-  en: 'merge conflicts awaiting a human decision: {n}'
-  de: 'Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n}'
+  en: 'Open decisions: {n}'
+  de: 'Offene Entscheidungen: {n}'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
   params:
   - n
 - key: bench.periphery.r2
   internal: ui
-  en: 'approve and reject carry equal salience'
-  de: 'Freigabe und Ablehnung tragen gleiche Salienz'
+  en: 'Approve and Reject weigh the same'
+  de: 'Freigabe und Ablehnung wiegen gleich'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.periphery.r4
   internal: ui
-  en: 'the boundary signature appears when nothing more is reconstructable'
-  de: 'die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist'
+  en: 'boundary sign: nothing left to reconstruct'
+  de: 'Grenzzeichen: nichts mehr zu rekonstruieren'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.heart
   internal: ui
-  en: 'CIRA · one heart · one breath · 14 s'
-  de: 'CIRA · ein Herz · ein Atem · 14 s'
+  en: 'CIRA · step {t} of {n}'
+  de: 'CIRA · Schritt {t} von {n}'
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
+  params:
+  - t
+  - n
 - key: bench.lens
   internal: ui
   en: 'Calibration lens'
@@ -2606,38 +2609,38 @@ terms:
   meaning: 'View 00 M1 manifestation (addendum v1.2.1)'
 - key: bench.field.f01
   internal: ui
-  en: 'Topology'
-  de: 'Topologie'
+  en: 'what connects'
+  de: 'was verbunden ist'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f01)'
 - key: bench.field.f02
   internal: ui
-  en: 'Rules & roles'
-  de: 'Regeln & Rollen'
+  en: 'what must hold'
+  de: 'was gelten muss'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f02)'
 - key: bench.field.f03
   internal: ui
-  en: 'Emulator'
-  de: 'Emulator'
+  en: 'synthetic truth'
+  de: 'erzeugt Wahrheit'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f03)'
 - key: bench.field.f04
   internal: ui
-  en: 'The only window'
-  de: 'Einziges Fenster'
+  en: 'the only window'
+  de: 'einziges Fenster'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f04)'
 - key: bench.field.f05
   internal: ui
-  en: 'Reconstruction'
-  de: 'Rekonstruktion'
+  en: 'from observations'
+  de: 'aus Beobachtungen'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f05)'
 - key: bench.field.f06
   internal: ui
-  en: 'Evaluation'
-  de: 'Auswertung'
+  en: 'never decides'
+  de: 'entscheidet nie'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f06)'
 - key: bench.field.f07
   internal: ui
-  en: 'Workspace'
-  de: 'Arbeitsfläche'
+  en: 'you see & decide'
+  de: 'sehen & entscheiden'
   meaning: 'View 00 M1 field body arc label (short form; full term in layer.f07)'
 - key: bench.demo
   internal: ui
@@ -2889,6 +2892,91 @@ terms:
   en: 'Living organism'
   de: 'Organismus'
   meaning: 'joint demo / bidirectional navigation (addendum v1.3.2)'
+- key: bench.field.title.f01
+  internal: ui
+  en: 'STRUCTURE'
+  de: 'STRUKTUR'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f02
+  internal: ui
+  en: 'RULES'
+  de: 'REGELN'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f03
+  internal: ui
+  en: 'SIMULATE'
+  de: 'SIMULATION'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f04
+  internal: ui
+  en: 'OBSERVE'
+  de: 'BEOBACHTEN'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f05
+  internal: ui
+  en: 'RECONSTRUCT'
+  de: 'REKON-STRUKTION'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f06
+  internal: ui
+  en: 'EVALUATE'
+  de: 'AUSWERTEN'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.field.title.f07
+  internal: ui
+  en: 'INTERFACE'
+  de: 'SCHNITT-STELLE'
+  meaning: 'View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break)'
+- key: bench.time.sub
+  internal: ui
+  en: ' · one step, one heartbeat'
+  de: ' · ein Schritt, ein Herzschlag'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.process.sub
+  internal: ui
+  en: ' · one run, in order'
+  de: ' · ein Lauf, in Folge'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.bridge.sub
+  internal: ui
+  en: ' · truth vs. reconstruction'
+  de: ' · Wahrheit gegen Rekonstruktion'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.periphery.sub
+  internal: ui
+  en: ' · the engine proposes, you decide'
+  de: ' · die Engine schlägt nur vor'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.status
+  internal: ui
+  en: 'rules broken: {v} · open decisions: {d}'
+  de: 'Regelbrüche: {v} · offen: {d}'
+  meaning: 'View 00 status line under the heart (addendum v1.3.3 M8)'
+  params:
+  - v
+  - d
+- key: bench.rule.broken
+  internal: ui
+  en: 'Rule broken: {r}'
+  de: 'Regel verletzt: {r}'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+  params:
+  - r
+- key: bench.organ.a.sub
+  internal: ui
+  en: 'the hidden truth — the engine never sees it'
+  de: 'die verborgene Wahrheit — die Engine sieht sie nie'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.organ.o.sub
+  internal: ui
+  en: 'what the window lets through'
+  de: 'was das Fenster durchlässt'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
+- key: bench.organ.r.sub
+  internal: ui
+  en: 'what the engine infers from observations'
+  de: 'was die Engine aus Beobachtungen erschließt'
+  meaning: 'View 00 stage legibility (addendum v1.3.3 M7)'
 - key: bench.stage.definitions
   internal: ui
   en: Definitions
@@ -2917,7 +3005,7 @@ terms:
 - key: bench.stage.merge
   internal: ui
   en: Merge
-  de: Zusammenführung
+  de: Abgleich
   meaning: 'short stage name on the process arc of View 00 (addendum v1.2.1)'
 - key: bench.stage.stability
   internal: ui

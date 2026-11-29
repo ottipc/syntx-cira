@@ -1,6 +1,6 @@
 // Organismic motion grammar G1–G13 (addendum v1.3): pure geometry, phases and state→rhythm mappings for View 00.
 // Every period is a harmonic of the 14 s master period; every form has exactly one meaning. Phases in rad (data-vit-psi).
-import { FIELD_ANGLES, FIELD_BODY, HEART, LOBE, ORGAN_R, ORGAN_RINGS, RING_R, WALLS, polar } from "./calyx";
+import { FIELD_ANGLES, FIELD_BODY, HEART, HEART_GEOM, LOBE, ORGAN_R, ORGAN_RINGS, RING_R, WALLS, polar } from "./calyx";
 import type { P2 } from "./potential";
 import { semAttrs } from "../primitives/_util";
 import type { SemId } from "../generated/sem";
@@ -17,11 +17,13 @@ export function shadowSector(r0: number, r1: number): string {
   const [w0, w1] = [WALLS[1], WALLS[0]];
   return `M ${f(polar(w0.a, r0))} L ${f(polar(w0.a, r1))} A ${r1} ${r1} 0 0 1 ${f(polar(w1.a, r1))} L ${f(polar(w1.a, r0))} A ${r0} ${r0} 0 0 0 ${f(polar(w0.a, r0))} Z`;
 }
+/** v1.3.3 M1: absorption points every 72 units (half the CP10 density — calmer wall, fewer layers). */
+export const ABSORB_STEP = 72;
 /** G6: absorption points on both walls; each lights when the pulse wave arrives there (phase from its radius). */
 export function absorbPoints(): { at: P2; psi: number }[] {
   return WALLS.flatMap(({ a, r1, r2 }) => {
     const out: { at: P2; psi: number }[] = [];
-    for (let r = Math.max(r1, PULSE.r0) + 10; r <= Math.min(r2, PULSE.r1); r += 36) {
+    for (let r = Math.max(r1, PULSE.r0) + 10; r <= Math.min(r2, PULSE.r1); r += ABSORB_STEP) {
       const t = (PULSE.travel * PULSE.period * (r - PULSE.r0)) / (PULSE.r1 - PULSE.r0);
       out.push({ at: polar(a, r), psi: psiOfMs(t) });
     }
@@ -159,3 +161,45 @@ export const demoFwd = (i: number): number => Math.min(7, i + 1);
 
 /** v1.3.2 glow rim: the organ's vigor 0–10 = share of living signs (state-driven pulse strength; the Auras slider multiplies). */
 export const vigorOf = (cs: readonly { sem: SemId; epi: string | null }[]): number => (cs.length ? Math.round((10 * livingCount(cs)) / cs.length) : 0);
+
+// ---- v1.3.3 calm hierarchy, cascade, membranes, heart, labels (addendum v1.3.3 M1–M8) ----------------------------------
+/** M1 motion tiers: periods (ms) per tier — primary and secondary in the beat, tertiary slow. */
+export const TIERS = { primary: [7000, 14000], secondary: [7000, 14000], tertiary: [28000, 56000, 112000] } as const;
+/** M2 phase cascade: the heart first, Ω_A 120° behind, Ω_O 240°, Ω_R closes the circle (360° = the next heartbeat). */
+export const CASCADE: Readonly<Record<"A" | "O" | "R", number>> = { A: wrap(-TAU / 3), O: wrap((-2 * TAU) / 3), R: wrap(-TAU) };
+/** M5 peristalsis: inner skin first, seam 0.4 s later, outer haze 0.8 s later (phases of the three membrane layers). */
+export const MEMBRANE_LAG_MS = [0, 400, 800] as const;
+export const membranePsi = (k: "A" | "O" | "R"): number[] => MEMBRANE_LAG_MS.map((ms) => wrap(CASCADE[k] - psiOfMs(ms)));
+/** M5 outer haze: a soft halo circle around the organ (gradient, no filter); its radius in design units. */
+export const HAZE_R = ORGAN_R + 72;
+/** M2 overtone: the innermost run keeps the organ's own rhythm (Ω_A calm, Ω_R working), slower than before. */
+export const RUN_PERIOD = { A: 28000, O: 14000, R: 7000 } as const;
+/** M4 depth wave: three rings inside the heart core, a third of the period apart. */
+export const DEEP_PSI = [0, 1, 2].map((k) => wrap((-k * TAU) / 3));
+/** M4 corona: n soft rays between r0 and r1 around the heart (tapered wedges), rotated slowly as one body. */
+export function coronaRays(n: number, r0: number, r1: number, a0 = 0): string {
+  const out: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = a0 + (360 * k) / n, w = 360 / n / 7;
+    out.push(`M ${f(polar(a - w, r0))} L ${f(polar(a, r1))} L ${f(polar(a + w, r0))} Z`);
+  }
+  return out.join(" ");
+}
+/** M7 field title inside its body: split at a hyphen (kept on the first line), lines centred; long lines are fitted to
+ *  the body (≤ FIT units at the given size, estimated 0.68 em per capital). */
+export const FIELD_TITLE = { size: 12, fit: 78, em: 0.68, lead: 13 } as const;
+export function fieldTitle(text: string, at: P2): { lines: { text: string; x: number; y: number; fit: number | undefined }[]; id: P2 } {
+  const parts = text.includes("-") ? [text.slice(0, text.indexOf("-") + 1), text.slice(text.indexOf("-") + 1)] : [text];
+  const y0 = at.y + 5 - ((parts.length - 1) * FIELD_TITLE.lead) / 2;
+  return {
+    lines: parts.map((t, i) => ({ text: t, x: at.x, y: y0 + i * FIELD_TITLE.lead, fit: t.length * FIELD_TITLE.size * FIELD_TITLE.em > FIELD_TITLE.fit ? FIELD_TITLE.fit : undefined })),
+    id: { x: at.x, y: y0 - 15 },
+  };
+}
+/** M8 status line under the heart: two lines between the lower field bodies. */
+export const STATUS = { l1: { x: HEART.x, y: HEART.y + 102 }, l2: { x: HEART.x, y: HEART.y + 118 } } as const;
+/** M7 label sizes (design units) of the new hierarchy; the arc line of a field body is checked against its arc. */
+export const LABEL = { organTitle: 16, organSub: 12.5, kicker: 11.5, kickerSub: 11, arc: 11, stage: 10.5, tick: 11, caption: 11, minimum: 11 } as const;
+/** M4 heart layers (design units): light disc and depth rings inside the core, two corona bodies of soft rays. */
+export const HEART_L = { light: HEART_GEOM.core - 3, deep: HEART_GEOM.core - 8, coronaA: coronaRays(24, HEART_GEOM.ring + 8, HEART_GEOM.ring + 66),
+  coronaB: coronaRays(16, HEART_GEOM.ring + 12, HEART_GEOM.ring + 46, 11.25), coronaR: HEART_GEOM.ring + 72 } as const;

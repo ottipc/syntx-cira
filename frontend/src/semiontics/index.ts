@@ -29,7 +29,7 @@ export { FocusHandle, FocusMarks, FocusScope, useFocusHandle, useFocusItem, useF
 export { MotionBoundary, motionPhase, useMotionPhase, useReducedMotion, type BlockState, type MotionEvent, type MotionPhase } from "./motion/MotionBoundary";
 export { RationalBar } from "./primitives/RationalBar";
 export {
-  BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, EXPERIMENTAL_LEVELS, hasContinuousMotion, LEVEL_CAPS, LEVELS,
+  BUDGET_WARMUP_FRAMES, BUDGET_WINDOW, budgetCeiling, clockState, DEFAULT_LEVEL, effectiveLevel, EXPERIMENTAL_LEVELS, hasContinuousMotion, LEVEL_CAPS, LEVELS,
   minLevel, ORGANISM_DEFAULT, OrganismContext, p95, useOrganism, type ClockState, type Level, type OrganismValue,
   haloPlan, homeostasisTarget, lockSchedule, MASTER_PERIOD_MS, nearestGap, vitalOf, type Box,
   gridSites, homotopyKeyframes, membranePx, membraneSkins, moves, orbitRing, polyCentre, polyD, polyRadius, powerCells, shellLayout, TOPO_SHELLS, type TopoBox, type TopoShell,

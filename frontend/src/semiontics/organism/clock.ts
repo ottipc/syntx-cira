@@ -16,6 +16,9 @@ export const MASTER_PERIOD_MS = MOTION.brand_breath;
 /** Frame budget (v2.0.3 05.13): p95 of the frame interval over the 120-frame window. */
 export const BUDGET_WINDOW = 120;
 export const BUDGET_P95_MS = 33.3;
+/** IC-33: the window measures continuous motion, not loading — the first frames after motion starts (data fetch, first
+ *  render, the welcome bloom) are skipped before the 120-frame window opens. */
+export const BUDGET_WARMUP_FRAMES = 90;
 
 export interface ClockEnv {
   test: boolean; reduced: boolean; paused: boolean; hidden: boolean; modal: boolean; quarantine: boolean;

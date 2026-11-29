@@ -71,8 +71,8 @@ describe("[CP6] field labels, light wave", () => {
     C.FIELD_ANGLES.forEach((a, i) => {
       expect(C.RING_R + C.fieldLabelReach(a)).toBeLessThan(C.LANES.inner - 2);
       const e = TERMS[`bench.field.f0${i + 1}` as TermKey] as unknown as { en: string; de: string };
-      // 10.5 px semibold, 0.05 em tracking: ≤ 0.66 em per glyph
-      for (const txt of [e.en, e.de]) expect(txt.length * 10.5 * (0.66 + 0.05), `${txt}`).toBeLessThan(C.fieldArcLength(a));
+      // v1.3.3 M7: the function line on the arc grew to 11 units (semibold, 0.05 em tracking: ≤ 0.66 em per glyph)
+      for (const txt of [e.en, e.de]) expect(txt.length * 11 * (0.66 + 0.05), `${txt}`).toBeLessThan(C.fieldArcLength(a));
     });
   });
   it("[IC-28] lanes breathe in phase with their organ (coupling, 10.1); nothing moves along a line (RES-05)", () => {

@@ -482,20 +482,20 @@
 | `bench.amp` | ui | Breath amplitude (profile) | Atemamplitude (Profil) | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.portals` | ui | Portals · object constancy | Portale · Objektkonstanz | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.escape` | ui | Escape returns everything to rest. Values never move; only halos breathe. | Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen. | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.time` | ui | Time · rounds | Zeit · Runden | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.process` | ui | Process · outer arc | Prozess · äußerer Bogen | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.time` | ui | Time | Zeit | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.process` | ui | Process | Prozess | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.window` | ui | Observation · the only window | Beobachtung · das einzige Fenster | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.barrier` | ui | Information barrier | Informationsbarriere | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.barrier.sub` | ui | the engine never sees Ω_A | die Engine sieht Ω_A nie | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.barrier.sub` | ui | the engine never sees the truth Ω_A | die Engine sieht die Wahrheit Ω_A nie | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.violated` | ui | violated | verletzt | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.slot` | ui | Z1 slot · opened by focus | Z1-Slot · durch Fokus geöffnet | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.bridge` | ui | Evaluation bridge · outside the wall | Evaluationsbrücke · außerhalb der Wand | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.bridge.bracket` | ui | same denominator W(D_det) · M05 stands apart | gleicher Nenner W(D_det) · M05 steht abgesetzt | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.periphery` | ui | Periphery · decisions | Peripherie · Entscheidungen | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.periphery.pending` | ui | merge conflicts awaiting a human decision: {n} | Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n} | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.periphery.r2` | ui | approve and reject carry equal salience | Freigabe und Ablehnung tragen gleiche Salienz | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.periphery.r4` | ui | the boundary signature appears when nothing more is reconstructable | die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.heart` | ui | CIRA · one heart · one breath · 14 s | CIRA · ein Herz · ein Atem · 14 s | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.bridge` | ui | Evaluation | Auswertung | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.bridge.bracket` | ui | distance & accuracy: one base · coverage separate | Abstand & Genauigkeit: eine Basis · Abdeckung getrennt | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery` | ui | Human decision | Entscheidung | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.pending` | ui | Open decisions: {n} | Offene Entscheidungen: {n} | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.r2` | ui | Approve and Reject weigh the same | Freigabe und Ablehnung wiegen gleich | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.periphery.r4` | ui | boundary sign: nothing left to reconstruct | Grenzzeichen: nichts mehr zu rekonstruieren | View 00 M1 manifestation (addendum v1.2.1) |
+| `bench.heart` | ui | CIRA · step {t} of {n} | CIRA · Schritt {t} von {n} | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.lens` | ui | Calibration lens | Kalibrier-Lupe | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.lens.amp` | ui | Breath amplitude | Atemamplitude | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.lens.alpha` | ui | Ring opacity | Ring-Deckkraft | View 00 M1 manifestation (addendum v1.2.1) |
@@ -512,13 +512,13 @@
 | `bench.level` | ui | Motion level | Bewegungsstufe | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.clock.run` | ui | breathing | atmet | View 00 M1 manifestation (addendum v1.2.1) |
 | `bench.clock.still` | ui | at rest | ruht | View 00 M1 manifestation (addendum v1.2.1) |
-| `bench.field.f01` | ui | Topology | Topologie | View 00 M1 field body arc label (short form; full term in layer.f01) |
-| `bench.field.f02` | ui | Rules & roles | Regeln & Rollen | View 00 M1 field body arc label (short form; full term in layer.f02) |
-| `bench.field.f03` | ui | Emulator | Emulator | View 00 M1 field body arc label (short form; full term in layer.f03) |
-| `bench.field.f04` | ui | The only window | Einziges Fenster | View 00 M1 field body arc label (short form; full term in layer.f04) |
-| `bench.field.f05` | ui | Reconstruction | Rekonstruktion | View 00 M1 field body arc label (short form; full term in layer.f05) |
-| `bench.field.f06` | ui | Evaluation | Auswertung | View 00 M1 field body arc label (short form; full term in layer.f06) |
-| `bench.field.f07` | ui | Workspace | Arbeitsfläche | View 00 M1 field body arc label (short form; full term in layer.f07) |
+| `bench.field.f01` | ui | what connects | was verbunden ist | View 00 M1 field body arc label (short form; full term in layer.f01) |
+| `bench.field.f02` | ui | what must hold | was gelten muss | View 00 M1 field body arc label (short form; full term in layer.f02) |
+| `bench.field.f03` | ui | synthetic truth | erzeugt Wahrheit | View 00 M1 field body arc label (short form; full term in layer.f03) |
+| `bench.field.f04` | ui | the only window | einziges Fenster | View 00 M1 field body arc label (short form; full term in layer.f04) |
+| `bench.field.f05` | ui | from observations | aus Beobachtungen | View 00 M1 field body arc label (short form; full term in layer.f05) |
+| `bench.field.f06` | ui | never decides | entscheidet nie | View 00 M1 field body arc label (short form; full term in layer.f06) |
+| `bench.field.f07` | ui | you see & decide | sehen & entscheiden | View 00 M1 field body arc label (short form; full term in layer.f07) |
 | `bench.demo` | ui | Demo · 80 sec | Demo · 80 Sek. | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
 | `bench.demo.pause` | ui | Pause demo | Demo anhalten | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
 | `bench.demo.resume` | ui | Resume demo | Demo fortsetzen | View 00 demo, 80 s inside the 180 s presentation (1:10–2:30) |
@@ -569,12 +569,28 @@
 | `bench.read.5` | ui | Red double rings — a rule is violated | Rote Doppelringe — eine Regel ist verletzt | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.read.6` | ui | Red line — barrier; only the window lets light through | Rote Linie — Barriere; nur das Fenster lässt Licht durch | View 00 presentation legibility (addendum v1.3.1) |
 | `bench.return` | ui | Living organism | Organismus | joint demo / bidirectional navigation (addendum v1.3.2) |
+| `bench.field.title.f01` | ui | STRUCTURE | STRUKTUR | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f02` | ui | RULES | REGELN | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f03` | ui | SIMULATE | SIMULATION | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f04` | ui | OBSERVE | BEOBACHTEN | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f05` | ui | RECONSTRUCT | REKON-STRUKTION | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f06` | ui | EVALUATE | AUSWERTEN | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.field.title.f07` | ui | INTERFACE | SCHNITT-STELLE | View 00 field body function title inside the body (addendum v1.3.3 M7; hyphen = line break) |
+| `bench.time.sub` | ui |  · one step, one heartbeat |  · ein Schritt, ein Herzschlag | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.process.sub` | ui |  · one run, in order |  · ein Lauf, in Folge | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.bridge.sub` | ui |  · truth vs. reconstruction |  · Wahrheit gegen Rekonstruktion | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.periphery.sub` | ui |  · the engine proposes, you decide |  · die Engine schlägt nur vor | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.status` | ui | rules broken: {v} · open decisions: {d} | Regelbrüche: {v} · offen: {d} | View 00 status line under the heart (addendum v1.3.3 M8) |
+| `bench.rule.broken` | ui | Rule broken: {r} | Regel verletzt: {r} | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.organ.a.sub` | ui | the hidden truth — the engine never sees it | die verborgene Wahrheit — die Engine sieht sie nie | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.organ.o.sub` | ui | what the window lets through | was das Fenster durchlässt | View 00 stage legibility (addendum v1.3.3 M7) |
+| `bench.organ.r.sub` | ui | what the engine infers from observations | was die Engine aus Beobachtungen erschließt | View 00 stage legibility (addendum v1.3.3 M7) |
 | `bench.stage.definitions` | ui | Definitions | Definitionen | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.emulation` | ui | Emulation | Emulation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.observation` | ui | Observation | Beobachtung | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.forward` | ui | Forward | Vorwärts | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.inverse` | ui | Inverse | Invers | short stage name on the process arc of View 00 (addendum v1.2.1) |
-| `bench.stage.merge` | ui | Merge | Zusammenführung | short stage name on the process arc of View 00 (addendum v1.2.1) |
+| `bench.stage.merge` | ui | Merge | Abgleich | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.stability` | ui | Stability | Stabilität | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.evaluation` | ui | Evaluation | Evaluation | short stage name on the process arc of View 00 (addendum v1.2.1) |
 | `bench.stage.export` | ui | Export | Export | short stage name on the process arc of View 00 (addendum v1.2.1) |

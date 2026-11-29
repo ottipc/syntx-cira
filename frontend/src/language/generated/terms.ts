@@ -566,6 +566,22 @@ export type TermKey =
   | "bench.read.5"
   | "bench.read.6"
   | "bench.return"
+  | "bench.field.title.f01"
+  | "bench.field.title.f02"
+  | "bench.field.title.f03"
+  | "bench.field.title.f04"
+  | "bench.field.title.f05"
+  | "bench.field.title.f06"
+  | "bench.field.title.f07"
+  | "bench.time.sub"
+  | "bench.process.sub"
+  | "bench.bridge.sub"
+  | "bench.periphery.sub"
+  | "bench.status"
+  | "bench.rule.broken"
+  | "bench.organ.a.sub"
+  | "bench.organ.o.sub"
+  | "bench.organ.r.sub"
   | "bench.stage.definitions"
   | "bench.stage.emulation"
   | "bench.stage.observation"
@@ -1082,20 +1098,20 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.amp": { en: "Breath amplitude (profile)", de: "Atemamplitude (Profil)", params: [] },
   "bench.portals": { en: "Portals · object constancy", de: "Portale · Objektkonstanz", params: [] },
   "bench.escape": { en: "Escape returns everything to rest. Values never move; only halos breathe.", de: "Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen.", params: [] },
-  "bench.time": { en: "Time · rounds", de: "Zeit · Runden", params: [] },
-  "bench.process": { en: "Process · outer arc", de: "Prozess · äußerer Bogen", params: [] },
+  "bench.time": { en: "Time", de: "Zeit", params: [] },
+  "bench.process": { en: "Process", de: "Prozess", params: [] },
   "bench.window": { en: "Observation · the only window", de: "Beobachtung · das einzige Fenster", params: [] },
   "bench.barrier": { en: "Information barrier", de: "Informationsbarriere", params: [] },
-  "bench.barrier.sub": { en: "the engine never sees Ω_A", de: "die Engine sieht Ω_A nie", params: [] },
+  "bench.barrier.sub": { en: "the engine never sees the truth Ω_A", de: "die Engine sieht die Wahrheit Ω_A nie", params: [] },
   "bench.violated": { en: "violated", de: "verletzt", params: [] },
   "bench.slot": { en: "Z1 slot · opened by focus", de: "Z1-Slot · durch Fokus geöffnet", params: [] },
-  "bench.bridge": { en: "Evaluation bridge · outside the wall", de: "Evaluationsbrücke · außerhalb der Wand", params: [] },
-  "bench.bridge.bracket": { en: "same denominator W(D_det) · M05 stands apart", de: "gleicher Nenner W(D_det) · M05 steht abgesetzt", params: [] },
-  "bench.periphery": { en: "Periphery · decisions", de: "Peripherie · Entscheidungen", params: [] },
-  "bench.periphery.pending": { en: "merge conflicts awaiting a human decision: {n}", de: "Merge-Konflikte, die auf eine menschliche Entscheidung warten: {n}", params: ["n"] },
-  "bench.periphery.r2": { en: "approve and reject carry equal salience", de: "Freigabe und Ablehnung tragen gleiche Salienz", params: [] },
-  "bench.periphery.r4": { en: "the boundary signature appears when nothing more is reconstructable", de: "die Grenzsignatur erscheint, wenn nichts mehr rekonstruierbar ist", params: [] },
-  "bench.heart": { en: "CIRA · one heart · one breath · 14 s", de: "CIRA · ein Herz · ein Atem · 14 s", params: [] },
+  "bench.bridge": { en: "Evaluation", de: "Auswertung", params: [] },
+  "bench.bridge.bracket": { en: "distance & accuracy: one base · coverage separate", de: "Abstand & Genauigkeit: eine Basis · Abdeckung getrennt", params: [] },
+  "bench.periphery": { en: "Human decision", de: "Entscheidung", params: [] },
+  "bench.periphery.pending": { en: "Open decisions: {n}", de: "Offene Entscheidungen: {n}", params: ["n"] },
+  "bench.periphery.r2": { en: "Approve and Reject weigh the same", de: "Freigabe und Ablehnung wiegen gleich", params: [] },
+  "bench.periphery.r4": { en: "boundary sign: nothing left to reconstruct", de: "Grenzzeichen: nichts mehr zu rekonstruieren", params: [] },
+  "bench.heart": { en: "CIRA · step {t} of {n}", de: "CIRA · Schritt {t} von {n}", params: ["t", "n"] },
   "bench.lens": { en: "Calibration lens", de: "Kalibrier-Lupe", params: [] },
   "bench.lens.amp": { en: "Breath amplitude", de: "Atemamplitude", params: [] },
   "bench.lens.alpha": { en: "Ring opacity", de: "Ring-Deckkraft", params: [] },
@@ -1112,13 +1128,13 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.level": { en: "Motion level", de: "Bewegungsstufe", params: [] },
   "bench.clock.run": { en: "breathing", de: "atmet", params: [] },
   "bench.clock.still": { en: "at rest", de: "ruht", params: [] },
-  "bench.field.f01": { en: "Topology", de: "Topologie", params: [] },
-  "bench.field.f02": { en: "Rules & roles", de: "Regeln & Rollen", params: [] },
-  "bench.field.f03": { en: "Emulator", de: "Emulator", params: [] },
-  "bench.field.f04": { en: "The only window", de: "Einziges Fenster", params: [] },
-  "bench.field.f05": { en: "Reconstruction", de: "Rekonstruktion", params: [] },
-  "bench.field.f06": { en: "Evaluation", de: "Auswertung", params: [] },
-  "bench.field.f07": { en: "Workspace", de: "Arbeitsfläche", params: [] },
+  "bench.field.f01": { en: "what connects", de: "was verbunden ist", params: [] },
+  "bench.field.f02": { en: "what must hold", de: "was gelten muss", params: [] },
+  "bench.field.f03": { en: "synthetic truth", de: "erzeugt Wahrheit", params: [] },
+  "bench.field.f04": { en: "the only window", de: "einziges Fenster", params: [] },
+  "bench.field.f05": { en: "from observations", de: "aus Beobachtungen", params: [] },
+  "bench.field.f06": { en: "never decides", de: "entscheidet nie", params: [] },
+  "bench.field.f07": { en: "you see & decide", de: "sehen & entscheiden", params: [] },
   "bench.demo": { en: "Demo · 80 sec", de: "Demo · 80 Sek.", params: [] },
   "bench.demo.pause": { en: "Pause demo", de: "Demo anhalten", params: [] },
   "bench.demo.resume": { en: "Resume demo", de: "Demo fortsetzen", params: [] },
@@ -1169,12 +1185,28 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "bench.read.5": { en: "Red double rings — a rule is violated", de: "Rote Doppelringe — eine Regel ist verletzt", params: [] },
   "bench.read.6": { en: "Red line — barrier; only the window lets light through", de: "Rote Linie — Barriere; nur das Fenster lässt Licht durch", params: [] },
   "bench.return": { en: "Living organism", de: "Organismus", params: [] },
+  "bench.field.title.f01": { en: "STRUCTURE", de: "STRUKTUR", params: [] },
+  "bench.field.title.f02": { en: "RULES", de: "REGELN", params: [] },
+  "bench.field.title.f03": { en: "SIMULATE", de: "SIMULATION", params: [] },
+  "bench.field.title.f04": { en: "OBSERVE", de: "BEOBACHTEN", params: [] },
+  "bench.field.title.f05": { en: "RECONSTRUCT", de: "REKON-STRUKTION", params: [] },
+  "bench.field.title.f06": { en: "EVALUATE", de: "AUSWERTEN", params: [] },
+  "bench.field.title.f07": { en: "INTERFACE", de: "SCHNITT-STELLE", params: [] },
+  "bench.time.sub": { en: " · one step, one heartbeat", de: " · ein Schritt, ein Herzschlag", params: [] },
+  "bench.process.sub": { en: " · one run, in order", de: " · ein Lauf, in Folge", params: [] },
+  "bench.bridge.sub": { en: " · truth vs. reconstruction", de: " · Wahrheit gegen Rekonstruktion", params: [] },
+  "bench.periphery.sub": { en: " · the engine proposes, you decide", de: " · die Engine schlägt nur vor", params: [] },
+  "bench.status": { en: "rules broken: {v} · open decisions: {d}", de: "Regelbrüche: {v} · offen: {d}", params: ["v", "d"] },
+  "bench.rule.broken": { en: "Rule broken: {r}", de: "Regel verletzt: {r}", params: ["r"] },
+  "bench.organ.a.sub": { en: "the hidden truth — the engine never sees it", de: "die verborgene Wahrheit — die Engine sieht sie nie", params: [] },
+  "bench.organ.o.sub": { en: "what the window lets through", de: "was das Fenster durchlässt", params: [] },
+  "bench.organ.r.sub": { en: "what the engine infers from observations", de: "was die Engine aus Beobachtungen erschließt", params: [] },
   "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
   "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
   "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },
   "bench.stage.forward": { en: "Forward", de: "Vorwärts", params: [] },
   "bench.stage.inverse": { en: "Inverse", de: "Invers", params: [] },
-  "bench.stage.merge": { en: "Merge", de: "Zusammenführung", params: [] },
+  "bench.stage.merge": { en: "Merge", de: "Abgleich", params: [] },
   "bench.stage.stability": { en: "Stability", de: "Stabilität", params: [] },
   "bench.stage.evaluation": { en: "Evaluation", de: "Evaluation", params: [] },
   "bench.stage.export": { en: "Export", de: "Export", params: [] },
