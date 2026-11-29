@@ -108,3 +108,4 @@
 - O2-Gate: Verify grün (937/937, EXIT 0); Gate auf `1599a03` bestanden (1184 Tests, 0/0, `sha256:be3de058…`). Tag `lnsfe-organism-cp9`.
 - O3 (CP10, Addendum v1.3.2): Glow-Ränder, Rücksprung, gemeinsame 80-s-Demo über beide GUIs mit Demo-Zeiger. Durchlauf im Browser: alle Wechsel (Approve → Abschluss, Metriken, Topologie, Zustandsvergleich, Rückkehr) erreicht; Ziele am unteren Rand lagen unter dem Overlay → Ziel vor dem Zeigen in die Bildmitte, Arbeitsfläche mit Unterrand während der Demo (F1).
 - 2026-11-29 · O3-Fix (IC-32): Verify rot (TX28 DE ctx-exp geklemmt, TX29 33 Baselines). Pille kompakt, DE „Organismus“, Baselines nach Sichtprüfung ersetzt; Teilläufe TX28 DE 66/66, TX29 33/33 grün.
+- 2026-11-29 · O3-Gate: verify 940/940 (0 Skips), Gate 1187/0/0 sha256:ae35beed…; Tag lnsfe-organism-cp10. Nächstes: Owner-Review CP10 lokal.
