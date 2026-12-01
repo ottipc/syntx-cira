@@ -1,5 +1,5 @@
 {
-  "version": "s1-p0",
+  "version": "s1-p1",
   "description": "S₁ coupling matrix (v1.1 02, ADR-S1-02). Kept apart from contracts/coupling_matrix.json so that the S₀ field projection (/fields) and the GUI stay unchanged; capabilities() merges both.",
   "fields": [
     "F08",
@@ -177,6 +177,60 @@
       "R": [
         "F07"
       ]
+    },
+    "provider_config": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "model_config": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "parameter_set": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "credential_ref": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "execution_binding": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "engine_profile": {
+      "W": [
+        "F05"
+      ],
+      "R": [
+        "F07",
+        "F08",
+        "F09"
+      ]
     }
   },
   "import_rules": {
@@ -226,12 +280,14 @@
     },
     "app.syntx_adapter": {
       "forbidden": [
-        "app.execution",
-        "app.study",
-        "app.data",
-        "app.identity",
+        "app.contracts.ai",
         "app.contracts.execution",
-        "app.contracts.registry_s1"
+        "app.contracts.registry_s1",
+        "app.data",
+        "app.execution",
+        "app.identity",
+        "app.plugins",
+        "app.study"
       ]
     },
     "app.metrics": {
@@ -269,6 +325,42 @@
         "app.contracts.f04_record",
         "app.contracts.f06",
         "app.contracts.f07"
+      ]
+    },
+    "app.plugins": {
+      "forbidden": [
+        "app.api",
+        "app.store",
+        "app.experiments",
+        "app.execution",
+        "app.syntx_adapter",
+        "app.study",
+        "app.data",
+        "app.emulator",
+        "app.observation",
+        "app.metrics",
+        "app.identity"
+      ]
+    },
+    "app.contracts.ai": {
+      "forbidden": [
+        "app.contracts.f03",
+        "app.contracts.f04_record",
+        "app.contracts.f06",
+        "app.contracts.f07",
+        "app.contracts.execution",
+        "app.contracts.registry"
+      ]
+    },
+    "app.contracts.f05_live": {
+      "forbidden": [
+        "app.contracts.f03",
+        "app.contracts.f04_record",
+        "app.contracts.f06",
+        "app.contracts.f07",
+        "app.contracts.execution",
+        "app.contracts.ai",
+        "app.contracts.registry"
       ]
     }
   },

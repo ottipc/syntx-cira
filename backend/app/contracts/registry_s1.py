@@ -2,7 +2,7 @@
 
 The S₀ registry (`registry.py`, 27 types, global CONTRACT_VERSION 1.0.2, AnyEnvelope, ExperimentBundle) stays
 unchanged. S₁ types get their own schema version per type and are known to the store through ALL_TYPES; they never
-enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event).
+enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event; P1: AI configuration).
 """
 
 from __future__ import annotations
@@ -11,15 +11,22 @@ from typing import Literal
 
 from pydantic import BaseModel, create_model
 
+from .ai import CredentialRef, ExecutionBinding, ModelConfig, ParameterSet, ProviderConfig
 from .execution import JobEvent
+from .f05_live import EngineProfile
 from .registry import ARTIFACT_TYPES, ENVELOPES, EnvelopeBase, schema_version
 
 S1_ARTIFACT_TYPES: dict[str, type[BaseModel]] = {
     "job_event": JobEvent,
+    # P1 — AI configuration (v1.1 06)
+    "provider_config": ProviderConfig,
+    "model_config": ModelConfig,
+    "parameter_set": ParameterSet,
+    "credential_ref": CredentialRef,
+    "execution_binding": ExecutionBinding,
+    "engine_profile": EngineProfile,
 }
-S1_SCHEMA_VERSIONS: dict[str, str] = {
-    "job_event": "1.0.0",
-}
+S1_SCHEMA_VERSIONS: dict[str, str] = {t: "1.0.0" for t in S1_ARTIFACT_TYPES}
 assert set(S1_ARTIFACT_TYPES) == set(S1_SCHEMA_VERSIONS)
 assert not set(S1_ARTIFACT_TYPES) & set(ARTIFACT_TYPES)
 

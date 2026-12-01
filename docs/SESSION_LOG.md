@@ -41,3 +41,8 @@
   S₁-Matrix F08–F10, Owner-Token, JobQueue, S₀-Härtung (FB-10/20/22/26, COR-09, OD-06), Slot-Plan und v2-Ereignisse.
 - `make verify` grün: Backend 279, Frontend 483. Präzisierungen ADR-S1-02; Bericht `docs/s1/reports/P0.md`.
 - Push nicht möglich (nur Lesezugriff in dieser Umgebung); Übergabe als Git-Bundle.
+- P0-Gegenprüfung bei OB: Backend grün (Python 3.10), Frontend 471/483 umgebungsbedingt (TX29 Schriftglättung,
+  T09 zeitabhängig; identisch auf `main`). Arbeitspaket „Frontend-Testbarkeit“ für S₁.2/S₁.3 dokumentiert.
+- P1 Dynamic AI Configuration auf `s1/p1-ai-config`: Verträge, Plugins `openai_compatible`/`fake`, Tresor,
+  AIConfigService, Bindung, Bereitschaft, Probe, `/s1/ai/*`, Formularschemata. `make verify` grün: Backend 295,
+  Frontend 483. Präzisierungen ADR-S1-03; Bericht `docs/s1/reports/P1.md`.

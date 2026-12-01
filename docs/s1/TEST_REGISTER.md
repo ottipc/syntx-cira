@@ -33,3 +33,18 @@ Marker: `@pytest.mark.s1t("S1T-…")`. Phase = phase that introduced the test.
 | S1T-FB-20 | P0 | merge without capability rejects the direction (FAILED, no merge) |
 | S1T-FB-10 | P0 | experiment locks released |
 | S1T-FB-22 | P0 | PRESERVED_ENGINE reads through the F05 reader |
+| S1T-AI-01 | P1 | plugin registry, unknown family ⇒ PLUGIN_UNKNOWN, no double registration |
+| S1T-AI-02 | P1 | revisions immutable; identical content creates none; public APIs need https |
+| S1T-AI-03 | P1 | schema validation per family; unset parameters stay absent |
+| S1T-AI-04 | P1 | binding hash deterministic, bound to revisions; compiler view without endpoint/secret; combination checks |
+| S1T-AI-05 | P1 | credential rotation: hash unchanged, old version revoked and wiped, readiness R2 follows |
+| S1T-AI-06 | P1 | vault PENDING/COMMIT/cleanup, ciphertext only; unavailable key ⇒ 424, readiness shows it |
+| S1T-AI-07 | P1 | readiness cascade R0–R4, R3 NOT_EVALUATED, never a permit |
+| S1T-AI-08 | P1 | probe: metadata only, no request without credential, 401 ⇒ credential rejected, fake without network |
+| S1T-SEC-01 | P1 | secret nowhere outside the vault (files, responses) |
+| S1T-SEC-02 | P1 | error texts never contain secrets |
+| S1T-SEC-03 | P1 | egress allowlist: exact host/port, no wildcard, empty list allows nothing |
+| S1T-UI-01 | P1 | schema index complete; every form field annotated (INV-24) |
+| S1T-UI-02 | P1 | annotations valid (widget, ref_kind, unique order); secret widget |
+| S1T-UI-03 | P1 | form bounds = server validation |
+| S1T-IDEM-01 | P1 | Idempotency-Key required, replayed, conflict 409; /s1 reads need the owner |

@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.parameter_set/1.0.0",
+  "additionalProperties": false,
+  "description": "Type parameter_set (F08): values validated against the family's parameter schema; absent = not set.",
+  "properties": {
+    "family_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Family Id",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 2,
+        "widget": "select"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 1,
+        "widget": "text"
+      }
+    },
+    "values": {
+      "additionalProperties": true,
+      "title": "Values",
+      "type": "object",
+      "x-cira-ui": {
+        "group": "family",
+        "order": 3,
+        "widget": "json"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "family_id",
+    "values"
+  ],
+  "title": "ParameterSet",
+  "type": "object"
+}

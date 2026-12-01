@@ -246,3 +246,12 @@ class ArtifactStore:
 
     def config_latest(self, artifact_type: str, logical_key: str) -> dict[str, Any] | None:
         return self.latest(CONFIG_SCOPE, artifact_type, logical_key)
+
+    # ---- S₁: idempotency records (v1.1 14.1, 04.4) ----------------------------------------------------
+    def idem_get(self, key: str) -> dict[str, Any] | None:
+        hits = [r for r in self.index(CONFIG_SCOPE) if r.get("kind") == "idem" and r["key"] == key]
+        return hits[-1] if hits else None
+
+    def idem_put(self, key: str, digest: str, status: int, body: Any) -> None:
+        self._append(CONFIG_SCOPE, {"kind": "idem", "experiment_id": None, "key": key, "digest": digest,
+                                    "status": status, "body": body})

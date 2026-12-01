@@ -7,7 +7,13 @@
   "carriers": [],
   "relations": [],
   "writes": [],
-  "reads": [],
+  "reads": [
+    "engine_profile",
+    "execution_binding",
+    "model_config",
+    "parameter_set",
+    "provider_config"
+  ],
   "ports": [],
   "stages": [],
   "invariants": [

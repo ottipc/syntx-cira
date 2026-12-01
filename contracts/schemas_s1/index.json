@@ -1,6 +1,12 @@
 {
   "artifact_types": {
-    "job_event": "cira.job_event/1.0.0"
+    "credential_ref": "cira.credential_ref/1.0.0",
+    "engine_profile": "cira.engine_profile/1.0.0",
+    "execution_binding": "cira.execution_binding/1.0.0",
+    "job_event": "cira.job_event/1.0.0",
+    "model_config": "cira.model_config/1.0.0",
+    "parameter_set": "cira.parameter_set/1.0.0",
+    "provider_config": "cira.provider_config/1.0.0"
   },
   "extra": [
     "content_ref",

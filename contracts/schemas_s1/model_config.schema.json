@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.model_config/1.0.0",
+  "additionalProperties": false,
+  "description": "Type model_config (F08). `model_id` is the provider's original string, unencoded.",
+  "properties": {
+    "context_bound": {
+      "enum": [
+        "DECLARED_BY_PROVIDER",
+        "LOCAL_TOKENIZER",
+        "NONE"
+      ],
+      "title": "Context Bound",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 7,
+        "widget": "select"
+      }
+    },
+    "context_window_tokens": {
+      "anyOf": [
+        {
+          "maximum": 10000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "const": "UNKNOWN",
+          "type": "string"
+        }
+      ],
+      "title": "Context Window Tokens",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 5,
+        "widget": "number"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 1,
+        "widget": "text"
+      }
+    },
+    "max_output_tokens": {
+      "anyOf": [
+        {
+          "maximum": 10000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "const": "UNKNOWN",
+          "type": "string"
+        }
+      ],
+      "title": "Max Output Tokens",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 6,
+        "widget": "number"
+      }
+    },
+    "model_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Model Id",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 3,
+        "widget": "text"
+      }
+    },
+    "pinning": {
+      "enum": [
+        "PINNED",
+        "ALIAS",
+        "UNKNOWN"
+      ],
+      "title": "Pinning",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 4,
+        "widget": "select"
+      }
+    },
+    "provider": {
+      "$ref": "#/$defs/VersionedId",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 2,
+        "ref_kind": "provider",
+        "widget": "ref-picker"
+      }
+    },
+    "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object",
+      "x-cira-ui": {
+        "group": "family",
+        "order": 8,
+        "widget": "json"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "provider",
+    "model_id",
+    "pinning",
+    "context_window_tokens",
+    "max_output_tokens",
+    "context_bound",
+    "settings"
+  ],
+  "title": "ModelConfig",
+  "type": "object"
+}

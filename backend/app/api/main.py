@@ -15,7 +15,9 @@ from ..config import Settings
 from ..contracts.common import ErrorCodeC, FieldId
 from ..contracts.f07 import ErrorBody, ErrorDetail, ErrorResponse
 from ..core.errors import CiraError, ErrorCode
-from ..execution import JobQueue
+from ..execution import AIConfigService, JobQueue
+from ..execution.vault import Vault
+from ..plugins import default_registry
 from ..experiments.control import Control
 from ..identity.deps import access_decision
 from ..store import ArtifactStore
@@ -50,6 +52,10 @@ def create_app(data_dir: str | Path | None = None, background: bool = True) -> F
     app.state.jobs = JobQueue(store, workers=settings.job_workers, max_inflight=settings.max_inflight,
                               start=background)
     app.state.jobs_interrupted = app.state.jobs.recover_on_start()
+    app.state.vault = Vault(settings.vault_dir, settings.vault_key_file)
+    app.state.vault_pending_removed = app.state.vault.cleanup_pending()
+    app.state.plugins = default_registry()
+    app.state.ai = AIConfigService(store, app.state.plugins, app.state.vault, settings.egress_allowlist)
 
     @app.middleware("http")
     async def _owner(request: Request, call_next: Any) -> Any:  # v1.1 05.3, ADR-S1-02

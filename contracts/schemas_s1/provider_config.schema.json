@@ -1,0 +1,184 @@
+{
+  "$defs": {
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.provider_config/1.0.0",
+  "additionalProperties": false,
+  "description": "Type provider_config (F08): endpoint, auth scheme and family settings of one provider.",
+  "properties": {
+    "auth_header_name": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Auth Header Name",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 6,
+        "widget": "text"
+      }
+    },
+    "auth_scheme": {
+      "enum": [
+        "BEARER",
+        "HEADER_KEY",
+        "NONE"
+      ],
+      "title": "Auth Scheme",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 5,
+        "widget": "select"
+      }
+    },
+    "customer_data_allowed": {
+      "default": false,
+      "title": "Customer Data Allowed",
+      "type": "boolean",
+      "x-cira-ui": {
+        "group": "data",
+        "help": "only if legally cleared (T-7)",
+        "order": 8,
+        "widget": "checkbox"
+      }
+    },
+    "endpoint": {
+      "maxLength": 2048,
+      "pattern": "^https?://[A-Za-z0-9.\\-\\[\\]:]+(/[^\\s]*)?$",
+      "title": "Endpoint",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 3,
+        "widget": "text"
+      }
+    },
+    "endpoint_class": {
+      "enum": [
+        "PUBLIC_API",
+        "SELF_HOSTED"
+      ],
+      "title": "Endpoint Class",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 4,
+        "widget": "select"
+      }
+    },
+    "family_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Family Id",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 2,
+        "widget": "select"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 1,
+        "widget": "text"
+      }
+    },
+    "plugin_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Plugin Version",
+      "type": "string"
+    },
+    "rate_limit_rpm": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rate Limit Rpm",
+      "x-cira-ui": {
+        "group": "limits",
+        "order": 9,
+        "widget": "number"
+      }
+    },
+    "rate_limit_tpm": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rate Limit Tpm",
+      "x-cira-ui": {
+        "group": "limits",
+        "order": 10,
+        "widget": "number"
+      }
+    },
+    "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object",
+      "x-cira-ui": {
+        "group": "family",
+        "order": 7,
+        "widget": "json"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "family_id",
+    "plugin_version",
+    "endpoint",
+    "endpoint_class",
+    "auth_scheme",
+    "settings"
+  ],
+  "title": "ProviderConfig",
+  "type": "object"
+}

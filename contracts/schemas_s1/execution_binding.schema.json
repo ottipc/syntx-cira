@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    }
+  },
+  "$id": "cira.execution_binding/1.0.0",
+  "additionalProperties": false,
+  "description": "Type execution_binding (F08): sealed combination of fixed revisions. The credential version is not part of\n`binding_hash` (rotation changes no scientific condition, but needs a new run approval).",
+  "properties": {
+    "binding_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Binding Hash",
+      "type": "string"
+    },
+    "credential": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Credential"
+    },
+    "credential_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Credential Version"
+    },
+    "model": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "parameters": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "plugin_family": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Plugin Family",
+      "type": "string"
+    },
+    "plugin_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Plugin Version",
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "provider": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "transport_max_sends": {
+      "default": 3,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Transport Max Sends",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "binding_hash",
+    "provider",
+    "model",
+    "parameters",
+    "profile",
+    "credential",
+    "credential_version",
+    "plugin_family",
+    "plugin_version"
+  ],
+  "title": "ExecutionBinding",
+  "type": "object"
+}

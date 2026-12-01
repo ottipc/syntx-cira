@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "TextPolicy": {
+      "description": "Declared profile condition for display texts in the engine input; not an anonymisation (v1.1 06.3, MI-09).",
+      "enum": [
+        "FULL_PUBLIC_DECLARATION",
+        "OMIT_OPTIONAL_DISPLAY_LABELS"
+      ],
+      "title": "TextPolicy",
+      "type": "string"
+    },
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.engine_profile/1.0.0",
+  "additionalProperties": false,
+  "description": "Type engine_profile (writer F05). SFE style: mandate, laws, falsifiers — one text per direction.",
+  "properties": {
+    "forward_instructions": {
+      "maxLength": 40000,
+      "minLength": 1,
+      "title": "Forward Instructions",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "instructions",
+        "order": 2,
+        "widget": "textarea"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "input_projection_version": {
+      "const": "eip/1",
+      "default": "eip/1",
+      "title": "Input Projection Version",
+      "type": "string"
+    },
+    "inverse_instructions": {
+      "maxLength": 40000,
+      "minLength": 1,
+      "title": "Inverse Instructions",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "instructions",
+        "order": 3,
+        "widget": "textarea"
+      }
+    },
+    "merge_capability": {
+      "default": false,
+      "title": "Merge Capability",
+      "type": "boolean",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 5,
+        "widget": "checkbox"
+      }
+    },
+    "output_document_version": {
+      "const": "cira.direction_result/1.0.0",
+      "default": "cira.direction_result/1.0.0",
+      "title": "Output Document Version",
+      "type": "string"
+    },
+    "purpose": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Purpose",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 1,
+        "widget": "text"
+      }
+    },
+    "reference_policy": {
+      "const": "STRICT_OBSERVED_AND_OWN_TRACE",
+      "default": "STRICT_OBSERVED_AND_OWN_TRACE",
+      "title": "Reference Policy",
+      "type": "string"
+    },
+    "text_policy": {
+      "$ref": "#/$defs/TextPolicy",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 4,
+        "widget": "select"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "purpose",
+    "forward_instructions",
+    "inverse_instructions",
+    "text_policy"
+  ],
+  "title": "EngineProfile",
+  "type": "object"
+}

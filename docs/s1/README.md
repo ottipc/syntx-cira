@@ -10,4 +10,4 @@ S₁ changes S₀ only additively (enum values) and where the architecture names
 | `TEST_REGISTER.md` | S₁ test IDs (`@pytest.mark.s1t`) and their phase |
 | `WP_FRONTEND_TESTABILITY.md` | work package „Frontend-Testbarkeit“ (planned for S₁.2/S₁.3) |
 
-Phases (v1.1 18): I0 ✔ · P0 ✔ · P1 AI · P2 Data · P3 LIVE (fake) · P4 Experiments · P5 real provider · P6 acceptance.
+Phases (v1.1 18): I0 ✔ · P0 ✔ · P1 AI ✔ · P2 Data · P3 LIVE (fake) · P4 Experiments · P5 real provider · P6 acceptance.
