@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..contracts.common import ArtifactRef, ContentOpenness, ExecutionStatus, ObservationStatus, ReconstructionStatus
+from ..contracts.common import (ArtifactRef, ContentOpenness, ErrorCodeC, ErrorRecord, ExecutionStatus, FieldId,
+                                ObservationStatus, ReconstructionStatus, RecoveryAction)
 from ..contracts.common import ReferenceStatus, StrategyRef, make_ref
 from ..contracts.f04_public import ObservationBundle, TargetDefinition
 from ..contracts.f05 import (ForwardResult, InverseResult, ReconstructionResult, RecoveryProposal, SweepDirection,
-                             SweepOutput, SweepRun, SweepTrace, TerminationReason)
+                             SweepOutput, SweepRun, SweepTrace, TerminationReason, TerminationRecord)
 from ..core.ids import recon_id, sweep_id
 from .delta import deltas
 from .merge import merge
@@ -42,9 +43,27 @@ def _run(adapter: EngineAdapter, direction: SweepDirection, bundle: ObservationB
     base = dict(sweep_id=sweep_id(direction.value, t, attempt), direction=direction, attempt=attempt,
                 adapter=adapter.descriptor, input_bundle_ref=bundle_ref, target_ref=target_ref, up_to_tick=t,
                 context_version=bundle.contexts[-1].context_version)
+    if res.error is not None and res.termination is not None and res.termination.reason is TerminationReason.ERROR:
+        # executed but rejected (invalid output, invalid evidence, undeclared capability): FAILED without a result
+        # (S₁.1 v1.1 07.6, C-20). Only the LIVE adapter produces this combination; S₀ adapters never do.
+        return SweepRun(execution_status=ExecutionStatus.FAILED, termination=res.termination, error=res.error,
+                        **base)  # type: ignore[arg-type]
     if res.error is not None or res.termination is None or res.output is None:
         return SweepRun(execution_status=ExecutionStatus.BLOCKED, error=res.error, **base)  # type: ignore[arg-type]
     return SweepRun(execution_status=FINAL[res.termination.reason], termination=res.termination, **base)  # type: ignore[arg-type]
+
+
+def _capability_guard(adapter: EngineAdapter, res: AdapterResult, tick: int) -> AdapterResult:
+    """FB-20 (v1.1 07.6): an engine-merged output is accepted only from an adapter that declares `merge`. Otherwise
+    the whole direction output is rejected — FAILED, no result, no merge from the rejected output."""
+    if res.merged is None or adapter.descriptor.capabilities.merge:
+        return res
+    err = ErrorRecord(code=ErrorCodeC.CAPABILITY_VIOLATION, field=FieldId.F05, tick=tick,
+                      message="engine delivered a merged output without the declared merge capability",
+                      recovery=RecoveryAction.RESWEEP)
+    term = TerminationRecord(reason=TerminationReason.ERROR, steps_executed=len(res.steps),
+                             engine_message="rejected: merged output without merge capability")
+    return AdapterResult(error=err, termination=term)
 
 
 def openness(out: SweepOutput, bundle: ObservationBundle) -> ContentOpenness:
@@ -63,13 +82,14 @@ def run_sweeps(adapter: EngineAdapter, bundle: ObservationBundle, bundle_ref: Ar
                previous: ReconstructionResult | None = None) -> SweepOutcome:
     fres = adapter.forward(bundle, attempt)
     ires = adapter.inverse(bundle, target, attempt)
+    ires = _capability_guard(adapter, ires, bundle.up_to_tick)
     frun = _run(adapter, SweepDirection.FORWARD, bundle, bundle_ref, None, attempt, fres)
     irun = _run(adapter, SweepDirection.INVERSE, bundle, bundle_ref, target_ref, attempt, ires)
     fwd = inv = None
-    if frun.execution_status is not ExecutionStatus.BLOCKED and fres.output is not None:
+    if frun.execution_status not in (ExecutionStatus.BLOCKED, ExecutionStatus.FAILED) and fres.output is not None:
         fwd = ForwardResult(sweep=frun, output=fres.output,
                             trace=SweepTrace(sweep_id=frun.sweep_id, steps=fres.steps, reference_status=ReferenceStatus.RESOLVED))
-    if irun.execution_status is not ExecutionStatus.BLOCKED and ires.output is not None:
+    if irun.execution_status not in (ExecutionStatus.BLOCKED, ExecutionStatus.FAILED) and ires.output is not None:
         inv = InverseResult(sweep=irun, output=ires.output, target_assessment=ires.target_assessment,
                             trace=SweepTrace(sweep_id=irun.sweep_id, steps=ires.steps, reference_status=ReferenceStatus.RESOLVED))
     recon = None

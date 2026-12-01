@@ -33,3 +33,11 @@
 - Nach Gate 05: freihändige 80-s-Demo („Play demo“), IC-18 (Lesen während Lauf), Push durch OB von seinem Rechner.
 - Gestaltung nach Auftrag OB (ADR-0007): Logo-Zeichen (ohne Schriftzug), Markenfarbe, neuronales Feld, Kette in Sicht 01,
   Dekor als eigener bedeutungsfreier Registerabschnitt mit Prüfungen.
+
+## 2026-12-01 — S₁.1 Session 1 (I0 + P0)
+- Grundlage: `docs/s1/SYNTX_CIRA_S1_1_IMPLEMENTATION_ARCHITECTURE_v1.1.md` (verbindlich laut OB).
+- Basislauf `make verify` auf `main` 42f352f grün (247 Backend + 483 Frontend).
+- P0 Fundament auf Branch `s1/p0-foundation`: S₁-Vertragsbasis, Store-Transaktion und Konfigurationsindex,
+  S₁-Matrix F08–F10, Owner-Token, JobQueue, S₀-Härtung (FB-10/20/22/26, COR-09, OD-06), Slot-Plan und v2-Ereignisse.
+- `make verify` grün: Backend 279, Frontend 483. Präzisierungen ADR-S1-02; Bericht `docs/s1/reports/P0.md`.
+- Push nicht möglich (nur Lesezugriff in dieser Umgebung); Übergabe als Git-Bundle.

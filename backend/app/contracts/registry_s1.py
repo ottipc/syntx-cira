@@ -1,0 +1,44 @@
+"""S₁ artifact type registry (v1.1 04.2, C-26, C-27).
+
+The S₀ registry (`registry.py`, 27 types, global CONTRACT_VERSION 1.0.2, AnyEnvelope, ExperimentBundle) stays
+unchanged. S₁ types get their own schema version per type and are known to the store through ALL_TYPES; they never
+enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, create_model
+
+from .execution import JobEvent
+from .registry import ARTIFACT_TYPES, ENVELOPES, EnvelopeBase, schema_version
+
+S1_ARTIFACT_TYPES: dict[str, type[BaseModel]] = {
+    "job_event": JobEvent,
+}
+S1_SCHEMA_VERSIONS: dict[str, str] = {
+    "job_event": "1.0.0",
+}
+assert set(S1_ARTIFACT_TYPES) == set(S1_SCHEMA_VERSIONS)
+assert not set(S1_ARTIFACT_TYPES) & set(ARTIFACT_TYPES)
+
+S1_ENVELOPES: dict[str, type[EnvelopeBase]] = {
+    name: create_model(f"Envelope{''.join(p.capitalize() for p in name.split('_'))}", __base__=EnvelopeBase,
+                       artifact_type=(Literal[name], ...), payload=(model, ...))
+    for name, model in S1_ARTIFACT_TYPES.items()
+}
+
+ALL_TYPES: dict[str, type[BaseModel]] = {**ARTIFACT_TYPES, **S1_ARTIFACT_TYPES}
+ALL_ENVELOPES: dict[str, type[EnvelopeBase]] = {**ENVELOPES, **S1_ENVELOPES}
+
+
+def is_s1_type(artifact_type: str) -> bool:
+    return artifact_type in S1_ARTIFACT_TYPES
+
+
+def schema_version_of(artifact_type: str) -> str:
+    """S₀ types keep cira.<type>/1.0.2; S₁ types carry their own version."""
+    if artifact_type in S1_SCHEMA_VERSIONS:
+        return f"cira.{artifact_type}/{S1_SCHEMA_VERSIONS[artifact_type]}"
+    return schema_version(artifact_type)

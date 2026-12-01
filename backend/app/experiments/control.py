@@ -89,6 +89,10 @@ class Control:
 
     def export(self, exp: str) -> ExperimentBundle:
         self._not_running(exp)
+        s1 = sorted({e["artifact_type"] for e in self.store.entries(exp)} - set(ARTIFACT_TYPES))
+        if s1 or self.orch.is_s1(exp):  # S₁ export is out of scope (v1.1 SR-08)
+            raise CiraError(ErrorCode.SCHEMA_VIOLATION, "export of experiments with S₁ content is not supported",
+                            subjects=(exp,), details=tuple(("artifact_type", t) for t in s1))
         return build_bundle(self.store, exp, self.definitions(exp))
 
     def import_bundle(self, raw: dict[str, Any]) -> str:
@@ -172,9 +176,12 @@ class Control:
         if role not in {r.role_id for r in gov.roles}:
             raise CiraError(ErrorCode.SCHEMA_VIOLATION, f"unknown role {role}")
         pref = ArtifactRef(artifact_id=e["artifact_id"], artifact_type="recovery_proposal", content_hash=e["content_hash"])
+        if body.get("decision") not in ("APPROVED", "REJECTED"):  # explicit human decision, no default (OD-06, C-13)
+            raise CiraError(ErrorCode.SCHEMA_VIOLATION, "decision must be given explicitly: APPROVED or REJECTED",
+                            details=(("decision", "required"),))
         auth = load(AuthorityRecord, {"decision_id": body.get("decision_id", f"auth:{pid.split(':', 1)[1]}"),
                                       "role_ref": role, "proposal_ref": pref.model_dump(mode="json"),
-                                      "decision": body.get("decision", "APPROVED"), "rationale": body.get("rationale", "")})
+                                      "decision": body["decision"], "rationale": body.get("rationale", "")})
         W2 = self.orch.w(exp, "F02")
         a_env = W2.put("authority_record", auth, auth.decision_id, None, (pref,))
         a_ref = ArtifactRef(artifact_id=a_env.artifact_id, artifact_type="authority_record", content_hash=a_env.content_hash)

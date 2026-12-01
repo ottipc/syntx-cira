@@ -421,6 +421,44 @@ export type TermKey =
   | "recovery.import_result"
   | "recovery.recompute"
   | "recovery.refetch"
+  | "error.unauthenticated"
+  | "error.credential_invalid"
+  | "error.rate_limited"
+  | "error.provider_quota_exhausted"
+  | "error.provider_timeout"
+  | "error.provider_error"
+  | "error.context_exceeds_engine"
+  | "error.context_unverified"
+  | "error.model_refused"
+  | "error.output_invalid"
+  | "error.evidence_invalid"
+  | "error.capability_violation"
+  | "error.limit_reached"
+  | "error.not_approved"
+  | "error.customer_data_not_allowed"
+  | "error.mapping_invalid"
+  | "error.definition_invalid"
+  | "error.definition_not_frozen"
+  | "error.definition_incompatible"
+  | "error.conditions_unverified"
+  | "error.axis_violation"
+  | "error.plan_invalid"
+  | "error.dispatch_uncertain"
+  | "error.idempotency_conflict"
+  | "error.interrupted"
+  | "error.preview_limit_exceeded"
+  | "error.plugin_unknown"
+  | "recovery.authenticate"
+  | "recovery.provide_credential"
+  | "recovery.approve_run"
+  | "recovery.wait_and_retry"
+  | "recovery.revise_mapping"
+  | "recovery.revise_definition"
+  | "recovery.resume_decision"
+  | "recovery.reconcile_dispatch"
+  | "layer.f08"
+  | "layer.f09"
+  | "layer.f10"
   | "lang.en"
   | "lang.de"
   | "mode.standard"
@@ -887,6 +925,44 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "recovery.import_result": { en: "import a result", de: "Ergebnis importieren", params: [] },
   "recovery.recompute": { en: "recompute", de: "neu berechnen", params: [] },
   "recovery.refetch": { en: "reload", de: "neu laden", params: [] },
+  "error.unauthenticated": { en: "Sign-in required", de: "Anmeldung erforderlich", params: [] },
+  "error.credential_invalid": { en: "Access key invalid", de: "Zugangsschlüssel ungültig", params: [] },
+  "error.rate_limited": { en: "Rate limit reached", de: "Ratenlimit erreicht", params: [] },
+  "error.provider_quota_exhausted": { en: "Provider quota exhausted", de: "Kontingent des Anbieters erschöpft", params: [] },
+  "error.provider_timeout": { en: "Provider timeout", de: "Zeitüberschreitung beim Anbieter", params: [] },
+  "error.provider_error": { en: "Provider error", de: "Fehler beim Anbieter", params: [] },
+  "error.context_exceeds_engine": { en: "Input exceeds model context", de: "Eingabe überschreitet den Modellkontext", params: [] },
+  "error.context_unverified": { en: "Context limit not verifiable", de: "Kontextgrenze nicht prüfbar", params: [] },
+  "error.model_refused": { en: "Model refused", de: "Modell hat abgelehnt", params: [] },
+  "error.output_invalid": { en: "Output invalid", de: "Ausgabe ungültig", params: [] },
+  "error.evidence_invalid": { en: "Evidence invalid", de: "Belege ungültig", params: [] },
+  "error.capability_violation": { en: "Capability not declared", de: "Fähigkeit nicht deklariert", params: [] },
+  "error.limit_reached": { en: "Limit reached", de: "Grenze erreicht", params: [] },
+  "error.not_approved": { en: "Not approved", de: "Nicht genehmigt", params: [] },
+  "error.customer_data_not_allowed": { en: "Customer data not allowed for this endpoint", de: "Kundendaten für diesen Endpunkt nicht erlaubt", params: [] },
+  "error.mapping_invalid": { en: "Mapping invalid", de: "Mapping ungültig", params: [] },
+  "error.definition_invalid": { en: "Definition invalid", de: "Definition ungültig", params: [] },
+  "error.definition_not_frozen": { en: "Definition not frozen", de: "Definition nicht eingefroren", params: [] },
+  "error.definition_incompatible": { en: "Definition incompatible", de: "Definition nicht kompatibel", params: [] },
+  "error.conditions_unverified": { en: "Conditions not verified", de: "Bedingungen nicht belegt", params: [] },
+  "error.axis_violation": { en: "Axis rule violated", de: "Achsenregel verletzt", params: [] },
+  "error.plan_invalid": { en: "Plan invalid", de: "Plan ungültig", params: [] },
+  "error.dispatch_uncertain": { en: "Delivery uncertain", de: "Zustellung ungewiss", params: [] },
+  "error.idempotency_conflict": { en: "Repeated request differs", de: "Wiederholte Anfrage weicht ab", params: [] },
+  "error.interrupted": { en: "Interrupted", de: "Unterbrochen", params: [] },
+  "error.preview_limit_exceeded": { en: "Preview limit exceeded", de: "Vorschaugrenze überschritten", params: [] },
+  "error.plugin_unknown": { en: "Plug-in unknown", de: "Plug-in unbekannt", params: [] },
+  "recovery.authenticate": { en: "sign in", de: "anmelden", params: [] },
+  "recovery.provide_credential": { en: "provide an access key", de: "Zugangsschlüssel hinterlegen", params: [] },
+  "recovery.approve_run": { en: "approve the run", de: "Lauf genehmigen", params: [] },
+  "recovery.wait_and_retry": { en: "wait and retry", de: "warten und erneut versuchen", params: [] },
+  "recovery.revise_mapping": { en: "revise the mapping", de: "Mapping überarbeiten", params: [] },
+  "recovery.revise_definition": { en: "revise the definition", de: "Definition überarbeiten", params: [] },
+  "recovery.resume_decision": { en: "decide on resuming", de: "über Fortsetzung entscheiden", params: [] },
+  "recovery.reconcile_dispatch": { en: "reconcile the delivery", de: "Zustellung abgleichen", params: [] },
+  "layer.f08": { en: "Execution", de: "Ausführung", params: [] },
+  "layer.f09": { en: "Experiment design", de: "Versuchsplanung", params: [] },
+  "layer.f10": { en: "Data", de: "Daten", params: [] },
   "lang.en": { en: "English", de: "Englisch", params: [] },
   "lang.de": { en: "German", de: "Deutsch", params: [] },
   "mode.standard": { en: "Standard", de: "Standard", params: [] },
@@ -1176,7 +1252,34 @@ export const TERM_ErrorCodeC = {
   "ACCESS_VIOLATION": "error.access_violation",
   "IMPORT_INVALID": "error.import_invalid",
   "COMPARISON_INCOMPATIBLE": "error.comparison_incompatible",
-} as const satisfies Record<"INVALID_TOPOLOGY" | "INVALID_RULE" | "INVALID_TRANSITION" | "CONTEXT_INCOMPLETE" | "ENGINE_UNAVAILABLE" | "METRIC_UNDEFINED" | "VIEW_DATA_UNAVAILABLE" | "SCHEMA_VIOLATION" | "NOT_FOUND" | "CONFLICT" | "ACCESS_VIOLATION" | "IMPORT_INVALID" | "COMPARISON_INCOMPATIBLE", TermKey>;
+  "UNAUTHENTICATED": "error.unauthenticated",
+  "CREDENTIAL_INVALID": "error.credential_invalid",
+  "RATE_LIMITED": "error.rate_limited",
+  "PROVIDER_QUOTA_EXHAUSTED": "error.provider_quota_exhausted",
+  "PROVIDER_TIMEOUT": "error.provider_timeout",
+  "PROVIDER_ERROR": "error.provider_error",
+  "CONTEXT_EXCEEDS_ENGINE": "error.context_exceeds_engine",
+  "CONTEXT_UNVERIFIED": "error.context_unverified",
+  "MODEL_REFUSED": "error.model_refused",
+  "OUTPUT_INVALID": "error.output_invalid",
+  "EVIDENCE_INVALID": "error.evidence_invalid",
+  "CAPABILITY_VIOLATION": "error.capability_violation",
+  "LIMIT_REACHED": "error.limit_reached",
+  "NOT_APPROVED": "error.not_approved",
+  "CUSTOMER_DATA_NOT_ALLOWED": "error.customer_data_not_allowed",
+  "MAPPING_INVALID": "error.mapping_invalid",
+  "DEFINITION_INVALID": "error.definition_invalid",
+  "DEFINITION_NOT_FROZEN": "error.definition_not_frozen",
+  "DEFINITION_INCOMPATIBLE": "error.definition_incompatible",
+  "CONDITIONS_UNVERIFIED": "error.conditions_unverified",
+  "AXIS_VIOLATION": "error.axis_violation",
+  "PLAN_INVALID": "error.plan_invalid",
+  "DISPATCH_UNCERTAIN": "error.dispatch_uncertain",
+  "IDEMPOTENCY_CONFLICT": "error.idempotency_conflict",
+  "INTERRUPTED": "error.interrupted",
+  "PREVIEW_LIMIT_EXCEEDED": "error.preview_limit_exceeded",
+  "PLUGIN_UNKNOWN": "error.plugin_unknown",
+} as const satisfies Record<"INVALID_TOPOLOGY" | "INVALID_RULE" | "INVALID_TRANSITION" | "CONTEXT_INCOMPLETE" | "ENGINE_UNAVAILABLE" | "METRIC_UNDEFINED" | "VIEW_DATA_UNAVAILABLE" | "SCHEMA_VIOLATION" | "NOT_FOUND" | "CONFLICT" | "ACCESS_VIOLATION" | "IMPORT_INVALID" | "COMPARISON_INCOMPATIBLE" | "UNAUTHENTICATED" | "CREDENTIAL_INVALID" | "RATE_LIMITED" | "PROVIDER_QUOTA_EXHAUSTED" | "PROVIDER_TIMEOUT" | "PROVIDER_ERROR" | "CONTEXT_EXCEEDS_ENGINE" | "CONTEXT_UNVERIFIED" | "MODEL_REFUSED" | "OUTPUT_INVALID" | "EVIDENCE_INVALID" | "CAPABILITY_VIOLATION" | "LIMIT_REACHED" | "NOT_APPROVED" | "CUSTOMER_DATA_NOT_ALLOWED" | "MAPPING_INVALID" | "DEFINITION_INVALID" | "DEFINITION_NOT_FROZEN" | "DEFINITION_INCOMPATIBLE" | "CONDITIONS_UNVERIFIED" | "AXIS_VIOLATION" | "PLAN_INVALID" | "DISPATCH_UNCERTAIN" | "IDEMPOTENCY_CONFLICT" | "INTERRUPTED" | "PREVIEW_LIMIT_EXCEEDED" | "PLUGIN_UNKNOWN", TermKey>;
 
 export const TERM_Lang = {
   "en": "lang.en",
@@ -1239,7 +1342,15 @@ export const TERM_RecoveryAction = {
   "IMPORT_RESULT": "recovery.import_result",
   "RECOMPUTE": "recovery.recompute",
   "REFETCH": "recovery.refetch",
-} as const satisfies Record<"SUBMIT_VALID_DEFINITION" | "REVERT_TO_VERSION" | "REPLAY_FROM_INITIAL" | "RESERIALIZE" | "RESWEEP" | "IMPORT_RESULT" | "RECOMPUTE" | "REFETCH", TermKey>;
+  "AUTHENTICATE": "recovery.authenticate",
+  "PROVIDE_CREDENTIAL": "recovery.provide_credential",
+  "APPROVE_RUN": "recovery.approve_run",
+  "WAIT_AND_RETRY": "recovery.wait_and_retry",
+  "REVISE_MAPPING": "recovery.revise_mapping",
+  "REVISE_DEFINITION": "recovery.revise_definition",
+  "RESUME_DECISION": "recovery.resume_decision",
+  "RECONCILE_DISPATCH": "recovery.reconcile_dispatch",
+} as const satisfies Record<"SUBMIT_VALID_DEFINITION" | "REVERT_TO_VERSION" | "REPLAY_FROM_INITIAL" | "RESERIALIZE" | "RESWEEP" | "IMPORT_RESULT" | "RECOMPUTE" | "REFETCH" | "AUTHENTICATE" | "PROVIDE_CREDENTIAL" | "APPROVE_RUN" | "WAIT_AND_RETRY" | "REVISE_MAPPING" | "REVISE_DEFINITION" | "RESUME_DECISION" | "RECONCILE_DISPATCH", TermKey>;
 
 export const TERM_FieldId = {
   "F01": "layer.f01",
@@ -1249,7 +1360,10 @@ export const TERM_FieldId = {
   "F05": "layer.f05",
   "F06": "layer.f06",
   "F07": "layer.f07",
-} as const satisfies Record<"F01" | "F02" | "F03" | "F04" | "F05" | "F06" | "F07", TermKey>;
+  "F08": "layer.f08",
+  "F09": "layer.f09",
+  "F10": "layer.f10",
+} as const satisfies Record<"F01" | "F02" | "F03" | "F04" | "F05" | "F06" | "F07" | "F08" | "F09" | "F10", TermKey>;
 
 export const TERM_Decision2 = {
   "APPROVED": "authority.approved",

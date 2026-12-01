@@ -14,13 +14,23 @@ from ..contracts.registry import EnvelopeBase
 from .cas import ArtifactStore
 
 MATRIX_PATH = Path(__file__).resolve().parents[3] / "contracts" / "coupling_matrix.json"
+MATRIX_S1_PATH = Path(__file__).resolve().parents[3] / "contracts" / "coupling_matrix_s1.json"
 
 
 @lru_cache(maxsize=1)
 def capabilities() -> dict[str, dict[str, frozenset[str]]]:
-    raw = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
-    return {t: {"W": frozenset(c["W"]), "R": frozenset(c["R"]) | frozenset(c["W"])}
-            for t, c in raw["capabilities"].items()}
+    """Capabilities of S₀ and S₁ types (v1.1 02.3 L3). The S₁ matrix may add readers to S₀ types; it never adds a
+    writer to an S₀ type (checked by S1T-ARCH-04)."""
+    out: dict[str, dict[str, frozenset[str]]] = {}
+    for path in (MATRIX_PATH, MATRIX_S1_PATH):
+        if not path.exists():
+            continue
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        for t, c in raw["capabilities"].items():
+            prev = out.get(t, {"W": frozenset(), "R": frozenset()})
+            w = prev["W"] | frozenset(c.get("W", ()))
+            out[t] = {"W": w, "R": prev["R"] | frozenset(c.get("R", ())) | w}
+    return out
 
 
 class AccessViolation(PermissionError):

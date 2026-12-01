@@ -17,6 +17,7 @@ help:
 
 sync:
 	cd $(BACKEND) && $(PY) scripts/export_schemas.py
+	cd $(BACKEND) && $(PY) scripts/export_schemas_s1.py
 	cd $(BACKEND) && $(PY) scripts/gen_importlinter.py
 	cd $(BACKEND) && $(PY) scripts/build_tx14_bundle.py
 	cd $(BACKEND) && $(PY) scripts/gen_snapshots.py
@@ -27,12 +28,13 @@ verify: verify-backend verify-frontend
 	$(PY) tools/trace_check.py
 	$(PY) tools/lint_operators.py
 	$(PY) tools/fixture_lint.py
-	@git diff --quiet -- contracts/schemas backend/.importlinter synthetic_fixtures/bundles frontend/test/snapshots \
+	@git diff --quiet -- contracts/schemas contracts/schemas_s1 backend/.importlinter synthetic_fixtures/bundles frontend/test/snapshots \
 	  frontend/src/contracts/generated frontend/src/semiontics/generated frontend/src/language/generated frontend/.dependency-cruiser.cjs || \
 	  (echo "verify: derived artifacts differ from the committed state; run make sync and commit" && exit 1)
 
 verify-backend:
 	cd $(BACKEND) && $(PY) scripts/export_schemas.py --check
+	cd $(BACKEND) && $(PY) scripts/export_schemas_s1.py --check
 	cd $(BACKEND) && $(PY) scripts/gen_importlinter.py --check
 	cd $(BACKEND) && $(PY) scripts/gen_snapshots.py --check
 	cd $(BACKEND) && mypy

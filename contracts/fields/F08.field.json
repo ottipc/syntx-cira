@@ -1,0 +1,38 @@
+{
+  "field_id": "F08",
+  "name": "F08_EXECUTION",
+  "purpose": "AI configuration and execution: providers, models, parameters, credentials, approvals, calls, jobs",
+  "package": "app.execution",
+  "state_space": "NONE",
+  "carriers": [],
+  "relations": [],
+  "writes": [
+    "job_event"
+  ],
+  "reads": [],
+  "ports": [
+    "JobQueue"
+  ],
+  "stages": [],
+  "invariants": [
+    "never sends without an active approval",
+    "never retries an uncertain send automatically",
+    "secrets never leave the vault"
+  ],
+  "errors": [
+    "NOT_APPROVED",
+    "DISPATCH_UNCERTAIN",
+    "LIMIT_REACHED"
+  ],
+  "requirements": [],
+  "couplings_out": [
+    "F05",
+    "F07",
+    "F09"
+  ],
+  "couplings_in": [
+    "F05",
+    "F10"
+  ],
+  "architecture": "S₁.1 v1.1"
+}

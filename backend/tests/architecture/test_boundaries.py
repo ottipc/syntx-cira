@@ -15,10 +15,13 @@ from pydantic import BaseModel
 
 from app.contracts.common import FieldId, Provenance
 from app.contracts.registry import ARTIFACT_TYPES
+from app.contracts.registry_s1 import ALL_TYPES
 from app.store import AccessViolation, FieldReader, FieldWriter, capabilities
 from tests.conftest import ROOT
 
 MATRIX = json.loads((ROOT / "contracts" / "coupling_matrix.json").read_text(encoding="utf-8"))
+MATRIX_S1 = json.loads((ROOT / "contracts" / "coupling_matrix_s1.json").read_text(encoding="utf-8"))
+ALL_FIELDS = MATRIX["fields"] + MATRIX_S1["fields"]  # TX01 parametrised over the matrices (S₁.1 v1.1 02.4, C-15)
 sys.path.insert(0, str(ROOT / "tools"))
 
 
@@ -32,20 +35,21 @@ def run(*cmd: str) -> subprocess.CompletedProcess[str]:
 @pytest.mark.req("REQ-003")
 @pytest.mark.req("REQ-004")
 @pytest.mark.req("REQ-009")
-@pytest.mark.parametrize("fid", [f"F0{i}" for i in range(1, 8)])
+@pytest.mark.parametrize("fid", ALL_FIELDS)
 def test_field_manifest_consistent_with_code_and_matrix(fid: str) -> None:
     man = json.loads((ROOT / "contracts" / "fields" / f"{fid}.field.json").read_text(encoding="utf-8"))
-    assert man["field_id"] == fid and man["package"] == MATRIX["field_packages"][fid]
-    caps = MATRIX["capabilities"]
+    mx = MATRIX if fid in MATRIX["fields"] else MATRIX_S1  # each matrix owns the manifests of its fields
+    assert man["field_id"] == fid and man["package"] == mx["field_packages"][fid]
+    caps = mx["capabilities"]
     assert sorted(man["writes"]) == sorted(t for t, c in caps.items() if fid in c["W"])
     assert sorted(man["reads"]) == sorted(t for t, c in caps.items() if fid in c["R"] and fid not in c["W"])
-    assert set(man["writes"]) | set(man["reads"]) <= set(ARTIFACT_TYPES)
+    assert set(man["writes"]) | set(man["reads"]) <= set(ALL_TYPES)
     mod = importlib.import_module(man["package"])
     exported = set(getattr(mod, "__all__", ()))
     for port in man["ports"]:
         assert port in exported and callable(getattr(mod, port)), f"{fid}: port {port} not exported"
-    outs = {b for a, b, _ in MATRIX["couplings"] if a == fid}
-    ins = {a for a, b, _ in MATRIX["couplings"] if b == fid}
+    outs = {c[1] for c in mx["couplings"] if c[0] == fid}
+    ins = {c[0] for c in mx["couplings"] if c[1] == fid}
     assert set(man["couplings_out"]) == outs and set(man["couplings_in"]) == ins
     for req in man["requirements"]:
         assert req.startswith("REQ-")

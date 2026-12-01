@@ -424,6 +424,44 @@
 | `recovery.import_result` | IMPORT_RESULT | import a result | Ergebnis importieren | RecoveryAction |
 | `recovery.recompute` | RECOMPUTE | recompute | neu berechnen | RecoveryAction |
 | `recovery.refetch` | REFETCH | reload | neu laden | RecoveryAction |
+| `error.unauthenticated` | UNAUTHENTICATED | Sign-in required | Anmeldung erforderlich | ErrorCode (S₁) |
+| `error.credential_invalid` | CREDENTIAL_INVALID | Access key invalid | Zugangsschlüssel ungültig | ErrorCode (S₁) |
+| `error.rate_limited` | RATE_LIMITED | Rate limit reached | Ratenlimit erreicht | ErrorCode (S₁) |
+| `error.provider_quota_exhausted` | PROVIDER_QUOTA_EXHAUSTED | Provider quota exhausted | Kontingent des Anbieters erschöpft | ErrorCode (S₁) |
+| `error.provider_timeout` | PROVIDER_TIMEOUT | Provider timeout | Zeitüberschreitung beim Anbieter | ErrorCode (S₁) |
+| `error.provider_error` | PROVIDER_ERROR | Provider error | Fehler beim Anbieter | ErrorCode (S₁) |
+| `error.context_exceeds_engine` | CONTEXT_EXCEEDS_ENGINE | Input exceeds model context | Eingabe überschreitet den Modellkontext | ErrorCode (S₁) |
+| `error.context_unverified` | CONTEXT_UNVERIFIED | Context limit not verifiable | Kontextgrenze nicht prüfbar | ErrorCode (S₁) |
+| `error.model_refused` | MODEL_REFUSED | Model refused | Modell hat abgelehnt | ErrorCode (S₁) |
+| `error.output_invalid` | OUTPUT_INVALID | Output invalid | Ausgabe ungültig | ErrorCode (S₁) |
+| `error.evidence_invalid` | EVIDENCE_INVALID | Evidence invalid | Belege ungültig | ErrorCode (S₁) |
+| `error.capability_violation` | CAPABILITY_VIOLATION | Capability not declared | Fähigkeit nicht deklariert | ErrorCode (S₁) |
+| `error.limit_reached` | LIMIT_REACHED | Limit reached | Grenze erreicht | ErrorCode (S₁) |
+| `error.not_approved` | NOT_APPROVED | Not approved | Nicht genehmigt | ErrorCode (S₁) |
+| `error.customer_data_not_allowed` | CUSTOMER_DATA_NOT_ALLOWED | Customer data not allowed for this endpoint | Kundendaten für diesen Endpunkt nicht erlaubt | ErrorCode (S₁) |
+| `error.mapping_invalid` | MAPPING_INVALID | Mapping invalid | Mapping ungültig | ErrorCode (S₁) |
+| `error.definition_invalid` | DEFINITION_INVALID | Definition invalid | Definition ungültig | ErrorCode (S₁) |
+| `error.definition_not_frozen` | DEFINITION_NOT_FROZEN | Definition not frozen | Definition nicht eingefroren | ErrorCode (S₁) |
+| `error.definition_incompatible` | DEFINITION_INCOMPATIBLE | Definition incompatible | Definition nicht kompatibel | ErrorCode (S₁) |
+| `error.conditions_unverified` | CONDITIONS_UNVERIFIED | Conditions not verified | Bedingungen nicht belegt | ErrorCode (S₁) |
+| `error.axis_violation` | AXIS_VIOLATION | Axis rule violated | Achsenregel verletzt | ErrorCode (S₁) |
+| `error.plan_invalid` | PLAN_INVALID | Plan invalid | Plan ungültig | ErrorCode (S₁) |
+| `error.dispatch_uncertain` | DISPATCH_UNCERTAIN | Delivery uncertain | Zustellung ungewiss | ErrorCode (S₁) |
+| `error.idempotency_conflict` | IDEMPOTENCY_CONFLICT | Repeated request differs | Wiederholte Anfrage weicht ab | ErrorCode (S₁) |
+| `error.interrupted` | INTERRUPTED | Interrupted | Unterbrochen | ErrorCode (S₁) |
+| `error.preview_limit_exceeded` | PREVIEW_LIMIT_EXCEEDED | Preview limit exceeded | Vorschaugrenze überschritten | ErrorCode (S₁) |
+| `error.plugin_unknown` | PLUGIN_UNKNOWN | Plug-in unknown | Plug-in unbekannt | ErrorCode (S₁) |
+| `recovery.authenticate` | AUTHENTICATE | sign in | anmelden | RecoveryAction (S₁) |
+| `recovery.provide_credential` | PROVIDE_CREDENTIAL | provide an access key | Zugangsschlüssel hinterlegen | RecoveryAction (S₁) |
+| `recovery.approve_run` | APPROVE_RUN | approve the run | Lauf genehmigen | RecoveryAction (S₁) |
+| `recovery.wait_and_retry` | WAIT_AND_RETRY | wait and retry | warten und erneut versuchen | RecoveryAction (S₁) |
+| `recovery.revise_mapping` | REVISE_MAPPING | revise the mapping | Mapping überarbeiten | RecoveryAction (S₁) |
+| `recovery.revise_definition` | REVISE_DEFINITION | revise the definition | Definition überarbeiten | RecoveryAction (S₁) |
+| `recovery.resume_decision` | RESUME_DECISION | decide on resuming | über Fortsetzung entscheiden | RecoveryAction (S₁) |
+| `recovery.reconcile_dispatch` | RECONCILE_DISPATCH | reconcile the delivery | Zustellung abgleichen | RecoveryAction (S₁) |
+| `layer.f08` | F08_EXECUTION | Execution | Ausführung | system layer (S₁) |
+| `layer.f09` | F09_EXPERIMENT_CONFIGURATION | Experiment design | Versuchsplanung | system layer (S₁) |
+| `layer.f10` | F10_DATA | Data | Daten | system layer (S₁) |
 | `lang.en` | en | English | Englisch | Lang |
 | `lang.de` | de | German | Deutsch | Lang |
 | `mode.standard` | standard | Standard | Standard | Mode |

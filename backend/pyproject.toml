@@ -25,6 +25,7 @@ testpaths = ["tests"]
 markers = [
   "req(id): requirement covered by this test (REQ-xxx)",
   "tid(id): architecture test id (T01 … TX33)",
+  "s1t(id): S₁.1 test id (S1T-…, docs/s1/TEST_REGISTER.md)",
 ]
 addopts = "-q --strict-markers"
 

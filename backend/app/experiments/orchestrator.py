@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import json
 import threading
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -25,7 +28,10 @@ from ..core.canonical_json import canonical_bytes
 from ..core.errors import CiraError, ErrorCode
 from ..core.hashing import sha256_hex
 from ..emulator import run_scenario, validate_scenario
-from ..contracts.f05 import ReconstructionResult
+from ..contracts.events import SlotKey, SlotPlan, StageEventEnvelopeV2
+from ..contracts.f05 import ReconstructionResult, SweepDirection
+from ..contracts.status import SubjectStatus, project_subject_status
+from ..metrics.selection import select_inputs
 from ..governance import validate_governance
 from ..metrics import EvaluationInputs, evaluate_experiment
 from ..observation import observable_rules, observable_topology, observe, validate_config, validate_target
@@ -66,7 +72,26 @@ def _err(code: ErrorCodeC, f: FieldId, msg: str, rec: RecoveryAction, tick: int 
 class Orchestrator:
     def __init__(self, store: ArtifactStore) -> None:
         self.store = store
-        self._locks: dict[str, threading.Lock] = {}
+        self._locks: dict[str, tuple[threading.Lock, int]] = {}
+        self._locks_guard = threading.Lock()
+        self._s1: dict[str, bool] = {}
+
+    @contextmanager
+    def _exp_lock(self, exp: str) -> Iterator[None]:
+        """Per-experiment lock with reference counting; the entry is removed when unused (FB-10, C-12)."""
+        with self._locks_guard:
+            lock, n = self._locks.get(exp, (threading.Lock(), 0))
+            self._locks[exp] = (lock, n + 1)
+        try:
+            with lock:
+                yield
+        finally:
+            with self._locks_guard:
+                lock, n = self._locks[exp]
+                if n <= 1:
+                    del self._locks[exp]
+                else:
+                    self._locks[exp] = (lock, n - 1)
 
     # ---- helpers --------------------------------------------------------------------------------------
     def w(self, exp: str, f: str) -> FieldWriter:
@@ -156,11 +181,21 @@ class Orchestrator:
         defs, edef = self.build_definition(req)
         return self.create_from(defs, edef)
 
-    def create_from(self, defs: dict[str, BaseModel], edef: ExperimentDefinition) -> str:
+    def create_from(self, defs: dict[str, BaseModel], edef: ExperimentDefinition, s1: bool = False) -> str:
+        """`s1=True` (S₁ runs only): immutable slot plan, v2 slot events, metric input selection, fixed attempt
+        numbers. The S₀ path (s1=False) is unchanged."""
+        plan_ticks = self._planned_ticks(edef, defs) if s1 else []
+        if s1 and edef.stability.enabled and edef.stability.tick is None:
+            raise CiraError(ErrorCode.PLAN_INVALID, "S₁ runs need a stability tick fixed in advance (OD-19)", field="F05")
         base = sha256_hex(canonical_bytes(edef.model_dump(mode="json")))[:12]
         n = sum(1 for e in self.store.experiments() if e.startswith(f"exp:{base}-"))
         exp = f"exp:{base}-{n}"
         self.stage(exp, StageName.DEFINITIONS, ExecutionStatus.RUNNING)
+        if s1:
+            self._s1[exp] = True
+            with self.store.transaction():
+                self.store.meta(exp, {"s1": True})
+                self.store.put_slot_plan(exp, self._slot_plan(exp, edef, plan_ticks).model_dump(mode="json"))
 
         def W(f: str) -> FieldWriter:
             return self.w(exp, f)
@@ -191,16 +226,78 @@ class Orchestrator:
 
     # ---- execution --------------------------------------------------------------------------------------
     def run(self, exp: str, preserved_from: str | None = None) -> None:
-        lock = self._locks.setdefault(exp, threading.Lock())
-        with lock:
+        with self._exp_lock(exp):
             try:
                 self._emulate(exp)
                 self._observe(exp)
                 self._after_observation(exp, preserved_from)
             except CiraError as e:
                 st = _stage_of(e)
-                self.stage(exp, st, ExecutionStatus.FAILED, error=_err(ErrorCodeC(e.code.value), FieldId(e.field or "F03"),
-                                                                        e.message, RecoveryAction.REPLAY_FROM_INITIAL))
+                er = _err(ErrorCodeC(e.code.value), FieldId(e.field or "F03"), e.message, RecoveryAction.REPLAY_FROM_INITIAL)
+                self.stage(exp, st, ExecutionStatus.FAILED, error=er)
+                self._slot(exp, st, ExecutionStatus.FAILED, error=er)
+
+    # ---- S₁ run mode (v1.1 11.1, 11.3, 10.7, 10.8) --------------------------------------------------------
+    def is_s1(self, exp: str) -> bool:
+        if exp not in self._s1:
+            self._s1[exp] = any(m.get("s1") for m in self.store.metas(exp))
+        return self._s1[exp]
+
+    @staticmethod
+    def _planned_ticks(edef: ExperimentDefinition, defs: dict[str, BaseModel]) -> list[int]:
+        scn = defs["scenario_definition"]
+        assert isinstance(scn, ScenarioDefinition)
+        n = scn.tick_count
+        mode = edef.sweep_schedule.mode.value
+        if mode == "FINAL":
+            return [n - 1]
+        if mode == "EXPLICIT":
+            return sorted(t for t in set(edef.sweep_schedule.ticks) if 0 <= t < n)
+        return list(range(n))
+
+    @staticmethod
+    def _slot_plan(exp: str, edef: ExperimentDefinition, ticks: list[int]) -> SlotPlan:
+        sec = "run:main"
+        slots = [SlotKey(experiment_id=exp, run_section=sec, stage=StageName.EMULATION),
+                 SlotKey(experiment_id=exp, run_section=sec, stage=StageName.OBSERVATION)]
+        for t in ticks:
+            for st, d in ((StageName.FORWARD, SweepDirection.FORWARD), (StageName.INVERSE, SweepDirection.INVERSE)):
+                slots.append(SlotKey(experiment_id=exp, run_section=sec, stage=st, tick=t, direction=d, attempt=0))
+        if edef.stability.enabled and edef.stability.tick is not None:
+            for d in (SweepDirection.FORWARD, SweepDirection.INVERSE):
+                slots.append(SlotKey(experiment_id=exp, run_section=sec, stage=StageName.STABILITY,
+                                     tick=edef.stability.tick, direction=d, attempt=1))
+        slots.append(SlotKey(experiment_id=exp, run_section=sec, stage=StageName.EVALUATION))
+        return SlotPlan(experiment_id=exp, run_section=sec, slots=tuple(slots))
+
+    def _slot(self, exp: str, stage: StageName, status: ExecutionStatus, tick: int | None = None,
+              direction: SweepDirection | None = None, attempt: int | None = None,
+              error: ErrorRecord | None = None) -> None:
+        """Write one SLOT-scoped v2 event for S₁ runs; no-op for S₀ experiments."""
+        if not self.is_s1(exp):
+            return
+        key = SlotKey(experiment_id=exp, run_section="run:main", stage=stage, tick=tick,
+                      direction=direction if direction is not None else "NOT_APPLICABLE",
+                      attempt=attempt if attempt is not None else "NOT_APPLICABLE")
+        ev = StageEventEnvelopeV2(experiment_id=exp, event_id="evt:" + uuid.uuid4().hex, seq=0, scope="SLOT",
+                                  stage=stage, slot=key, execution_status=status, error=error)
+        self.store.stage_v2(exp, ev.model_dump(mode="json"))
+
+    def status_s1(self, exp: str) -> tuple[SubjectStatus, dict[str, int]]:
+        """Honest status over the planned slot space (FB-19); S₀ `status()` stays unchanged."""
+        plans = self.store.slot_plans(exp)
+        if not plans:
+            raise CiraError(ErrorCode.NOT_FOUND, f"{exp} has no S₁ slot plan", subjects=(exp,))
+        plan = SlotPlan.model_validate_json(json.dumps(plans[-1]))
+        latest: dict[str, ExecutionStatus] = {}
+        for ev in self.store.stage_events_v2(exp):
+            e = StageEventEnvelopeV2.model_validate_json(json.dumps(ev))
+            if e.slot is not None and e.execution_status is not None:
+                latest[e.slot.key()] = e.execution_status
+        cancelled = any(m.get("cancelled") for m in self.store.metas(exp))
+        interrupted = any(m.get("interrupted") for m in self.store.metas(exp))
+        return project_subject_status([k.key() for k in plan.slots], latest, interrupted=interrupted,
+                                      cancelled=cancelled)
 
     def _after_observation(self, exp: str, preserved_from: str | None = None) -> None:
         if preserved_from is not None:
@@ -275,13 +372,16 @@ class Orchestrator:
                 W.put("recovery_proposal", p, p.proposal_id, t, (_ref(r),), origin)
         return [oc.forward_run.sweep_id, oc.inverse_run.sweep_id]
 
-    def _sweep_tick(self, exp: str, t: int, attempt: int, adapter: EngineAdapter, origin: str) -> tuple[str, list[str]]:
+    def _sweep_tick(self, exp: str, t: int, attempt: int, adapter: EngineAdapter, origin: str,
+                    slot_stage: StageName | None = None) -> tuple[str, list[str]]:
         got = self._bundle(exp, t)
         if got is None:
             err = _err(ErrorCodeC.CONTEXT_INCOMPLETE, FieldId.F04, f"no bundle for t{t} (all profiles exhausted)",
                        RecoveryAction.RESERIALIZE, t)
             self.stage(exp, StageName.FORWARD, ExecutionStatus.BLOCKED, t, err)
             self.stage(exp, StageName.INVERSE, ExecutionStatus.BLOCKED, t, err)
+            for st, d in ((StageName.FORWARD, SweepDirection.FORWARD), (StageName.INVERSE, SweepDirection.INVERSE)):
+                self._slot(exp, slot_stage or st, ExecutionStatus.BLOCKED, t, d, attempt, err)
             return "BLOCKED", []
         bundle, bref = got
         target, tref = self._target(exp)
@@ -292,6 +392,7 @@ class Orchestrator:
         for st, run in ((StageName.FORWARD, oc.forward_run), (StageName.INVERSE, oc.inverse_run)):
             if run.execution_status is not ExecutionStatus.COMPLETED:
                 self.stage(exp, st, run.execution_status, t, run.error)
+            self._slot(exp, slot_stage or st, run.execution_status, t, run.direction, attempt, run.error)
         if oc.reconstruction is None:
             return "BLOCKED", ids
         return "OK", ids
@@ -319,7 +420,7 @@ class Orchestrator:
             return
         adapter = self.adapter(exp)
         self.stage(exp, StageName.STABILITY, ExecutionStatus.RUNNING, t)
-        r, _ = self._sweep_tick(exp, t, 1, adapter, _origin(adapter))
+        r, _ = self._sweep_tick(exp, t, 1, adapter, _origin(adapter), StageName.STABILITY)
         self.stage(exp, StageName.STABILITY, ExecutionStatus.COMPLETED if r == "OK" else ExecutionStatus.BLOCKED, t)
 
     def stability_tick(self, exp: str) -> int | None:
@@ -334,14 +435,13 @@ class Orchestrator:
         """PRESERVED_ENGINE replay (K-23): F05 outputs of the original are carried over unchanged."""
         self.stage(exp, StageName.FORWARD, ExecutionStatus.RUNNING)
         W = self.w(exp, "F05")
-        R5 = self.r(original, "F05")
+        R5 = self.r(exp, "F05")  # reads of the original with F05's capability, logged in the replay (FB-22, C-09)
         for t in ("sweep_run", "forward_result", "inverse_result", "reconstruction_result", "recovery_proposal"):
-            for e in self.store.entries(original, t):
-                p = self.store.load_payload(e["artifact_id"], t)
+            for e in R5.entries(t, original):
+                p = R5.get(e["artifact_id"], t)
                 prov = e["provenance"]
                 refs = tuple(ArtifactRef.model_validate_json(json.dumps(r)) for r in prov["source_refs"])
                 W.put(t, p, e["logical_key"], e["tick"], refs, prov["data_origin"])
-        _ = R5
         for st in (StageName.FORWARD, StageName.INVERSE, StageName.MERGE):
             last = [x for x in self.store.stage_events(original) if x.stage is st]
             self.stage(exp, st, last[-1].status if last else ExecutionStatus.COMPLETED)
@@ -372,9 +472,18 @@ class Orchestrator:
             tk, ak = e["logical_key"].split(":")
             recs[(int(tk[1:]), int(ak[1:]))] = got[1]  # type: ignore[assignment]
             origins.add(got[0]["provenance"]["data_origin"])
-        for t in ("actual_state", "observation_record", "observation_bundle", "reconstruction_result"):
-            for e in R6.entries(t):
-                refs.append(ArtifactRef(artifact_id=e["artifact_id"], artifact_type=t, content_hash=e["content_hash"]))
+        if self.is_s1(exp):  # COR-09: provenance and origin only from the selected inputs (v1.1 10.7)
+            sel = select_inputs({t: R6.entries(t) for t in ("actual_state", "observation_record", "observation_bundle",
+                                                            "reconstruction_result")},
+                                self.sweep_ticks(exp), self.stability_tick(exp) if ed.stability.enabled else None)
+            refs = [ArtifactRef(artifact_id=a, artifact_type=t, content_hash=h) for a, t, h in sel.selected]
+            origins = set(sel.origins)
+            self.store.meta(exp, {"metric_input_selection": {"rule": sel.rule, "selected": len(sel.selected),
+                                                              "expected_missing": list(sel.expected_missing)}})
+        else:
+            for t in ("actual_state", "observation_record", "observation_bundle", "reconstruction_result"):
+                for e in R6.entries(t):
+                    refs.append(ArtifactRef(artifact_id=e["artifact_id"], artifact_type=t, content_hash=e["content_hash"]))
         origin = DataOrigin.IMPORTED if "IMPORTED" in origins else DataOrigin.ENGINE if "ENGINE" in origins else \
             DataOrigin.FIXTURE if "FIXTURE" in origins else DataOrigin.SYNTHETIC
         scn = d["scenario_definition"]
@@ -396,17 +505,31 @@ class Orchestrator:
                   (make_ref("governance_definition", d["governance_definition"]),))
         W.put("evaluation_report", out.report, "report", None, tuple(refs[:0]), origin.value)
         self.stage(exp, StageName.EVALUATION, out.report.execution_status)
+        self._slot(exp, StageName.EVALUATION, out.report.execution_status)
 
     # ---- control operations (endpoints #15, #16, #17, #18, #19) -------------------------------------------
     def resweep(self, exp: str, ticks: list[int] | None = None) -> list[str]:
+        plan = self.sweep_ticks(exp)
+        if ticks is not None:
+            if not isinstance(ticks, list) or not all(isinstance(t, int) and not isinstance(t, bool) for t in ticks):
+                raise CiraError(ErrorCode.SCHEMA_VIOLATION, "ticks must be a list of integers", field="F05")
+            if not ticks:  # ticks = [] ⇒ NOT_APPLICABLE: nothing to do, no events (FB-26, v1.1 11.2)
+                return []
+            bad = sorted(set(ticks) - set(plan))
+            if bad:
+                raise CiraError(ErrorCode.SCHEMA_VIOLATION, f"ticks outside the planned sweep ticks: {bad}", field="F05",
+                                details=tuple(("ticks", f"t{t} not planned") for t in bad))
         adapter = self.adapter(exp)
+        s1 = self.is_s1(exp)
         ids: list[str] = []
-        with self._locks.setdefault(exp, threading.Lock()):
+        with self._exp_lock(exp):
             self.stage(exp, StageName.FORWARD, ExecutionStatus.RUNNING)
-            for t in ticks or self.sweep_ticks(exp):
+            for t in (sorted(set(ticks)) if ticks else plan):
                 used = [int(e["logical_key"].split(":a")[1]) for e in self.store.entries(exp, "sweep_run")
                         if e["logical_key"].startswith(f"fwd:t{t}:")]
                 attempt = (max(used) + 1) if used else 0
+                if s1:  # 0 = plan, 1 = stability, ≥ 2 = manual repetitions (v1.1 10.8, C-18)
+                    attempt = max(attempt, 2)
                 ids += self._sweep_tick(exp, t, attempt, adapter, _origin(adapter))[1]
             for st in (StageName.FORWARD, StageName.INVERSE, StageName.MERGE):
                 self.stage(exp, st, ExecutionStatus.COMPLETED)
@@ -417,7 +540,7 @@ class Orchestrator:
         d = validate_document(doc)
         t, a = d["tick"], d["attempt"]
         adapter = self.adapter(exp, {(t, a): d})
-        with self._locks.setdefault(exp, threading.Lock()):
+        with self._exp_lock(exp):
             before = {e["artifact_id"] for e in self.store.entries(exp)}
             status, _ = self._sweep_tick(exp, t, a, adapter, "IMPORTED")
             if status != "OK":
@@ -446,6 +569,7 @@ class Orchestrator:
         for ev in emu.events:
             W.put("event_record", ev, f"s{ev.seq}", ev.tick, (scn_ref,))
         self.stage(exp, StageName.EMULATION, ExecutionStatus.COMPLETED)
+        self._slot(exp, StageName.EMULATION, ExecutionStatus.COMPLETED)
 
     def _observe(self, exp: str) -> None:
         self.stage(exp, StageName.OBSERVATION, ExecutionStatus.RUNNING)
@@ -482,6 +606,7 @@ class Orchestrator:
                                     observation_config_ref=cfg_ref)
             W.put("observation_record", rec, f"t{to.tick}", to.tick, (_ref(benv), cfg_ref) + st_refs)
         self.stage(exp, StageName.OBSERVATION, ExecutionStatus.PARTIAL if partial else ExecutionStatus.COMPLETED)
+        self._slot(exp, StageName.OBSERVATION, ExecutionStatus.PARTIAL if partial else ExecutionStatus.COMPLETED)
 
     # ---- status projection (K-35, D-24) ---------------------------------------------------------------
     def status(self, exp: str) -> ExecutionStatus:

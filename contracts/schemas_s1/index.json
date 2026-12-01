@@ -1,0 +1,12 @@
+{
+  "artifact_types": {
+    "job_event": "cira.job_event/1.0.0"
+  },
+  "extra": [
+    "content_ref",
+    "signed_rational",
+    "slot_plan",
+    "stage_event_v2",
+    "versioned_id"
+  ]
+}

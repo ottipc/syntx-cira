@@ -2160,6 +2160,196 @@ terms:
   en: reload
   de: neu laden
   meaning: RecoveryAction
+- key: error.unauthenticated
+  internal: UNAUTHENTICATED
+  en: Sign-in required
+  de: Anmeldung erforderlich
+  meaning: ErrorCode (S₁)
+- key: error.credential_invalid
+  internal: CREDENTIAL_INVALID
+  en: Access key invalid
+  de: Zugangsschlüssel ungültig
+  meaning: ErrorCode (S₁)
+- key: error.rate_limited
+  internal: RATE_LIMITED
+  en: Rate limit reached
+  de: Ratenlimit erreicht
+  meaning: ErrorCode (S₁)
+- key: error.provider_quota_exhausted
+  internal: PROVIDER_QUOTA_EXHAUSTED
+  en: Provider quota exhausted
+  de: Kontingent des Anbieters erschöpft
+  meaning: ErrorCode (S₁)
+- key: error.provider_timeout
+  internal: PROVIDER_TIMEOUT
+  en: Provider timeout
+  de: Zeitüberschreitung beim Anbieter
+  meaning: ErrorCode (S₁)
+- key: error.provider_error
+  internal: PROVIDER_ERROR
+  en: Provider error
+  de: Fehler beim Anbieter
+  meaning: ErrorCode (S₁)
+- key: error.context_exceeds_engine
+  internal: CONTEXT_EXCEEDS_ENGINE
+  en: Input exceeds model context
+  de: Eingabe überschreitet den Modellkontext
+  meaning: ErrorCode (S₁)
+- key: error.context_unverified
+  internal: CONTEXT_UNVERIFIED
+  en: Context limit not verifiable
+  de: Kontextgrenze nicht prüfbar
+  meaning: ErrorCode (S₁)
+- key: error.model_refused
+  internal: MODEL_REFUSED
+  en: Model refused
+  de: Modell hat abgelehnt
+  meaning: ErrorCode (S₁)
+- key: error.output_invalid
+  internal: OUTPUT_INVALID
+  en: Output invalid
+  de: Ausgabe ungültig
+  meaning: ErrorCode (S₁)
+- key: error.evidence_invalid
+  internal: EVIDENCE_INVALID
+  en: Evidence invalid
+  de: Belege ungültig
+  meaning: ErrorCode (S₁)
+- key: error.capability_violation
+  internal: CAPABILITY_VIOLATION
+  en: Capability not declared
+  de: Fähigkeit nicht deklariert
+  meaning: ErrorCode (S₁)
+- key: error.limit_reached
+  internal: LIMIT_REACHED
+  en: Limit reached
+  de: Grenze erreicht
+  meaning: ErrorCode (S₁)
+- key: error.not_approved
+  internal: NOT_APPROVED
+  en: Not approved
+  de: Nicht genehmigt
+  meaning: ErrorCode (S₁)
+- key: error.customer_data_not_allowed
+  internal: CUSTOMER_DATA_NOT_ALLOWED
+  en: Customer data not allowed for this endpoint
+  de: Kundendaten für diesen Endpunkt nicht erlaubt
+  meaning: ErrorCode (S₁)
+- key: error.mapping_invalid
+  internal: MAPPING_INVALID
+  en: Mapping invalid
+  de: Mapping ungültig
+  meaning: ErrorCode (S₁)
+- key: error.definition_invalid
+  internal: DEFINITION_INVALID
+  en: Definition invalid
+  de: Definition ungültig
+  meaning: ErrorCode (S₁)
+- key: error.definition_not_frozen
+  internal: DEFINITION_NOT_FROZEN
+  en: Definition not frozen
+  de: Definition nicht eingefroren
+  meaning: ErrorCode (S₁)
+- key: error.definition_incompatible
+  internal: DEFINITION_INCOMPATIBLE
+  en: Definition incompatible
+  de: Definition nicht kompatibel
+  meaning: ErrorCode (S₁)
+- key: error.conditions_unverified
+  internal: CONDITIONS_UNVERIFIED
+  en: Conditions not verified
+  de: Bedingungen nicht belegt
+  meaning: ErrorCode (S₁)
+- key: error.axis_violation
+  internal: AXIS_VIOLATION
+  en: Axis rule violated
+  de: Achsenregel verletzt
+  meaning: ErrorCode (S₁)
+- key: error.plan_invalid
+  internal: PLAN_INVALID
+  en: Plan invalid
+  de: Plan ungültig
+  meaning: ErrorCode (S₁)
+- key: error.dispatch_uncertain
+  internal: DISPATCH_UNCERTAIN
+  en: Delivery uncertain
+  de: Zustellung ungewiss
+  meaning: ErrorCode (S₁)
+- key: error.idempotency_conflict
+  internal: IDEMPOTENCY_CONFLICT
+  en: Repeated request differs
+  de: Wiederholte Anfrage weicht ab
+  meaning: ErrorCode (S₁)
+- key: error.interrupted
+  internal: INTERRUPTED
+  en: Interrupted
+  de: Unterbrochen
+  meaning: ErrorCode (S₁)
+- key: error.preview_limit_exceeded
+  internal: PREVIEW_LIMIT_EXCEEDED
+  en: Preview limit exceeded
+  de: Vorschaugrenze überschritten
+  meaning: ErrorCode (S₁)
+- key: error.plugin_unknown
+  internal: PLUGIN_UNKNOWN
+  en: Plug-in unknown
+  de: Plug-in unbekannt
+  meaning: ErrorCode (S₁)
+- key: recovery.authenticate
+  internal: AUTHENTICATE
+  en: sign in
+  de: anmelden
+  meaning: RecoveryAction (S₁)
+- key: recovery.provide_credential
+  internal: PROVIDE_CREDENTIAL
+  en: provide an access key
+  de: Zugangsschlüssel hinterlegen
+  meaning: RecoveryAction (S₁)
+- key: recovery.approve_run
+  internal: APPROVE_RUN
+  en: approve the run
+  de: Lauf genehmigen
+  meaning: RecoveryAction (S₁)
+- key: recovery.wait_and_retry
+  internal: WAIT_AND_RETRY
+  en: wait and retry
+  de: warten und erneut versuchen
+  meaning: RecoveryAction (S₁)
+- key: recovery.revise_mapping
+  internal: REVISE_MAPPING
+  en: revise the mapping
+  de: Mapping überarbeiten
+  meaning: RecoveryAction (S₁)
+- key: recovery.revise_definition
+  internal: REVISE_DEFINITION
+  en: revise the definition
+  de: Definition überarbeiten
+  meaning: RecoveryAction (S₁)
+- key: recovery.resume_decision
+  internal: RESUME_DECISION
+  en: decide on resuming
+  de: über Fortsetzung entscheiden
+  meaning: RecoveryAction (S₁)
+- key: recovery.reconcile_dispatch
+  internal: RECONCILE_DISPATCH
+  en: reconcile the delivery
+  de: Zustellung abgleichen
+  meaning: RecoveryAction (S₁)
+- key: layer.f08
+  internal: F08_EXECUTION
+  en: Execution
+  de: Ausführung
+  meaning: system layer (S₁)
+- key: layer.f09
+  internal: F09_EXPERIMENT_CONFIGURATION
+  en: Experiment design
+  de: Versuchsplanung
+  meaning: system layer (S₁)
+- key: layer.f10
+  internal: F10_DATA
+  en: Data
+  de: Daten
+  meaning: system layer (S₁)
 - key: lang.en
   internal: en
   en: English
@@ -2546,6 +2736,33 @@ enum_terms:
     ACCESS_VIOLATION: error.access_violation
     IMPORT_INVALID: error.import_invalid
     COMPARISON_INCOMPATIBLE: error.comparison_incompatible
+    UNAUTHENTICATED: error.unauthenticated
+    CREDENTIAL_INVALID: error.credential_invalid
+    RATE_LIMITED: error.rate_limited
+    PROVIDER_QUOTA_EXHAUSTED: error.provider_quota_exhausted
+    PROVIDER_TIMEOUT: error.provider_timeout
+    PROVIDER_ERROR: error.provider_error
+    CONTEXT_EXCEEDS_ENGINE: error.context_exceeds_engine
+    CONTEXT_UNVERIFIED: error.context_unverified
+    MODEL_REFUSED: error.model_refused
+    OUTPUT_INVALID: error.output_invalid
+    EVIDENCE_INVALID: error.evidence_invalid
+    CAPABILITY_VIOLATION: error.capability_violation
+    LIMIT_REACHED: error.limit_reached
+    NOT_APPROVED: error.not_approved
+    CUSTOMER_DATA_NOT_ALLOWED: error.customer_data_not_allowed
+    MAPPING_INVALID: error.mapping_invalid
+    DEFINITION_INVALID: error.definition_invalid
+    DEFINITION_NOT_FROZEN: error.definition_not_frozen
+    DEFINITION_INCOMPATIBLE: error.definition_incompatible
+    CONDITIONS_UNVERIFIED: error.conditions_unverified
+    AXIS_VIOLATION: error.axis_violation
+    PLAN_INVALID: error.plan_invalid
+    DISPATCH_UNCERTAIN: error.dispatch_uncertain
+    IDEMPOTENCY_CONFLICT: error.idempotency_conflict
+    INTERRUPTED: error.interrupted
+    PREVIEW_LIMIT_EXCEEDED: error.preview_limit_exceeded
+    PLUGIN_UNKNOWN: error.plugin_unknown
   Lang:
     en: lang.en
     de: lang.de
@@ -2595,6 +2812,14 @@ enum_terms:
     IMPORT_RESULT: recovery.import_result
     RECOMPUTE: recovery.recompute
     REFETCH: recovery.refetch
+    AUTHENTICATE: recovery.authenticate
+    PROVIDE_CREDENTIAL: recovery.provide_credential
+    APPROVE_RUN: recovery.approve_run
+    WAIT_AND_RETRY: recovery.wait_and_retry
+    REVISE_MAPPING: recovery.revise_mapping
+    REVISE_DEFINITION: recovery.revise_definition
+    RESUME_DECISION: recovery.resume_decision
+    RECONCILE_DISPATCH: recovery.reconcile_dispatch
   FieldId:
     F01: layer.f01
     F02: layer.f02
@@ -2603,6 +2828,9 @@ enum_terms:
     F05: layer.f05
     F06: layer.f06
     F07: layer.f07
+    F08: layer.f08
+    F09: layer.f09
+    F10: layer.f10
   Decision2:
     APPROVED: authority.approved
     REJECTED: authority.rejected

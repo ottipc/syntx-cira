@@ -1,22 +1,33 @@
-"""CAS objects + per-experiment append-only index (K-04, K-35, K-39). Wall-clock only in the index."""
+"""CAS objects + per-experiment append-only index (K-04, K-35, K-39). Wall-clock only in the index.
+
+S₁ additions (v1.1 03.2, SR-09, C-06, C-26, C-30): the store resolves S₀ and S₁ types (ALL_TYPES); experiment-free
+artifacts get their own append-only configuration index; `transaction()` groups index records so that readers see
+either all of them or none; `stage_v2` and `slot_plan` are separate index record kinds that S₀ readers never see.
+S₀ records (no `txn` field) are read exactly as before."""
 
 from __future__ import annotations
 
 import json
 import threading
 import time
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
 from ..contracts.common import ArtifactRef, FieldId, Provenance, StageEvent
-from ..contracts.registry import ARTIFACT_TYPES, ENVELOPES, EnvelopeBase, schema_version
+from ..contracts.registry import EnvelopeBase
+from ..contracts.registry_s1 import ALL_ENVELOPES, ALL_TYPES, schema_version_of
 from ..core.canonical_json import canonical_bytes
 from ..core.hashing import artifact_id as make_artifact_id
 from ..core.hashing import content_hash
 
 M = TypeVar("M", bound=BaseModel)
+
+CONFIG_SCOPE = "_config"  # pseudo experiment key of the experiment-free configuration index
 
 
 def payload_json(model: BaseModel) -> Any:
@@ -31,6 +42,7 @@ class ArtifactStore:
         (self.root / "objects").mkdir(parents=True, exist_ok=True)
         (self.root / "experiments").mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._txn: threading.local = threading.local()
         self.memory_access: list[dict[str, Any]] = []  # projection reads (F07) — not persisted into experiment indices
 
     # ---- objects -------------------------------------------------------------------------
@@ -57,15 +69,51 @@ class ArtifactStore:
 
     # ---- index ---------------------------------------------------------------------------
     def _index_path(self, experiment_id: str) -> Path:
+        if experiment_id == CONFIG_SCOPE:
+            d = self.root / "config"
+            d.mkdir(parents=True, exist_ok=True)
+            return d / "index.jsonl"
         d = self.root / "experiments" / experiment_id.replace(":", "_")
         d.mkdir(parents=True, exist_ok=True)
         return d / "index.jsonl"
 
     def _append(self, experiment_id: str, record: dict[str, Any]) -> None:
+        pending: dict[str, list[dict[str, Any]]] | None = getattr(self._txn, "pending", None)
+        if pending is not None:  # inside transaction(): collected, written on commit
+            pending.setdefault(experiment_id, []).append(dict(record, txn=self._txn.id))
+            return
         record = dict(record, recorded_at=time.time())
         line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
         with self._lock, self._index_path(experiment_id).open("a", encoding="utf-8") as f:
             f.write(line)  # one write per record; readers only take newline-terminated lines
+
+    @contextmanager
+    def transaction(self) -> Iterator[str]:
+        """Group index records (SR-09). Objects are written immediately (content-addressed, idempotent); the index
+        records of each scope are written in one write call followed by a `txn_commit` record. Readers ignore
+        records of a transaction without its commit record. Nested calls join the outer transaction."""
+        if getattr(self._txn, "pending", None) is not None:
+            yield self._txn.id
+            return
+        with self._lock:
+            self._txn.pending = {}
+            self._txn.id = "txn:" + uuid.uuid4().hex
+            try:
+                yield self._txn.id
+                pending, tid = self._txn.pending, self._txn.id
+            finally:
+                self._txn.pending = None
+            now = time.time()
+            for exp, recs in pending.items():
+                lines = [json.dumps(dict(r, recorded_at=now), ensure_ascii=False, sort_keys=True) for r in recs]
+                lines.append(json.dumps({"kind": "txn_commit", "experiment_id": exp, "txn": tid, "n": len(recs),
+                                         "recorded_at": now}, ensure_ascii=False, sort_keys=True))
+                with self._index_path(exp).open("a", encoding="utf-8") as f:
+                    f.write("\n".join(lines) + "\n")
+
+    def _pending(self, experiment_id: str) -> list[dict[str, Any]]:
+        pending: dict[str, list[dict[str, Any]]] | None = getattr(self._txn, "pending", None)
+        return list(pending.get(experiment_id, [])) if pending is not None else []
 
     @staticmethod
     def _complete_lines(p: Path) -> list[str]:
@@ -77,8 +125,12 @@ class ArtifactStore:
     def index(self, experiment_id: str) -> list[dict[str, Any]]:
         p = self._index_path(experiment_id)
         if not p.exists():
-            return []
-        return [json.loads(line) for line in self._complete_lines(p)]
+            return self._pending(experiment_id)
+        recs = [json.loads(line) for line in self._complete_lines(p)]
+        if any("txn" in r for r in recs):  # S₁ transactions: keep committed groups only, drop commit markers
+            done = {r["txn"] for r in recs if r.get("kind") == "txn_commit"}
+            recs = [r for r in recs if r.get("kind") != "txn_commit" and ("txn" not in r or r["txn"] in done)]
+        return recs + self._pending(experiment_id)
 
     def experiments(self) -> list[str]:
         out = []
@@ -92,36 +144,34 @@ class ArtifactStore:
     # ---- envelopes -----------------------------------------------------------------------
     def put(self, *, experiment_id: str | None, artifact_type: str, payload: BaseModel, logical_key: str,
             tick: int | None, provenance: Provenance) -> EnvelopeBase:
-        model_cls = ARTIFACT_TYPES[artifact_type]
+        model_cls = ALL_TYPES[artifact_type]
         if not isinstance(payload, model_cls):
             raise TypeError(f"payload for {artifact_type} must be {model_cls.__name__}")
         pj = payload_json(payload)
         aid = make_artifact_id(artifact_type, pj)
         with self._lock:
             self._write_object(aid, artifact_type, pj)
-            revision = 0
-            if experiment_id is not None:
-                same = [r for r in self.index(experiment_id) if r.get("kind") == "artifact"
-                        and r["artifact_type"] == artifact_type and r["logical_key"] == logical_key]
-                if same and same[-1]["artifact_id"] == aid:
-                    revision = same[-1]["revision"]
-                    return self.envelope(experiment_id, aid, artifact_type, logical_key, revision, tick,
-                                         provenance, payload)
-                revision = len(same)
+            # experiment-free artifacts (S₁ configuration, library revisions) go to the configuration index (C-06)
+            scope = experiment_id if experiment_id is not None else CONFIG_SCOPE
+            same = [r for r in self.index(scope) if r.get("kind") == "artifact"
+                    and r["artifact_type"] == artifact_type and r["logical_key"] == logical_key]
+            if same and same[-1]["artifact_id"] == aid:
+                return self.envelope(experiment_id, aid, artifact_type, logical_key, same[-1]["revision"], tick,
+                                     provenance, payload)
+            revision = len(same)
             env = self.envelope(experiment_id, aid, artifact_type, logical_key, revision, tick, provenance,
                                 payload)
-            if experiment_id is not None:
-                self._append(experiment_id, {
-                    "kind": "artifact", "experiment_id": experiment_id, "artifact_id": aid,
-                    "artifact_type": artifact_type, "logical_key": logical_key, "revision": revision,
-                    "tick": tick, "content_hash": env.content_hash,
-                    "provenance": provenance.model_dump(mode="json")})
+            self._append(scope, {
+                "kind": "artifact", "experiment_id": experiment_id, "artifact_id": aid,
+                "artifact_type": artifact_type, "logical_key": logical_key, "revision": revision,
+                "tick": tick, "content_hash": env.content_hash,
+                "provenance": provenance.model_dump(mode="json")})
             return env
 
     def envelope(self, experiment_id: str | None, aid: str, artifact_type: str, logical_key: str,
                  revision: int, tick: int | None, provenance: Provenance, payload: BaseModel) -> EnvelopeBase:
-        cls = ENVELOPES[artifact_type]
-        return cls(schema_version=schema_version(artifact_type), experiment_id=experiment_id,  # type: ignore[call-arg]
+        cls = ALL_ENVELOPES[artifact_type]
+        return cls(schema_version=schema_version_of(artifact_type), experiment_id=experiment_id,  # type: ignore[call-arg]
                    artifact_id=aid, artifact_type=artifact_type, revision=revision, logical_key=logical_key,
                    tick=tick, provenance=provenance, payload=payload,
                    content_hash=content_hash(payload_json(payload)))
@@ -130,7 +180,7 @@ class ArtifactStore:
         stored_type, pj = self.read_object(aid)
         if stored_type != artifact_type:
             raise TypeError(f"{aid} is {stored_type}, not {artifact_type}")
-        return ARTIFACT_TYPES[artifact_type].model_validate_json(json.dumps(pj))
+        return ALL_TYPES[artifact_type].model_validate_json(json.dumps(pj))
 
     def entries(self, experiment_id: str, artifact_type: str | None = None) -> list[dict[str, Any]]:
         return [r for r in self.index(experiment_id) if r.get("kind") == "artifact"
@@ -168,3 +218,31 @@ class ArtifactStore:
 
     def meta(self, experiment_id: str, data: dict[str, Any]) -> None:
         self._append(experiment_id, {"kind": "meta", "experiment_id": experiment_id, **data})
+
+    def metas(self, experiment_id: str) -> list[dict[str, Any]]:
+        return [r for r in self.index(experiment_id) if r.get("kind") == "meta"]
+
+    # ---- S₁: StageEvent v2, slot plans, configuration index ------------------------------------------
+    def stage_v2(self, experiment_id: str, event: dict[str, Any]) -> dict[str, Any]:
+        """Append a v2 stage event; `seq` is assigned under the store lock (atomic per index, C-30)."""
+        with self._lock:
+            seq = sum(1 for r in self.index(experiment_id) if r.get("kind") == "stage_v2")
+            ev = dict(event, seq=seq)
+            self._append(experiment_id, {"kind": "stage_v2", "experiment_id": experiment_id, "event": ev})
+            return ev
+
+    def stage_events_v2(self, experiment_id: str) -> list[dict[str, Any]]:
+        return [r["event"] for r in self.index(experiment_id) if r.get("kind") == "stage_v2"]
+
+    def put_slot_plan(self, experiment_id: str, plan: dict[str, Any]) -> None:
+        self._append(experiment_id, {"kind": "slot_plan", "experiment_id": experiment_id, "plan": plan})
+
+    def slot_plans(self, experiment_id: str) -> list[dict[str, Any]]:
+        return [r["plan"] for r in self.index(experiment_id) if r.get("kind") == "slot_plan"]
+
+    def config_entries(self, artifact_type: str | None = None) -> list[dict[str, Any]]:
+        """Entries of experiment-free artifacts (configuration index)."""
+        return self.entries(CONFIG_SCOPE, artifact_type)
+
+    def config_latest(self, artifact_type: str, logical_key: str) -> dict[str, Any] | None:
+        return self.latest(CONFIG_SCOPE, artifact_type, logical_key)

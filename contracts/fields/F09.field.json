@@ -1,0 +1,38 @@
+{
+  "field_id": "F09",
+  "name": "F09_EXPERIMENT_CONFIGURATION",
+  "purpose": "experiment configurations, series, condition manifests, comparison evidence",
+  "package": "app.study",
+  "state_space": "NONE",
+  "carriers": [],
+  "relations": [],
+  "writes": [],
+  "reads": [],
+  "ports": [],
+  "stages": [],
+  "invariants": [
+    "comparability only with evidence",
+    "no ranking, no overall index"
+  ],
+  "errors": [
+    "CONDITIONS_UNVERIFIED",
+    "AXIS_VIOLATION",
+    "PLAN_INVALID"
+  ],
+  "requirements": [],
+  "couplings_out": [
+    "F06",
+    "F07"
+  ],
+  "couplings_in": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F08",
+    "F10"
+  ],
+  "architecture": "S₁.1 v1.1"
+}

@@ -3,24 +3,32 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from ..config import Settings
 from ..contracts.common import ErrorCodeC, FieldId
 from ..contracts.f07 import ErrorBody, ErrorDetail, ErrorResponse
 from ..core.errors import CiraError, ErrorCode
+from ..execution import JobQueue
 from ..experiments.control import Control
+from ..identity.deps import access_decision
 from ..store import ArtifactStore
 from .routers import router
+from .routers_s1 import router_s1
 
 STATUS = {ErrorCode.NOT_FOUND: 404, ErrorCode.CONFLICT: 409, ErrorCode.SCHEMA_VIOLATION: 422,
           ErrorCode.INVALID_TOPOLOGY: 422, ErrorCode.INVALID_RULE: 422, ErrorCode.INVALID_TRANSITION: 422,
-          ErrorCode.IMPORT_INVALID: 422, ErrorCode.COMPARISON_INCOMPATIBLE: 422, ErrorCode.ACCESS_VIOLATION: 500}
+          ErrorCode.IMPORT_INVALID: 422, ErrorCode.COMPARISON_INCOMPATIBLE: 422, ErrorCode.ACCESS_VIOLATION: 500,
+          # S₁ (v1.1 15)
+          ErrorCode.UNAUTHENTICATED: 401, ErrorCode.IDEMPOTENCY_CONFLICT: 409, ErrorCode.PREVIEW_LIMIT_EXCEEDED: 413,
+          ErrorCode.NOT_APPROVED: 403, ErrorCode.CUSTOMER_DATA_NOT_ALLOWED: 403, ErrorCode.CREDENTIAL_INVALID: 424,
+          ErrorCode.PLUGIN_UNKNOWN: 400}
 
 
 def error_json(code: ErrorCode, msg: str, field: str | None, details: tuple[tuple[str, str], ...],
@@ -33,11 +41,24 @@ def error_json(code: ErrorCode, msg: str, field: str | None, details: tuple[tupl
 
 
 def create_app(data_dir: str | Path | None = None, background: bool = True) -> FastAPI:
-    root = Path(data_dir or os.environ.get("CIRA_DATA", "experiments"))
+    settings = Settings.load(data_dir)
+    root = settings.data
     app = FastAPI(title="CIRA API", version="1.0.2")
-    app.state.control = Control(ArtifactStore(root), background=background)
-    app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173",
-                                                      "http://127.0.0.1:4173", "http://localhost:4173"],
+    store = ArtifactStore(root)
+    app.state.settings = settings
+    app.state.control = Control(store, background=background)
+    app.state.jobs = JobQueue(store, workers=settings.job_workers, max_inflight=settings.max_inflight,
+                              start=background)
+    app.state.jobs_interrupted = app.state.jobs.recover_on_start()
+
+    @app.middleware("http")
+    async def _owner(request: Request, call_next: Any) -> Any:  # v1.1 05.3, ADR-S1-02
+        deny = access_decision(root, request.method, request.url.path, request.headers.get("authorization"))
+        if deny is not None:
+            return JSONResponse(error_json(ErrorCode.UNAUTHENTICATED, deny, None, ()), status_code=401)
+        return await call_next(request)
+
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
                        allow_methods=["*"], allow_headers=["*"])
 
     @app.exception_handler(CiraError)
@@ -56,5 +77,6 @@ def create_app(data_dir: str | Path | None = None, background: bool = True) -> F
         return JSONResponse(error_json(ErrorCode.SCHEMA_VIOLATION, str(e)[:500], None, ()), status_code=422)
 
     app.include_router(router)
+    app.include_router(router_s1)
     return app
 

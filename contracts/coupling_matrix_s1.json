@@ -1,0 +1,276 @@
+{
+  "version": "s1-p0",
+  "description": "S₁ coupling matrix (v1.1 02, ADR-S1-02). Kept apart from contracts/coupling_matrix.json so that the S₀ field projection (/fields) and the GUI stay unchanged; capabilities() merges both.",
+  "fields": [
+    "F08",
+    "F09",
+    "F10"
+  ],
+  "field_packages": {
+    "F08": "app.execution",
+    "F09": "app.study",
+    "F10": "app.data"
+  },
+  "couplings": [
+    [
+      "F05",
+      "F08",
+      "T19",
+      "provider_request, engine_profile (EIP-Projektion)"
+    ],
+    [
+      "F08",
+      "F05",
+      "T20",
+      "raw_response, InvocationEvidenceView, CompilerBindingView"
+    ],
+    [
+      "F01",
+      "F09",
+      "T21",
+      "Inhalts-Hashes (Topologie)"
+    ],
+    [
+      "F02",
+      "F09",
+      "T22",
+      "Inhalts-Hashes (Governance)"
+    ],
+    [
+      "F03",
+      "F09",
+      "T23",
+      "Inhalts-Hashes (Zustand, Szenario)"
+    ],
+    [
+      "F04",
+      "F09",
+      "T24",
+      "Inhalts-Hashes (Bundles, Θ)"
+    ],
+    [
+      "F05",
+      "F09",
+      "T25",
+      "SweepRun, Ergebnis-Refs"
+    ],
+    [
+      "F06",
+      "F09",
+      "T26",
+      "EvaluationReport, Eligibility"
+    ],
+    [
+      "F08",
+      "F09",
+      "T27",
+      "zeitfreie Ausführungsatteste"
+    ],
+    [
+      "F09",
+      "F07",
+      "T28",
+      "Projektionen"
+    ],
+    [
+      "F08",
+      "F07",
+      "T29",
+      "Projektionen"
+    ],
+    [
+      "F10",
+      "F07",
+      "T30",
+      "Projektionen"
+    ],
+    [
+      "F10",
+      "F01",
+      "T31",
+      "Definitionskandidat Topologie"
+    ],
+    [
+      "F10",
+      "F02",
+      "T32",
+      "Definitionskandidat Governance"
+    ],
+    [
+      "F10",
+      "F03",
+      "T33",
+      "Definitionskandidat Szenario, Annotationen"
+    ],
+    [
+      "F10",
+      "F04",
+      "T34",
+      "Definitionskandidat Θ, Ziel"
+    ],
+    [
+      "F10",
+      "F06",
+      "T35",
+      "Definitionskandidat Gewichte"
+    ],
+    [
+      "F10",
+      "F08",
+      "T36",
+      "DatasetUseView"
+    ],
+    [
+      "F10",
+      "F09",
+      "T37",
+      "DatasetSnapshot-Identität"
+    ],
+    [
+      "F09",
+      "F06",
+      "T38",
+      "ConditionManifest"
+    ]
+  ],
+  "forbidden_couplings": [
+    [
+      "F03",
+      "F08"
+    ],
+    [
+      "F06",
+      "F08"
+    ],
+    [
+      "F09",
+      "F08",
+      "content"
+    ],
+    [
+      "F09",
+      "F05"
+    ],
+    [
+      "F10",
+      "F05"
+    ],
+    [
+      "F07",
+      "F08",
+      "content"
+    ],
+    [
+      "F08",
+      "F02"
+    ],
+    [
+      "F08",
+      "F03"
+    ]
+  ],
+  "capabilities": {
+    "job_event": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07"
+      ]
+    }
+  },
+  "import_rules": {
+    "app.execution": {
+      "forbidden": [
+        "app.api",
+        "app.emulator",
+        "app.observation",
+        "app.metrics",
+        "app.study",
+        "app.data",
+        "app.experiments",
+        "app.syntx_adapter",
+        "app.topology",
+        "app.governance"
+      ]
+    },
+    "app.study": {
+      "forbidden": [
+        "app.api",
+        "app.syntx_adapter",
+        "app.execution"
+      ]
+    },
+    "app.data": {
+      "forbidden": [
+        "app.api",
+        "app.syntx_adapter",
+        "app.execution",
+        "app.study",
+        "app.experiments"
+      ]
+    },
+    "app.identity": {
+      "forbidden": [
+        "app.topology",
+        "app.governance",
+        "app.emulator",
+        "app.observation",
+        "app.syntx_adapter",
+        "app.metrics",
+        "app.experiments",
+        "app.execution",
+        "app.study",
+        "app.data"
+      ]
+    },
+    "app.syntx_adapter": {
+      "forbidden": [
+        "app.execution",
+        "app.study",
+        "app.data",
+        "app.identity",
+        "app.contracts.execution",
+        "app.contracts.registry_s1"
+      ]
+    },
+    "app.metrics": {
+      "forbidden": [
+        "app.execution",
+        "app.study",
+        "app.data"
+      ]
+    },
+    "app.emulator": {
+      "forbidden": [
+        "app.execution",
+        "app.study",
+        "app.data"
+      ]
+    },
+    "app.observation": {
+      "forbidden": [
+        "app.execution",
+        "app.study",
+        "app.data"
+      ]
+    },
+    "app.contracts.execution": {
+      "forbidden": [
+        "app.contracts.f03",
+        "app.contracts.f04_record",
+        "app.contracts.f06",
+        "app.contracts.f07"
+      ]
+    },
+    "app.contracts.events": {
+      "forbidden": [
+        "app.contracts.f03",
+        "app.contracts.f04_record",
+        "app.contracts.f06",
+        "app.contracts.f07"
+      ]
+    }
+  },
+  "import_rules_note": "Merged into the generated backend/.importlinter together with the S₀ rules (forbidden lists are united per source). Rules are transitive: packages that use app.store reach every S₀ contract through the registry, so their content barrier is enforced by capabilities (L3), not by import rules."
+}

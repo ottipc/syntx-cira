@@ -1,0 +1,35 @@
+{
+  "field_id": "F10",
+  "name": "F10_DATA",
+  "purpose": "sources, mappings, canonical JSON, definition library, dataset snapshots",
+  "package": "app.data",
+  "state_space": "NONE",
+  "carriers": [],
+  "relations": [],
+  "writes": [],
+  "reads": [],
+  "ports": [],
+  "stages": [],
+  "invariants": [
+    "native S₀ types are written by their own fields",
+    "only frozen definitions enter snapshots"
+  ],
+  "errors": [
+    "MAPPING_INVALID",
+    "DEFINITION_INVALID",
+    "DEFINITION_NOT_FROZEN"
+  ],
+  "requirements": [],
+  "couplings_out": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F06",
+    "F07",
+    "F08",
+    "F09"
+  ],
+  "couplings_in": [],
+  "architecture": "S₁.1 v1.1"
+}

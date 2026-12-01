@@ -7,7 +7,7 @@ from typing import Any
 
 from ..contracts.experiments import ManifestEntry
 from ..contracts.f03 import EventRecord
-from ..contracts.registry import BundleDefinitions, EnvelopeBase, ExperimentBundle
+from ..contracts.registry import ARTIFACT_TYPES, BundleDefinitions, EnvelopeBase, ExperimentBundle
 from ..core.hashing import content_hash
 from ..store.cas import ArtifactStore
 
@@ -25,6 +25,8 @@ def bundle_hash_of(body: dict[str, Any]) -> str:
 def build_bundle(store: ArtifactStore, experiment_id: str, definitions: BundleDefinitions) -> ExperimentBundle:
     envs: list[EnvelopeBase] = []
     for r in store.entries(experiment_id):
+        if r["artifact_type"] not in ARTIFACT_TYPES:  # S₀ bundle carries only the 27 S₀ types (SR-08, C-27)
+            continue
         payload = store.load_payload(r["artifact_id"], r["artifact_type"])
         from ..contracts.common import Provenance
         prov = Provenance.model_validate_json(json.dumps(r["provenance"]))

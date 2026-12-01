@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "SlotKey": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "const": "NOT_APPLICABLE",
+              "type": "string"
+            }
+          ],
+          "default": "NOT_APPLICABLE",
+          "title": "Attempt"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SweepDirection"
+            },
+            {
+              "const": "NOT_APPLICABLE",
+              "type": "string"
+            }
+          ],
+          "default": "NOT_APPLICABLE",
+          "title": "Direction"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "run_section": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Run Section",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/StageName"
+        },
+        "tick": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tick"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "run_section",
+        "stage"
+      ],
+      "title": "SlotKey",
+      "type": "object"
+    },
+    "StageName": {
+      "enum": [
+        "DEFINITIONS",
+        "EMULATION",
+        "OBSERVATION",
+        "FORWARD",
+        "INVERSE",
+        "MERGE",
+        "STABILITY",
+        "EVALUATION",
+        "EXPORT"
+      ],
+      "title": "StageName",
+      "type": "string"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.s1.slot_plan",
+  "additionalProperties": false,
+  "description": "Immutable planned slot space of one run section, written once before execution (v1.1 11.1).",
+  "properties": {
+    "experiment_id": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "run_section": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Run Section",
+      "type": "string"
+    },
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/SlotKey"
+      },
+      "title": "Slots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "run_section",
+    "slots"
+  ],
+  "title": "SlotPlan",
+  "type": "object"
+}

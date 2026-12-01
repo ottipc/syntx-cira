@@ -1,0 +1,48 @@
+{
+  "$defs": {
+    "Rational": {
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "minimum": 1,
+          "title": "D",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n",
+        "d"
+      ],
+      "title": "Rational",
+      "type": "object"
+    }
+  },
+  "$id": "cira.s1.signed_rational",
+  "additionalProperties": false,
+  "description": "Signed exact rational for differences (SR-05); S₀ `Rational` stays non-negative.",
+  "properties": {
+    "magnitude": {
+      "$ref": "#/$defs/Rational"
+    },
+    "sign": {
+      "enum": [
+        -1,
+        0,
+        1
+      ],
+      "title": "Sign",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "sign",
+    "magnitude"
+  ],
+  "title": "SignedRational",
+  "type": "object"
+}

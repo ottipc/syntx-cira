@@ -1,0 +1,34 @@
+{
+  "$id": "cira.s1.content_ref",
+  "additionalProperties": false,
+  "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+  "properties": {
+    "artifact_type": {
+      "title": "Artifact Type",
+      "type": "string"
+    },
+    "content_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "locator": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Locator",
+      "type": "string"
+    },
+    "schema_version": {
+      "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_type",
+    "schema_version",
+    "content_hash",
+    "locator"
+  ],
+  "title": "ContentRef",
+  "type": "object"
+}
