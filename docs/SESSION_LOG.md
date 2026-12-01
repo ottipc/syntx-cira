@@ -46,3 +46,6 @@
 - P1 Dynamic AI Configuration auf `s1/p1-ai-config`: Verträge, Plugins `openai_compatible`/`fake`, Tresor,
   AIConfigService, Bindung, Bereitschaft, Probe, `/s1/ai/*`, Formularschemata. `make verify` grün: Backend 295,
   Frontend 483. Präzisierungen ADR-S1-03; Bericht `docs/s1/reports/P1.md`.
+- P2 Dynamic Data Configuration auf `s1/p2-data-config`: Parser/Transform-Plugins, Mapping-Engine, Definitions-
+  bibliothek mit nativen Schreibern und S₀-Prüffunktionen, Datenregeln, Snapshots, Θ-Vorschau, Intake, `/s1/data/*`.
+  `make verify` grün: Backend 314, Frontend 483. Präzisierungen ADR-S1-04; Bericht `docs/s1/reports/P2.md`.

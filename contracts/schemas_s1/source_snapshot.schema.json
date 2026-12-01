@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "DatasetOrigin": {
+      "description": "Origin class of a dataset (v1.1 09.7). Distinct from the S₀ provenance enum DataOrigin (C-32).",
+      "enum": [
+        "SYNTHETIC",
+        "CUSTOMER"
+      ],
+      "title": "DatasetOrigin",
+      "type": "string"
+    }
+  },
+  "$id": "cira.source_snapshot/1.0.0",
+  "additionalProperties": false,
+  "description": "Type source_snapshot (F10): the uploaded bytes, immutable.",
+  "properties": {
+    "body_b64": {
+      "title": "Body B64",
+      "type": "string"
+    },
+    "body_sha256": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Body Sha256",
+      "type": "string"
+    },
+    "format": {
+      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+      "title": "Format",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/DatasetOrigin"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "uploaded_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "title": "Uploaded At",
+      "type": "string",
+      "x-cira-time-domain": "T_exec"
+    }
+  },
+  "required": [
+    "format",
+    "size_bytes",
+    "body_sha256",
+    "body_b64",
+    "label",
+    "origin",
+    "uploaded_at"
+  ],
+  "title": "SourceSnapshot",
+  "type": "object"
+}

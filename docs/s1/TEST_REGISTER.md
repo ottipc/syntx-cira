@@ -48,3 +48,22 @@ Marker: `@pytest.mark.s1t("S1T-…")`. Phase = phase that introduced the test.
 | S1T-UI-02 | P1 | annotations valid (widget, ref_kind, unique order); secret widget |
 | S1T-UI-03 | P1 | form bounds = server validation |
 | S1T-IDEM-01 | P1 | Idempotency-Key required, replayed, conflict 409; /s1 reads need the owner |
+| S1T-MAP-01 | P2 | mapping deterministic; same source + mapping ⇒ same definition hashes; no duplicate revision |
+| S1T-MAP-02 | P2 | transforms individually (enum_map, id_compose, tick_map, unit_scale, rename, constant, pseudonymize without vault) |
+| S1T-MAP-03 | P2 | null policies REJECT / not required / EXPLICIT_UNKNOWN / NOT_APPLICABLE_IF_DECLARED |
+| S1T-MAP-04 | P2 | unmapped REPORT/REJECT, AMBIGUOUS duplicate keys, invalid specs rejected |
+| S1T-MAP-05 | P2 | pseudonyms stable; reverse table encrypted in the vault |
+| S1T-MAP-06 | P2 | preview not persisted, sample limit |
+| S1T-DATA-01 | P2 | parser limits and input canon (duplicate keys, UTF-8, depth, base64) |
+| S1T-DATA-02 | P2 | intake chain → FROM_MAPPING, CUSTOMER, validated; failing intake |
+| S1T-DATA-03 | P2 | data rules DR-01…DR-07 |
+| S1T-DATA-04 | P2 | origin inheritance along REF; authored needs origin |
+| S1T-DATA-05 | P2 | weight validation (sparse, zero mass, unknown/duplicate attributes) |
+| S1T-DEF-01 | P2 | freeze rules (DRAFT, REVIEW note, FROZEN not re-validated, new revision) |
+| S1T-DEF-02 | P2 | snapshot only CLOSED + FROZEN; deterministic hash; use view |
+| S1T-DEF-03 | P2 | REF/VAL dependencies incl. Θ → topology + governance |
+| S1T-DEF-04 | P2 | retired base ⇒ STALE_BASE, snapshot refused, use view not ok, dependents |
+| S1T-DEF-05 | P2 | native writers F01/F02/F03/F04/F06, F10 cannot write native types |
+| S1T-DEF-06 | P2 | fixture and revision derivation |
+| S1T-TH-01 | P2 | Θ preview equals S₀ observation (bundles, budget usage); writes nothing |
+| S1T-TH-02 | P2 | target validity, preview limits (413) |

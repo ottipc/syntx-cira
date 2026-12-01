@@ -1,5 +1,5 @@
 {
-  "version": "s1-p1",
+  "version": "s1-p2",
   "description": "S₁ coupling matrix (v1.1 02, ADR-S1-02). Kept apart from contracts/coupling_matrix.json so that the S₀ field projection (/fields) and the GUI stay unchanged; capabilities() merges both.",
   "fields": [
     "F08",
@@ -231,6 +231,103 @@
         "F08",
         "F09"
       ]
+    },
+    "source_snapshot": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "mapping_spec": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "intake_event": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "definition_revision": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "validation_report": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "dataset_snapshot": {
+      "W": [
+        "F10"
+      ],
+      "R": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F06",
+        "F07",
+        "F09"
+      ]
+    },
+    "topology_definition": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "governance_definition": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "scenario_definition": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "consistency_annotation_set": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "observation_config": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "target_definition": {
+      "R": [
+        "F09",
+        "F10"
+      ]
+    },
+    "weight_set": {
+      "R": [
+        "F09",
+        "F10"
+      ]
     }
   },
   "import_rules": {
@@ -258,10 +355,11 @@
     "app.data": {
       "forbidden": [
         "app.api",
-        "app.syntx_adapter",
         "app.execution",
+        "app.experiments",
+        "app.identity",
         "app.study",
-        "app.experiments"
+        "app.syntx_adapter"
       ]
     },
     "app.identity": {
@@ -360,6 +458,15 @@
         "app.contracts.f07",
         "app.contracts.execution",
         "app.contracts.ai",
+        "app.contracts.registry"
+      ]
+    },
+    "app.contracts.data": {
+      "forbidden": [
+        "app.contracts.f07",
+        "app.contracts.execution",
+        "app.contracts.ai",
+        "app.contracts.f05_live",
         "app.contracts.registry"
       ]
     }

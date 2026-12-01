@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "CompatibilityResult": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "base_kind": {
+          "$ref": "#/$defs/DefinitionKind"
+        },
+        "binding": {
+          "enum": [
+            "REF",
+            "VAL"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "COMPATIBLE",
+            "INCOMPATIBLE",
+            "UNVERIFIED"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "violations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Violations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base",
+        "base_kind",
+        "binding",
+        "result"
+      ],
+      "title": "CompatibilityResult",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "DatasetOrigin": {
+      "description": "Origin class of a dataset (v1.1 09.7). Distinct from the S₀ provenance enum DataOrigin (C-32).",
+      "enum": [
+        "SYNTHETIC",
+        "CUSTOMER"
+      ],
+      "title": "DatasetOrigin",
+      "type": "string"
+    },
+    "DefinitionKind": {
+      "enum": [
+        "TOPOLOGY",
+        "GOVERNANCE",
+        "SCENARIO",
+        "ANNOTATIONS",
+        "OBSERVATION_CONFIG",
+        "TARGET",
+        "WEIGHT_SET"
+      ],
+      "title": "DefinitionKind",
+      "type": "string"
+    },
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.definition_revision/1.0.0",
+  "additionalProperties": false,
+  "description": "Type definition_revision (F10). Status changes are new records of the same logical key; the content of a\nrevision never changes (a new content is a new revision).",
+  "properties": {
+    "bases": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CompatibilityResult"
+      },
+      "title": "Bases",
+      "type": "array"
+    },
+    "derivation": {
+      "enum": [
+        "AUTHORED",
+        "FROM_FIXTURE",
+        "FROM_SNAPSHOT",
+        "FROM_MAPPING",
+        "FROM_REVISION"
+      ],
+      "title": "Derivation",
+      "type": "string"
+    },
+    "derived_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "frozen_at": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+          "type": "string",
+          "x-cira-time-domain": "T_cfg"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frozen At"
+    },
+    "frozen_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frozen Note"
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "kind": {
+      "$ref": "#/$defs/DefinitionKind"
+    },
+    "native_ref": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "origin": {
+      "$ref": "#/$defs/DatasetOrigin"
+    },
+    "parent_revision": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Revision"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "VALID",
+        "INVALID",
+        "REVIEW",
+        "FROZEN",
+        "STALE_BASE",
+        "RETIRED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "native_ref",
+    "origin",
+    "derivation",
+    "status"
+  ],
+  "title": "DefinitionRevision",
+  "type": "object"
+}

@@ -123,3 +123,28 @@ class Vault:
                 p.unlink()
                 out.append(str(p.relative_to(self.dir)))
         return out
+
+    # ---- encrypted append-only records (pseudonym tables, v1.1 04.4) --------------------------------------
+    def append_record(self, name: str, text: str) -> None:
+        key = self._key()
+        p = self.dir / "records" / f"{name}.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        os.chmod(p.parent, 0o700)
+        nonce = os.urandom(12)
+        ct = AESGCM(key).encrypt(nonce, text.encode("utf-8"), name.encode("utf-8"))
+        with self._lock, p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"nonce": base64.b64encode(nonce).decode(), "ct": base64.b64encode(ct).decode()}) + "\n")
+        os.chmod(p, 0o600)
+
+    def records(self, name: str) -> list[str]:
+        p = self.dir / "records" / f"{name}.jsonl"
+        if not p.exists():
+            return []
+        key = self._key()
+        out = []
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line:
+                d = json.loads(line)
+                out.append(AESGCM(key).decrypt(base64.b64decode(d["nonce"]), base64.b64decode(d["ct"]),
+                                               name.encode("utf-8")).decode("utf-8"))
+        return out

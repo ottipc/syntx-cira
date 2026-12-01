@@ -40,7 +40,10 @@ Handler = Callable[[JobContext], JobOutcome]
 
 
 class JobQueue:
-    def __init__(self, store: ArtifactStore, workers: int = 2, max_inflight: int = 4, start: bool = True) -> None:
+    def __init__(self, store: ArtifactStore, workers: int = 2, max_inflight: int = 4, start: bool = True,
+                 inline: bool = False) -> None:
+        """`inline=True` (no background execution, e.g. tests and `background=False`): submit runs the handler
+        synchronously in the caller's thread; the event sequence is the same."""
         self.store = store
         self.max_inflight = max_inflight
         self._handlers: dict[str, Handler] = {}
@@ -49,7 +52,8 @@ class JobQueue:
         self._lock = threading.Lock()
         self._writer = FieldWriter(store, FieldId.F08, None, "cira.execution.jobs", "1.0.0")
         self._threads: list[threading.Thread] = []
-        if start:
+        self.inline = inline
+        if start and not inline:
             for i in range(workers):
                 th = threading.Thread(target=self._work, daemon=True, name=f"cira-job-{i}")
                 th.start()
@@ -65,7 +69,10 @@ class JobQueue:
         with self._lock:
             self._ctx[job_id] = ctx
         self._event(job_id, task, JobState.QUEUED)
-        self._q.put(ctx)
+        if self.inline:
+            self._run(ctx)
+        else:
+            self._q.put(ctx)
         return job_id
 
     def cancel(self, job_id: str) -> bool:

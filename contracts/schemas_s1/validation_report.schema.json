@@ -1,0 +1,265 @@
+{
+  "$defs": {
+    "CompatibilityResult": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "base_kind": {
+          "$ref": "#/$defs/DefinitionKind"
+        },
+        "binding": {
+          "enum": [
+            "REF",
+            "VAL"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "COMPATIBLE",
+            "INCOMPATIBLE",
+            "UNVERIFIED"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "violations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Violations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base",
+        "base_kind",
+        "binding",
+        "result"
+      ],
+      "title": "CompatibilityResult",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "DefinitionKind": {
+      "enum": [
+        "TOPOLOGY",
+        "GOVERNANCE",
+        "SCENARIO",
+        "ANNOTATIONS",
+        "OBSERVATION_CONFIG",
+        "TARGET",
+        "WEIGHT_SET"
+      ],
+      "title": "DefinitionKind",
+      "type": "string"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "default": "",
+          "title": "Evidence",
+          "type": "string"
+        },
+        "path": {
+          "default": "$",
+          "title": "Path",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "REVIEW",
+            "NOT_APPLICABLE"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "result"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    },
+    "WeightValidation": {
+      "additionalProperties": false,
+      "properties": {
+        "applicable_attributes": {
+          "title": "Applicable Attributes",
+          "type": "integer"
+        },
+        "explicit_weights": {
+          "title": "Explicit Weights",
+          "type": "integer"
+        },
+        "mass": {
+          "enum": [
+            "POSITIVE",
+            "ZERO",
+            "NOT_APPLICABLE"
+          ],
+          "title": "Mass",
+          "type": "string"
+        },
+        "problems": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "structure": {
+          "enum": [
+            "VALID",
+            "INVALID"
+          ],
+          "title": "Structure",
+          "type": "string"
+        },
+        "total_mass_d": {
+          "title": "Total Mass D",
+          "type": "integer"
+        },
+        "total_mass_n": {
+          "title": "Total Mass N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "structure",
+        "mass",
+        "explicit_weights",
+        "applicable_attributes",
+        "total_mass_n",
+        "total_mass_d"
+      ],
+      "title": "WeightValidation",
+      "type": "object"
+    }
+  },
+  "$id": "cira.validation_report/1.0.0",
+  "additionalProperties": false,
+  "description": "Type validation_report (F10).",
+  "properties": {
+    "compatibility": {
+      "items": {
+        "$ref": "#/$defs/CompatibilityResult"
+      },
+      "title": "Compatibility",
+      "type": "array"
+    },
+    "data_results": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Data Results",
+      "type": "array"
+    },
+    "kind": {
+      "$ref": "#/$defs/DefinitionKind"
+    },
+    "s0_results": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "S0 Results",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "REVIEW"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "validator_versions": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Validator Versions",
+      "type": "array"
+    },
+    "weight_validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WeightValidation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "subject",
+    "kind",
+    "validator_versions",
+    "s0_results",
+    "data_results",
+    "compatibility",
+    "status"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}

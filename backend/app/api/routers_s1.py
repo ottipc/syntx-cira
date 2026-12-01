@@ -15,7 +15,9 @@ from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 
 from ..contracts import ai as ai_c
+from ..contracts import data as data_c
 from ..contracts import f05_live as f05l
+from ..contracts.registry import ARTIFACT_TYPES
 from ..contracts.s1_common import UI_KEY, VersionedId
 from ..core.errors import CiraError, ErrorCode
 from ..execution import AIConfigService
@@ -185,7 +187,31 @@ CONTRACT_FORMS: dict[str, Any] = {
     "parameter_set": ai_c.ParameterSetInput, "engine_profile": f05l.EngineProfileInput,
     "credential": ai_c.CredentialInput, "credential_rotate": ai_c.CredentialRotateInput,
     "binding": ai_c.BindingInput, "probe": ai_c.ProbeInput, "versioned_id": VersionedId,
+    # P2 — data configuration
+    "source": data_c.SourceInput, "mapping_spec": data_c.MappingSpecInput, "definition": data_c.DefinitionInput,
+    "validate": data_c.ValidateInput, "freeze": data_c.FreezeInput, "snapshot": data_c.SnapshotInput,
+    "theta_preview": data_c.ThetaPreviewInput, "intake": data_c.IntakeInput,
+    "mapping_preview": data_c.MappingPreviewInput,
 }
+
+
+def _ui_overlay(schema: dict[str, Any], defs: dict[str, Any] | None = None, depth: int = 0) -> dict[str, Any]:
+    """S₀ definition schemas carry no UI annotations (S₀ stays unchanged); the server derives presentational
+    `x-cira-ui` hints from the JSON types so that every form is still schema-driven (INV-24, ADR-S1-04)."""
+    defs = schema.get("$defs", defs or {})
+    for i, (name, prop) in enumerate(schema.get("properties", {}).items()):
+        target = prop
+        if "$ref" in prop:
+            target = defs.get(prop["$ref"].split("/")[-1], {})
+        t = target.get("type") or next((x.get("type") for x in prop.get("anyOf", []) if x.get("type") != "null"), None)
+        widget = ("select" if "enum" in target or "const" in target else "number" if t in ("integer", "number")
+                  else "checkbox" if t == "boolean" else "text" if t == "string" else
+                  "list" if t == "array" else "json")
+        prop.setdefault(UI_KEY, {"order": i + 1, "widget": widget, "group": "main"})
+    if depth == 0:
+        for d in defs.values():
+            _ui_overlay(d, defs, 1)
+    return schema
 
 
 def schema_index(reg: PluginRegistry) -> dict[str, str]:
@@ -193,6 +219,12 @@ def schema_index(reg: PluginRegistry) -> dict[str, str]:
     for p in reg.providers():
         for k in ("config", "model", "parameters"):
             out[f"provider/{p.family_id}/{k}"] = p.version
+    for ps in reg.parsers():
+        out[f"parser/{ps.format_id}/options"] = ps.version
+    for t in reg.transforms():
+        out[f"transform/{t.transform_id}/args"] = t.version
+    for kind in data_c.DefinitionKind:
+        out[f"definition/{kind.value}"] = "1.0.2"
     return dict(sorted(out.items()))
 
 
@@ -211,6 +243,23 @@ def schema_of(reg: PluginRegistry, ref: str) -> dict[str, Any]:
         m = {"config": p.config_model, "model": p.model_model, "parameters": p.parameter_model}[parts[2]]
         s = form_schema(m)
         return {"schema_ref": ref, "version": p.version, "json_schema": s, "ui_order": s["x-cira-ui-order"]}
+    try:
+        if len(parts) == 3 and parts[0] == "parser" and parts[2] == "options":
+            ps = reg.parser(parts[1])
+            s = form_schema(ps.options_model)
+            return {"schema_ref": ref, "version": ps.version, "json_schema": s, "ui_order": s["x-cira-ui-order"]}
+        if len(parts) == 3 and parts[0] == "transform" and parts[2] == "args":
+            t = reg.transform(parts[1])
+            s = form_schema(t.args_model)
+            return {"schema_ref": ref, "version": t.version, "json_schema": s, "ui_order": s["x-cira-ui-order"]}
+    except LookupError as e:
+        raise CiraError(ErrorCode.PLUGIN_UNKNOWN, str(e)) from None
+    if len(parts) == 2 and parts[0] == "definition" and parts[1] in data_c.DefinitionKind.__members__:
+        model = ARTIFACT_TYPES[data_c.NATIVE[data_c.DefinitionKind(parts[1])][0]]
+        s = _ui_overlay(model.model_json_schema(mode="validation"))
+        props = s.get("properties", {})
+        s["x-cira-ui-order"] = list(props)
+        return {"schema_ref": ref, "version": "1.0.2", "json_schema": s, "ui_order": s["x-cira-ui-order"]}
     raise CiraError(ErrorCode.NOT_FOUND, f"schema {ref!r} not found")
 
 

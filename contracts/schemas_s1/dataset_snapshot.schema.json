@@ -1,0 +1,247 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "DatasetOrigin": {
+      "description": "Origin class of a dataset (v1.1 09.7). Distinct from the S₀ provenance enum DataOrigin (C-32).",
+      "enum": [
+        "SYNTHETIC",
+        "CUSTOMER"
+      ],
+      "title": "DatasetOrigin",
+      "type": "string"
+    },
+    "DefinitionKind": {
+      "enum": [
+        "TOPOLOGY",
+        "GOVERNANCE",
+        "SCENARIO",
+        "ANNOTATIONS",
+        "OBSERVATION_CONFIG",
+        "TARGET",
+        "WEIGHT_SET"
+      ],
+      "title": "DefinitionKind",
+      "type": "string"
+    },
+    "DefinitionSet": {
+      "additionalProperties": false,
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContentRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "closure": {
+          "enum": [
+            "CLOSED",
+            "OPEN_DEPENDENCY",
+            "STALE"
+          ],
+          "title": "Closure",
+          "type": "string"
+        },
+        "governance": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "observation_config": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "origin": {
+          "$ref": "#/$defs/DatasetOrigin"
+        },
+        "problems": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "revisions": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/DefinitionKind"
+              },
+              {
+                "$ref": "#/$defs/VersionedId"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Revisions",
+          "type": "array"
+        },
+        "scenario": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "set_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Set Hash",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "topology": {
+          "$ref": "#/$defs/ContentRef"
+        },
+        "weight_set": {
+          "$ref": "#/$defs/ContentRef"
+        }
+      },
+      "required": [
+        "topology",
+        "governance",
+        "scenario",
+        "observation_config",
+        "target",
+        "weight_set",
+        "revisions",
+        "closure",
+        "origin",
+        "set_hash"
+      ],
+      "title": "DefinitionSet",
+      "type": "object"
+    },
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.dataset_snapshot/1.0.0",
+  "additionalProperties": false,
+  "description": "Type dataset_snapshot (F10): frozen, closed definition set with its sources and mappings.",
+  "properties": {
+    "baseline_pin": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Pin"
+    },
+    "created_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "title": "Created At",
+      "type": "string",
+      "x-cira-time-domain": "T_cfg"
+    },
+    "definitions": {
+      "$ref": "#/$defs/DefinitionSet"
+    },
+    "fixture_basis": {
+      "anyOf": [
+        {
+          "items": {
+            "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fixture Basis"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "mappings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ContentRef"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "snapshot_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Snapshot Hash",
+      "type": "string"
+    },
+    "sources": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ContentRef"
+      },
+      "title": "Sources",
+      "type": "array"
+    }
+  },
+  "required": [
+    "snapshot_hash",
+    "label",
+    "definitions",
+    "created_at"
+  ],
+  "title": "DatasetSnapshot",
+  "type": "object"
+}

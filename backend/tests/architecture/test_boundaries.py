@@ -41,8 +41,8 @@ def test_field_manifest_consistent_with_code_and_matrix(fid: str) -> None:
     mx = MATRIX if fid in MATRIX["fields"] else MATRIX_S1  # each matrix owns the manifests of its fields
     assert man["field_id"] == fid and man["package"] == mx["field_packages"][fid]
     caps = mx["capabilities"]
-    assert sorted(man["writes"]) == sorted(t for t, c in caps.items() if fid in c["W"])
-    assert sorted(man["reads"]) == sorted(t for t, c in caps.items() if fid in c["R"] and fid not in c["W"])
+    assert sorted(man["writes"]) == sorted(t for t, c in caps.items() if fid in c.get("W", ()))
+    assert sorted(man["reads"]) == sorted(t for t, c in caps.items() if fid in c.get("R", ()) and fid not in c.get("W", ()))
     assert set(man["writes"]) | set(man["reads"]) <= set(ALL_TYPES)
     mod = importlib.import_module(man["package"])
     exported = set(getattr(mod, "__all__", ()))

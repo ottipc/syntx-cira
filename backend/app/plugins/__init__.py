@@ -8,7 +8,9 @@ from typing import Any
 from ..contracts.s1_common import UI_KEY
 from .base import FormModel, ProviderPlugin, check_form
 from .providers.fake import Fake
+from .parsers import JsonParser, ParseError
 from .providers.openai_compatible import OpenAICompatible
+from .transforms import TRANSFORMS, MappingContext, TransformError, escape_local
 
 
 class PluginUnknown(LookupError):
@@ -25,6 +27,8 @@ def form_schema(model: type[FormModel]) -> dict[str, Any]:
 class PluginRegistry:
     def __init__(self) -> None:
         self._providers: dict[str, ProviderPlugin] = {}
+        self._parsers: dict[str, Any] = {}
+        self._transforms: dict[str, Any] = {}
 
     def register_provider(self, plugin: ProviderPlugin) -> None:
         if plugin.family_id in self._providers:
@@ -40,13 +44,45 @@ class PluginRegistry:
     def providers(self) -> tuple[ProviderPlugin, ...]:
         return tuple(self._providers[k] for k in sorted(self._providers))
 
+    # ---- parsers and transforms (v1.1 09.2, 09.3) ----------------------------------------------------
+    def register_parser(self, parser: Any) -> None:
+        if parser.format_id in self._parsers:
+            raise ValueError(f"parser {parser.format_id} already registered")
+        self._parsers[parser.format_id] = parser
+
+    def parser(self, format_id: str) -> Any:
+        try:
+            return self._parsers[format_id]
+        except KeyError:
+            raise PluginUnknown(f"source format {format_id!r} is not registered") from None
+
+    def parsers(self) -> tuple[Any, ...]:
+        return tuple(self._parsers[k] for k in sorted(self._parsers))
+
+    def register_transform(self, t: Any) -> None:
+        if t.transform_id in self._transforms:
+            raise ValueError(f"transform {t.transform_id} already registered")
+        self._transforms[t.transform_id] = t
+
+    def transform(self, transform_id: str) -> Any:
+        try:
+            return self._transforms[transform_id]
+        except KeyError:
+            raise PluginUnknown(f"transform {transform_id!r} is not registered") from None
+
+    def transforms(self) -> tuple[Any, ...]:
+        return tuple(self._transforms[k] for k in sorted(self._transforms))
+
 
 def default_registry() -> PluginRegistry:
     r = PluginRegistry()
     r.register_provider(OpenAICompatible())
     r.register_provider(Fake())
+    r.register_parser(JsonParser())
+    for t in TRANSFORMS:
+        r.register_transform(t)
     return r
 
 
 __all__ = ["PluginRegistry", "PluginUnknown", "ProviderPlugin", "FormModel", "check_form", "form_schema",
-           "default_registry"]
+           "default_registry", "ParseError", "TransformError", "MappingContext", "escape_local"]

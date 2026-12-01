@@ -8,11 +8,20 @@
   "relations": [],
   "writes": [],
   "reads": [
+    "consistency_annotation_set",
+    "dataset_snapshot",
+    "definition_revision",
     "engine_profile",
     "execution_binding",
+    "governance_definition",
     "model_config",
+    "observation_config",
     "parameter_set",
-    "provider_config"
+    "provider_config",
+    "scenario_definition",
+    "target_definition",
+    "topology_definition",
+    "weight_set"
   ],
   "ports": [],
   "stages": [],

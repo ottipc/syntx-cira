@@ -1,0 +1,282 @@
+{
+  "$defs": {
+    "CollectionRule": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CollectionRule"
+          },
+          "title": "Children",
+          "type": "array",
+          "x-cira-ui": {
+            "group": "main",
+            "help": "nested collections",
+            "order": 5,
+            "widget": "list"
+          }
+        },
+        "fields": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FieldRule"
+          },
+          "title": "Fields",
+          "type": "array",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 4,
+            "widget": "list"
+          }
+        },
+        "key_rule": {
+          "$ref": "#/$defs/FieldRule",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 3,
+            "widget": "json"
+          }
+        },
+        "source_iterator": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Source Iterator",
+          "type": "string",
+          "x-cira-ui": {
+            "group": "main",
+            "help": "e.g. $.assets[*]",
+            "order": 2,
+            "widget": "path-picker"
+          }
+        },
+        "target_collection": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Target Collection",
+          "type": "string",
+          "x-cira-ui": {
+            "group": "main",
+            "help": "e.g. topology.nodes or attributes",
+            "order": 1,
+            "widget": "text"
+          }
+        }
+      },
+      "required": [
+        "target_collection",
+        "source_iterator",
+        "key_rule"
+      ],
+      "title": "CollectionRule",
+      "type": "object"
+    },
+    "FieldRule": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Args",
+          "type": "object",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 4,
+            "widget": "json"
+          }
+        },
+        "null_policy": {
+          "default": "REJECT",
+          "enum": [
+            "REJECT",
+            "EXPLICIT_UNKNOWN",
+            "NOT_APPLICABLE_IF_DECLARED"
+          ],
+          "title": "Null Policy",
+          "type": "string",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 5,
+            "widget": "select"
+          }
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 6,
+            "widget": "checkbox"
+          }
+        },
+        "source_path": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Path",
+          "x-cira-ui": {
+            "group": "main",
+            "help": "$ = document, @ = element",
+            "order": 2,
+            "widget": "path-picker"
+          }
+        },
+        "target_path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Target Path",
+          "type": "string",
+          "x-cira-ui": {
+            "group": "main",
+            "help": "field in the canonical element",
+            "order": 1,
+            "widget": "text"
+          }
+        },
+        "transform": {
+          "default": "identity",
+          "title": "Transform",
+          "type": "string",
+          "x-cira-ui": {
+            "group": "main",
+            "order": 3,
+            "widget": "select"
+          }
+        }
+      },
+      "required": [
+        "target_path"
+      ],
+      "title": "FieldRule",
+      "type": "object"
+    },
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.mapping_spec/1.0.0",
+  "additionalProperties": false,
+  "description": "Type mapping_spec (F10): declarative source → canonical mapping, revisioned.",
+  "properties": {
+    "collections": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CollectionRule"
+      },
+      "title": "Collections",
+      "type": "array",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 4,
+        "widget": "list"
+      }
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 1,
+        "widget": "text"
+      }
+    },
+    "scalars": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FieldRule"
+      },
+      "title": "Scalars",
+      "type": "array",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 5,
+        "widget": "list"
+      }
+    },
+    "source_format": {
+      "title": "Source Format",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 2,
+        "widget": "select"
+      }
+    },
+    "targets": {
+      "items": {
+        "enum": [
+          "TOPOLOGY",
+          "GOVERNANCE",
+          "SCENARIO",
+          "ANNOTATIONS",
+          "OBSERVATION_CONFIG",
+          "TARGET",
+          "WEIGHT_SET"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Targets",
+      "type": "array",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 3,
+        "widget": "list"
+      }
+    },
+    "unmapped_policy": {
+      "default": "REPORT",
+      "enum": [
+        "REPORT",
+        "REJECT"
+      ],
+      "title": "Unmapped Policy",
+      "type": "string",
+      "x-cira-ui": {
+        "group": "main",
+        "order": 6,
+        "widget": "select"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "source_format",
+    "targets"
+  ],
+  "title": "MappingSpec",
+  "type": "object"
+}

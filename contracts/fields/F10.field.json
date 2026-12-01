@@ -6,9 +6,28 @@
   "state_space": "NONE",
   "carriers": [],
   "relations": [],
-  "writes": [],
-  "reads": [],
-  "ports": [],
+  "writes": [
+    "dataset_snapshot",
+    "definition_revision",
+    "intake_event",
+    "mapping_spec",
+    "source_snapshot",
+    "validation_report"
+  ],
+  "reads": [
+    "consistency_annotation_set",
+    "governance_definition",
+    "observation_config",
+    "scenario_definition",
+    "target_definition",
+    "topology_definition",
+    "weight_set"
+  ],
+  "ports": [
+    "DataService",
+    "DefinitionService",
+    "theta_preview"
+  ],
   "stages": [],
   "invariants": [
     "native S₀ types are written by their own fields",
