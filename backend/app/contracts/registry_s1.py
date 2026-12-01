@@ -3,7 +3,8 @@
 The S₀ registry (`registry.py`, 27 types, global CONTRACT_VERSION 1.0.2, AnyEnvelope, ExperimentBundle) stays
 unchanged. S₁ types get their own schema version per type and are known to the store through ALL_TYPES; they never
 enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event; P1: AI configuration; P2: data configuration;
-P3: LIVE execution and the single experiment configuration).
+P3: LIVE execution and the single experiment configuration; P4: series, condition evidence, comparison, F06
+companion artifacts — 27 S₁ types, 54 with S₀).
 """
 
 from __future__ import annotations
@@ -15,7 +16,9 @@ from pydantic import BaseModel, create_model
 from .ai import CredentialRef, ExecutionBinding, ModelConfig, ParameterSet, ProviderConfig
 from .data import DatasetSnapshot, DefinitionRevision, IntakeEvent, MappingSpec, SourceSnapshot, ValidationReport
 from .execution import CallRecord, JobEvent, RawResponse, RunApproval
-from .experiment import ExperimentConfig
+from .eligibility import MeasurementEligibility, MetricCoverageRecord, StabilityEvidence
+from .experiment import (ConditionManifest, ExperimentConfig, RealizationAttestation, SeriesCellEvent,
+                         SeriesComparisonReport, SeriesDefinition)
 from .f05_live import EngineProfile, LiveSweepRecord, ProviderRequestRecord
 from .registry import ARTIFACT_TYPES, ENVELOPES, EnvelopeBase, schema_version
 
@@ -42,7 +45,17 @@ S1_ARTIFACT_TYPES: dict[str, type[BaseModel]] = {
     "call_record": CallRecord,
     "raw_response": RawResponse,
     "experiment_config": ExperimentConfig,
+    # P4 — series and comparison (v1.1 10.2–10.6), F06 companions (10.8a)
+    "series_definition": SeriesDefinition,
+    "series_cell_event": SeriesCellEvent,
+    "condition_manifest": ConditionManifest,
+    "realization_attestation": RealizationAttestation,
+    "series_comparison_report": SeriesComparisonReport,
+    "measurement_eligibility": MeasurementEligibility,
+    "stability_evidence": StabilityEvidence,
+    "metric_coverage_record": MetricCoverageRecord,
 }
+assert len(S1_ARTIFACT_TYPES) == 27, "v1.1 04.2: 27 S₁ types"
 S1_SCHEMA_VERSIONS: dict[str, str] = {t: "1.0.0" for t in S1_ARTIFACT_TYPES}
 assert set(S1_ARTIFACT_TYPES) == set(S1_SCHEMA_VERSIONS)
 assert not set(S1_ARTIFACT_TYPES) & set(ARTIFACT_TYPES)

@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "ModelEvidence": {
+      "additionalProperties": false,
+      "description": "Per direction and attempt, immutable. Never derived from an IMPORT engine_version (07.5).",
+      "properties": {
+        "evidence_kind": {
+          "enum": [
+            "PINNED_ATTESTED",
+            "CLAIM_REPORTED",
+            "NOT_REPORTED",
+            "FIXTURE_STATIC",
+            "IMPORTED_METADATA"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "reported_model_id": {
+          "title": "Reported Model Id",
+          "type": "string"
+        },
+        "requested_model_id": {
+          "title": "Requested Model Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested_model_id",
+        "reported_model_id",
+        "evidence_kind"
+      ],
+      "title": "ModelEvidence",
+      "type": "object"
+    }
+  },
+  "$id": "cira.stability_evidence/1.0.0",
+  "additionalProperties": false,
+  "description": "Type stability_evidence (writer F06): what the second run at the stability tick actually was.",
+  "properties": {
+    "attempts": {
+      "default": [
+        0,
+        1
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Attempts",
+      "type": "array"
+    },
+    "claim": {
+      "enum": [
+        "STATIC_REPRODUCTION",
+        "INDEPENDENT_EXECUTION",
+        "PRESERVED_COPY",
+        "NONE"
+      ],
+      "title": "Claim",
+      "type": "string"
+    },
+    "model_evidence": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      ],
+      "title": "Model Evidence",
+      "type": "array"
+    },
+    "repetition": {
+      "enum": [
+        "RESWEEP_SAME_BUNDLE",
+        "PRESERVED_COPY"
+      ],
+      "title": "Repetition",
+      "type": "string"
+    },
+    "same_binding_pair": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "const": "NOT_APPLICABLE",
+          "type": "string"
+        }
+      ],
+      "title": "Same Binding Pair"
+    },
+    "same_bundle": {
+      "title": "Same Bundle",
+      "type": "boolean"
+    },
+    "tick": {
+      "minimum": 0,
+      "title": "Tick",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "tick",
+    "repetition",
+    "claim",
+    "same_bundle",
+    "same_binding_pair",
+    "model_evidence"
+  ],
+  "title": "StabilityEvidence",
+  "type": "object"
+}

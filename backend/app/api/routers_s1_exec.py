@@ -1,5 +1,6 @@
 """S₁ experiment and execution routes (v1.1 14.2). P3: #36/#37 experiment configuration, #42/#43 run approvals,
 #44 start, #45 cancel, #46 status, #49–#56 jobs, call protocol, raw responses, reconciliation, event feed.
+P4: #38/#39 series, #40 preflight, #41 estimate, #47 attestation, #48 comparison; approvals and start for series.
 
 Owner token on every route (middleware), Idempotency-Key on every POST. Run errors (RATE_LIMITED, OUTPUT_INVALID,
 DISPATCH_UNCERTAIN, …) are not HTTP errors; they appear in slot status, job and call events (v1.1 15).
@@ -15,7 +16,8 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from ..contracts.execution import ApprovalInput, CallRecord, JobState, RawResponse, ReconcileInput
-from ..contracts.experiment import StartInput
+from ..contracts.experiment import AXIS_CLAIMS, EstimateInput, StartInput
+from ..contracts.s1_common import VersionedId
 from ..contracts.events import StageEventEnvelopeV2
 from ..core.errors import CiraError, ErrorCode
 from ..experiments.live import LiveRuntime
@@ -69,13 +71,24 @@ def approve(req: Request, body: dict[str, Any] = Body(...)) -> JSONResponse:
 
     def run() -> Any:
         rt = _rt(req)
-        cfg = rt.configs.get(inp.subject)  # F09 resolves the subject; F08 never reads its content (02.2)
-        if cfg.adapter != "LIVE":
-            raise CiraError(ErrorCode.PLAN_INVALID, "run approvals are for LIVE plans; FIXTURE/IMPORT start without",
-                            field="F09")
-        a = rt.approvals.decide(rt.configs.ref(cfg.config_hash), cfg.config_hash,
-                                tuple(b for b in (cfg.forward_binding, cfg.inverse_binding) if b), inp.limits,
-                                inp.customer_data, inp.decision, inp.rationale)
+        # F09 resolves the subject, its plan hash and bindings; F08 never reads the subject's content (02.2)
+        if inp.subject_kind == "series_definition":
+            s = rt.series.get(inp.series)
+            plan = rt.series.plan(s)
+            cfgs = [rt.configs.get(c.config_hash) for c in plan.cells]
+            if not any(c.adapter == "LIVE" for c in cfgs):
+                raise CiraError(ErrorCode.PLAN_INVALID, "run approvals are for plans with LIVE cells", field="F09")
+            subject, plan_hash = rt.series.ref(inp.series), plan.cell_plan_hash
+            bindings = tuple(sorted({b for c in cfgs for b in (c.forward_binding, c.inverse_binding) if b}))
+        else:
+            cfg = rt.configs.get(inp.subject)
+            if cfg.adapter != "LIVE":
+                raise CiraError(ErrorCode.PLAN_INVALID, "run approvals are for LIVE plans; FIXTURE/IMPORT start "
+                                                        "without", field="F09")
+            subject, plan_hash = rt.configs.ref(cfg.config_hash), cfg.config_hash
+            bindings = tuple(b for b in (cfg.forward_binding, cfg.inverse_binding) if b)
+        a = rt.approvals.decide(subject, plan_hash, bindings, inp.limits, inp.customer_data, inp.decision,
+                                inp.rationale)
         return rt.approvals.view(a.id)
     return idempotent(req, body, 201, run)
 
@@ -94,6 +107,8 @@ def start(req: Request, body: dict[str, Any] = Body(...)) -> JSONResponse:
     inp = _parse(StartInput, body)
 
     def run() -> Any:
+        if inp.series is not None:
+            return _rt(req).start_series(inp.series, inp.approval)
         out = _rt(req).start(inp.config, inp.approval)
         st, counts = _rt(req).orch.status_s1(out["experiment_id"])
         state = _rt(req).jobs.state(out["job_id"])
@@ -101,9 +116,11 @@ def start(req: Request, body: dict[str, Any] = Body(...)) -> JSONResponse:
     return idempotent(req, body, 202, run)
 
 
-@router_s1_exec.post("/s1/experiments/{experiment_id}/cancel")
-def cancel_experiment(req: Request, experiment_id: str) -> JSONResponse:
-    return idempotent(req, {}, 200, lambda: _rt(req).cancel(experiment_id))
+@router_s1_exec.post("/s1/experiments/{subject}/cancel")
+def cancel_subject(req: Request, subject: str) -> JSONResponse:
+    if subject.startswith("series:"):
+        return idempotent(req, {}, 200, lambda: _rt(req).cancel_series(subject))
+    return idempotent(req, {}, 200, lambda: _rt(req).cancel(subject))
 
 
 @router_s1_exec.get("/s1/experiments/{experiment_id}/status")
@@ -122,6 +139,84 @@ def experiment_status(req: Request, experiment_id: str) -> JSONResponse:
     return JSONResponse({"experiment_id": experiment_id, "status": st.value, "counts": counts,
                          "job": {"job_id": jid, "state": js.value if js else None},
                          "slots": [latest[k] for k in sorted(latest)]})
+
+
+# ---- #38–#41, #47, #48 series, preflight, estimate, attestation, comparison (P4) -------------------------
+def _series_vid(req: Request, sid: str, revision: int | None) -> VersionedId:
+    if revision is not None:
+        return VersionedId(id=sid, revision=revision)
+    return _rt(req).series.latest(sid).id
+
+
+@router_s1_exec.get("/s1/experiments/axes")
+def axes(req: Request) -> JSONResponse:
+    return JSONResponse([c.model_dump(mode="json") for c in AXIS_CLAIMS.values()])
+
+
+@router_s1_exec.post("/s1/experiments/series", status_code=201)
+def create_series(req: Request, body: dict[str, Any] = Body(...)) -> JSONResponse:
+    def run() -> Any:
+        s, plan = _rt(req).series.create(body)
+        return {"series": s.model_dump(mode="json"), "plan": plan.model_dump(mode="json")}
+    return idempotent(req, body, 201, run)
+
+
+@router_s1_exec.get("/s1/experiments/series/{series_id}")
+def get_series(req: Request, series_id: str, revision: int | None = None) -> JSONResponse:
+    rt = _rt(req)
+    vid = _series_vid(req, series_id, revision)
+    s = rt.series.get(vid)
+    plan = rt.series.plan(s)
+    cells = rt.series.cells(vid)
+    st, counts = rt.series.status(vid, plan)
+    return JSONResponse({"series": s.model_dump(mode="json"), "revisions": sorted(rt.series.revisions(series_id)),
+                         "plan": plan.model_dump(mode="json"), "status": st, "counts": counts,
+                         "cells": [{"cell_key": c.cell_key, "coordinates": [[a.value, t] for a, t in c.coordinates],
+                                    "config_hash": c.config_hash,
+                                    "state": cells[c.cell_key].state if c.cell_key in cells else "NOT_STARTED",
+                                    "experiment_id": cells[c.cell_key].experiment_id if c.cell_key in cells else None}
+                                   for c in plan.cells]})
+
+
+@router_s1_exec.post("/s1/experiments/series/{series_id}/preflight")
+def preflight(req: Request, series_id: str, body: dict[str, Any] | None = Body(None)) -> JSONResponse:
+    rev = (body or {}).get("revision")
+    return idempotent(req, body or {}, 200,
+                      lambda: _rt(req).preflight(_series_vid(req, series_id, rev if isinstance(rev, int) else None)))
+
+
+@router_s1_exec.post("/s1/experiments/estimate")
+def estimate(req: Request, body: dict[str, Any] = Body(...)) -> JSONResponse:
+    inp = _parse(EstimateInput, body)
+
+    def run() -> Any:
+        rt = _rt(req)
+        if inp.config is not None:
+            return rt.estimate([rt.configs.get(inp.config)])
+        plan = rt.series.plan(rt.series.get(inp.series))
+        return rt.estimate([rt.configs.get(c.config_hash) for c in plan.cells])
+    return idempotent(req, body, 200, run)
+
+
+@router_s1_exec.get("/s1/experiments/{experiment_id}/attestation")
+def attestation(req: Request, experiment_id: str) -> JSONResponse:
+    """#47 — the attestation and the manifest's status and fingerprint; the manifest itself is never projected."""
+    rt = _rt(req)
+    a = rt.evidence.attestation(experiment_id)
+    m = rt.evidence.manifest(experiment_id)
+    if a is None or m is None:
+        raise CiraError(ErrorCode.NOT_FOUND, f"no attestation for {experiment_id}", field="F09",
+                        subjects=(experiment_id,))
+    return JSONResponse({"experiment_id": experiment_id, "attestation": a.model_dump(mode="json"),
+                         "manifest": {"status": m.status, "fingerprint": m.fingerprint,
+                                      "violations": list(m.violations)}})
+
+
+@router_s1_exec.get("/s1/experiments/series/{series_id}/comparison")
+def comparison(req: Request, series_id: str, revision: int | None = None) -> JSONResponse:
+    rt = _rt(req)
+    vid = _series_vid(req, series_id, revision)
+    return JSONResponse(rt.comparison.compare(vid).model_dump(mode="json"))
 
 
 # ---- #49–#52 jobs -----------------------------------------------------------------------------------------------

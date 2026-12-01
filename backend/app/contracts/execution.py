@@ -11,7 +11,7 @@ from pydantic import Field, StringConstraints, model_validator
 from .common import ContentHash, ErrorCodeC, ErrorRecord, Frozen, StableId, Text, Tick
 from .f05 import SweepDirection
 from .f05_live import ModelEvidence
-from .s1_common import ContentRef, ExecTime, ui
+from .s1_common import ContentRef, ExecTime, VersionedId, ui
 
 
 class JobState(str, Enum):
@@ -90,15 +90,26 @@ class RunApproval(Frozen):
 class ApprovalInput(Frozen):
     """Form: approve or reject a run of one subject (experiment configuration in P3, series in P4)."""
 
-    subject_kind: Annotated[Literal["experiment_config"], Field(json_schema_extra=ui(1, "select"))] = \
-        "experiment_config"
-    subject: Annotated[ContentHash, Field(json_schema_extra=ui(2, "ref-picker", ref_kind="experiment_config"))]
+    subject_kind: Annotated[Literal["experiment_config", "series_definition"],
+                            Field(json_schema_extra=ui(1, "select"))] = "experiment_config"
+    subject: Annotated[ContentHash | None, Field(json_schema_extra=ui(2, "ref-picker", ref_kind="experiment_config"))] \
+        = None
+    series: Annotated[VersionedId | None, Field(json_schema_extra=ui(7, "ref-picker", ref_kind="series",
+                                                                     help="series revision (subject_kind series)"))] \
+        = None
     limits: Annotated[ExecutionLimits, Field(json_schema_extra=ui(3, "json", "limits"))]
     customer_data: Annotated[bool, Field(json_schema_extra=ui(4, "checkbox", "data",
                                                              help="needed for CUSTOMER snapshots"))] = False
     decision: Annotated[Literal["APPROVED", "REJECTED"], Field(json_schema_extra=ui(5, "select"))] = "APPROVED"
     rationale: Annotated[Text, StringConstraints(min_length=1, max_length=2000),
                          Field(json_schema_extra=ui(6, "textarea"))]
+
+    @model_validator(mode="after")
+    def _subject(self) -> "ApprovalInput":
+        if (self.subject_kind == "experiment_config") != (self.subject is not None) or \
+                (self.subject_kind == "series_definition") != (self.series is not None):
+            raise ValueError("experiment_config needs `subject`, series_definition needs `series`")
+        return self
 
 
 # ---- P3: call protocol (v1.1 08.4, 13.5) ---------------------------------------------------------------------------

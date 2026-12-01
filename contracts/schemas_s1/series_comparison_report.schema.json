@@ -1,0 +1,512 @@
+{
+  "$defs": {
+    "Axis": {
+      "enum": [
+        "MODEL",
+        "PROFILE",
+        "THETA",
+        "REPLICATE"
+      ],
+      "title": "Axis",
+      "type": "string"
+    },
+    "ComparisonEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "axis_claim": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/Axis"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Axis Claim",
+          "type": "array"
+        },
+        "controlled": {
+          "enum": [
+            "MATCH",
+            "MISMATCH",
+            "UNVERIFIED"
+          ],
+          "title": "Controlled",
+          "type": "string"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SignedRational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "group_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Group Id",
+          "type": "string"
+        },
+        "identity": {
+          "enum": [
+            "SUFFICIENT",
+            "REPORTED_ONLY",
+            "MISMATCH",
+            "UNKNOWN"
+          ],
+          "title": "Identity",
+          "type": "string"
+        },
+        "left": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Left",
+          "type": "string"
+        },
+        "left_point": {
+          "$ref": "#/$defs/MetricPoint"
+        },
+        "numeric_comparison": {
+          "enum": [
+            "EVALUABLE",
+            "NOT_EVALUABLE",
+            "DESCRIPTIVE_ONLY",
+            "NOT_COMPARABLE",
+            "UNVERIFIED"
+          ],
+          "title": "Numeric Comparison",
+          "type": "string"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "right": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Right",
+          "type": "string"
+        },
+        "right_point": {
+          "$ref": "#/$defs/MetricPoint"
+        },
+        "state_comparison": {
+          "enum": [
+            "COMPARABLE",
+            "DESCRIPTIVE_ONLY",
+            "NOT_COMPARABLE",
+            "UNVERIFIED"
+          ],
+          "title": "State Comparison",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "left",
+        "right",
+        "axis_claim",
+        "controlled",
+        "identity",
+        "left_point",
+        "right_point",
+        "state_comparison",
+        "numeric_comparison"
+      ],
+      "title": "ComparisonEvidence",
+      "type": "object"
+    },
+    "ComparisonGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "$ref": "#/$defs/Axis"
+        },
+        "cells": {
+          "items": {
+            "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/ComparisonEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "group_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Group Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "axis",
+        "cells",
+        "evidence"
+      ],
+      "title": "ComparisonGroup",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "EligibilityStatus": {
+      "enum": [
+        "ELIGIBLE",
+        "LEGACY_ARITHMETIC_RESULT",
+        "UNDEFINED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "EligibilityStatus",
+      "type": "string"
+    },
+    "MetricKey": {
+      "additionalProperties": false,
+      "description": "Identity of one metric series across experiments (10.6). Two points are comparable only under equal keys.",
+      "properties": {
+        "aggregation": {
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "hypothesis_policy": {
+          "title": "Hypothesis Policy",
+          "type": "string"
+        },
+        "metric_id": {
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "planned_ticks": {
+          "title": "Planned Ticks",
+          "type": "string"
+        },
+        "relation": {
+          "title": "Relation",
+          "type": "string"
+        },
+        "selection_rule": {
+          "title": "Selection Rule",
+          "type": "string"
+        },
+        "series_key": {
+          "title": "Series Key",
+          "type": "string"
+        },
+        "subset": {
+          "title": "Subset",
+          "type": "string"
+        },
+        "weight_set_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight Set Hash"
+        }
+      },
+      "required": [
+        "metric_id",
+        "relation",
+        "subset",
+        "series_key",
+        "aggregation",
+        "planned_ticks",
+        "hypothesis_policy",
+        "selection_rule"
+      ],
+      "title": "MetricKey",
+      "type": "object"
+    },
+    "MetricPoint": {
+      "additionalProperties": false,
+      "description": "State of one metric key in one experiment. ZERO_DENOMINATOR and INPUT_MISSING are distinct and never 0.",
+      "properties": {
+        "denominator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "eligibility": {
+          "$ref": "#/$defs/EligibilityStatus"
+        },
+        "metric_key": {
+          "$ref": "#/$defs/MetricKey"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "enum": [
+            "EVALUATED",
+            "ZERO_DENOMINATOR",
+            "INPUT_MISSING",
+            "ABSENT"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "metric_key",
+        "state",
+        "eligibility"
+      ],
+      "title": "MetricPoint",
+      "type": "object"
+    },
+    "Rational": {
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "minimum": 1,
+          "title": "D",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n",
+        "d"
+      ],
+      "title": "Rational",
+      "type": "object"
+    },
+    "ReplicateStatistics": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "$ref": "#/$defs/StatisticValue"
+        },
+        "mean": {
+          "$ref": "#/$defs/StatisticValue"
+        },
+        "metric_key": {
+          "$ref": "#/$defs/MetricKey"
+        },
+        "minimum": {
+          "$ref": "#/$defs/StatisticValue"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "planned": {
+          "title": "Planned",
+          "type": "integer"
+        },
+        "sample_variance": {
+          "$ref": "#/$defs/StatisticValue"
+        },
+        "sd_display": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sd Display"
+        }
+      },
+      "required": [
+        "metric_key",
+        "n",
+        "planned",
+        "mean",
+        "sample_variance",
+        "minimum",
+        "maximum"
+      ],
+      "title": "ReplicateStatistics",
+      "type": "object"
+    },
+    "SignedRational": {
+      "additionalProperties": false,
+      "description": "Signed exact rational for differences (SR-05); S₀ `Rational` stays non-negative.",
+      "properties": {
+        "magnitude": {
+          "$ref": "#/$defs/Rational"
+        },
+        "sign": {
+          "enum": [
+            -1,
+            0,
+            1
+          ],
+          "title": "Sign",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sign",
+        "magnitude"
+      ],
+      "title": "SignedRational",
+      "type": "object"
+    },
+    "StatisticValue": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "DEFINED",
+            "NO_EVALUABLE_REPLICATES",
+            "INSUFFICIENT_REPLICATES"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "StatisticValue",
+      "type": "object"
+    }
+  },
+  "$id": "cira.series_comparison_report/1.0.0",
+  "additionalProperties": false,
+  "description": "Type series_comparison_report (writer F09, key `scmp:<series>:r<rev>`). No rank, no overall index.",
+  "properties": {
+    "cell_counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Cell Counts",
+      "type": "object"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/ComparisonGroup"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "replicate_statistics": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/ReplicateStatistics"
+            },
+            "type": "array"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Replicate Statistics",
+      "type": "array"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "integer"
+    },
+    "series": {
+      "$ref": "#/$defs/ContentRef"
+    }
+  },
+  "required": [
+    "series",
+    "revision",
+    "groups",
+    "replicate_statistics",
+    "cell_counts"
+  ],
+  "title": "SeriesComparisonReport",
+  "type": "object"
+}

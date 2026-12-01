@@ -1,0 +1,291 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "EligibilityStatus": {
+      "enum": [
+        "ELIGIBLE",
+        "LEGACY_ARITHMETIC_RESULT",
+        "UNDEFINED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "EligibilityStatus",
+      "type": "string"
+    },
+    "MetricInputSelection": {
+      "additionalProperties": false,
+      "description": "Exactly these references go into report provenance and data origin (COR-09, 10.7).",
+      "properties": {
+        "expected_missing": {
+          "items": {
+            "$ref": "#/$defs/SlotKey"
+          },
+          "title": "Expected Missing",
+          "type": "array"
+        },
+        "metric_key": {
+          "$ref": "#/$defs/MetricKey"
+        },
+        "planned_slots": {
+          "items": {
+            "$ref": "#/$defs/SlotKey"
+          },
+          "title": "Planned Slots",
+          "type": "array"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "selected_inputs": {
+          "items": {
+            "$ref": "#/$defs/ContentRef"
+          },
+          "title": "Selected Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metric_key",
+        "planned_slots",
+        "selected_inputs",
+        "expected_missing",
+        "rule"
+      ],
+      "title": "MetricInputSelection",
+      "type": "object"
+    },
+    "MetricKey": {
+      "additionalProperties": false,
+      "description": "Identity of one metric series across experiments (10.6). Two points are comparable only under equal keys.",
+      "properties": {
+        "aggregation": {
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "hypothesis_policy": {
+          "title": "Hypothesis Policy",
+          "type": "string"
+        },
+        "metric_id": {
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "planned_ticks": {
+          "title": "Planned Ticks",
+          "type": "string"
+        },
+        "relation": {
+          "title": "Relation",
+          "type": "string"
+        },
+        "selection_rule": {
+          "title": "Selection Rule",
+          "type": "string"
+        },
+        "series_key": {
+          "title": "Series Key",
+          "type": "string"
+        },
+        "subset": {
+          "title": "Subset",
+          "type": "string"
+        },
+        "weight_set_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight Set Hash"
+        }
+      },
+      "required": [
+        "metric_id",
+        "relation",
+        "subset",
+        "series_key",
+        "aggregation",
+        "planned_ticks",
+        "hypothesis_policy",
+        "selection_rule"
+      ],
+      "title": "MetricKey",
+      "type": "object"
+    },
+    "SlotKey": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "const": "NOT_APPLICABLE",
+              "type": "string"
+            }
+          ],
+          "default": "NOT_APPLICABLE",
+          "title": "Attempt"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SweepDirection"
+            },
+            {
+              "const": "NOT_APPLICABLE",
+              "type": "string"
+            }
+          ],
+          "default": "NOT_APPLICABLE",
+          "title": "Direction"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "run_section": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Run Section",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/StageName"
+        },
+        "tick": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tick"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "run_section",
+        "stage"
+      ],
+      "title": "SlotKey",
+      "type": "object"
+    },
+    "StageName": {
+      "enum": [
+        "DEFINITIONS",
+        "EMULATION",
+        "OBSERVATION",
+        "FORWARD",
+        "INVERSE",
+        "MERGE",
+        "STABILITY",
+        "EVALUATION",
+        "EXPORT"
+      ],
+      "title": "StageName",
+      "type": "string"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.measurement_eligibility/1.0.0",
+  "additionalProperties": false,
+  "description": "Type measurement_eligibility (writer F06).",
+  "properties": {
+    "entries": {
+      "items": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/MetricKey"
+          },
+          {
+            "$ref": "#/$defs/EligibilityStatus"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "evaluation": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "manifest_fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Manifest Fingerprint",
+      "type": "string"
+    },
+    "selections": {
+      "items": {
+        "$ref": "#/$defs/MetricInputSelection"
+      },
+      "title": "Selections",
+      "type": "array"
+    }
+  },
+  "required": [
+    "evaluation",
+    "manifest_fingerprint",
+    "entries",
+    "selections"
+  ],
+  "title": "MeasurementEligibility",
+  "type": "object"
+}

@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "ModelEvidence": {
+      "additionalProperties": false,
+      "description": "Per direction and attempt, immutable. Never derived from an IMPORT engine_version (07.5).",
+      "properties": {
+        "evidence_kind": {
+          "enum": [
+            "PINNED_ATTESTED",
+            "CLAIM_REPORTED",
+            "NOT_REPORTED",
+            "FIXTURE_STATIC",
+            "IMPORTED_METADATA"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "reported_model_id": {
+          "title": "Reported Model Id",
+          "type": "string"
+        },
+        "requested_model_id": {
+          "title": "Requested Model Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested_model_id",
+        "reported_model_id",
+        "evidence_kind"
+      ],
+      "title": "ModelEvidence",
+      "type": "object"
+    },
+    "RealizedSweep": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "direction": {
+          "$ref": "#/$defs/SweepDirection"
+        },
+        "model_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "request_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Hash"
+        },
+        "tick": {
+          "minimum": 0,
+          "title": "Tick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "direction",
+        "tick",
+        "attempt",
+        "outcome"
+      ],
+      "title": "RealizedSweep",
+      "type": "object"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.realization_attestation/1.0.0",
+  "additionalProperties": false,
+  "description": "Type realization_attestation (writer F09): what was actually executed, time-free.",
+  "properties": {
+    "actual_stability_tick": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "enum": [
+            "NOT_REALIZED",
+            "DISABLED"
+          ],
+          "type": "string"
+        }
+      ],
+      "title": "Actual Stability Tick"
+    },
+    "fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "sweeps": {
+      "items": {
+        "$ref": "#/$defs/RealizedSweep"
+      },
+      "title": "Sweeps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "fingerprint",
+    "sweeps",
+    "actual_stability_tick"
+  ],
+  "title": "RealizationAttestation",
+  "type": "object"
+}

@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.series_cell_event/1.0.0",
+  "additionalProperties": false,
+  "description": "Type series_cell_event (writer F09, key `cell:<series>:<cell>:<seq>`).",
+  "properties": {
+    "at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "title": "At",
+      "type": "string",
+      "x-cira-time-domain": "T_exec"
+    },
+    "cell_key": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Cell Key",
+      "type": "string"
+    },
+    "cell_plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Cell Plan Hash",
+      "type": "string"
+    },
+    "experiment_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Experiment Id"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "series": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "state": {
+      "enum": [
+        "PLANNED",
+        "QUEUED",
+        "RUNNING",
+        "COMPLETED",
+        "PARTIAL",
+        "FAILED",
+        "BLOCKED",
+        "CANCELLED",
+        "INTERRUPTED"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "required": [
+    "series",
+    "cell_key",
+    "seq",
+    "state",
+    "cell_plan_hash",
+    "at"
+  ],
+  "title": "SeriesCellEvent",
+  "type": "object"
+}

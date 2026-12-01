@@ -53,3 +53,7 @@
   LivePort, Laufgenehmigung, Limits, Aufrufprotokoll mit Absturzmatrix und Abgleich, Ratenbegrenzung, Experiment-
   konfiguration und Start, `/s1/experiments/*` (#36/#37, #42–#46), `/s1/exec/*`, `/s1/events`. `make verify` grün:
   Backend 339, Frontend 483. Präzisierungen ADR-S1-05; Bericht `docs/s1/reports/P3.md`.
+- P4 Dynamic Experiment Configuration auf `s1/p4-experiments`: Versuchsreihen (Achsen, Zellplan, Gruppen),
+  Genehmigung je Reihe mit gemeinsamen Limits, Bedingungsnachweis und Realisierungsattest, F06-Zulässigkeit/
+  Stabilitätsbeleg/Abdeckung, Vergleichsbericht, Replikatstatistik, M10-Eligibility, Vorab-Prüfung, Schätzung
+  (Aufrufe/Tokens). `make verify` grün: Backend 356, Frontend 483. Präzisierungen ADR-S1-06; Bericht `docs/s1/reports/P4.md`.

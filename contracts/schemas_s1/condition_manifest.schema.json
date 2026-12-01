@@ -1,0 +1,124 @@
+{
+  "$id": "cira.condition_manifest/1.0.0",
+  "additionalProperties": false,
+  "description": "Type condition_manifest (writer F09, readers F09/F06 only, never projected). Contains no binding.",
+  "properties": {
+    "actual_state_hash_by_tick": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Actual State Hash By Tick",
+      "type": "array"
+    },
+    "bundle_hash_by_tick": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "anyOf": [
+              {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "INPUT_MISSING",
+                  "CONTEXT_INCOMPLETE"
+                ],
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Bundle Hash By Tick",
+      "type": "array"
+    },
+    "config_hash_without_binding": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Config Hash Without Binding",
+      "type": "string"
+    },
+    "fingerprint": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "metric_config_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Metric Config Hash",
+      "type": "string"
+    },
+    "planned_stability_tick": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "const": "DISABLED",
+          "type": "string"
+        }
+      ],
+      "title": "Planned Stability Tick"
+    },
+    "status": {
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "INVALID"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "target_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Target Hash",
+      "type": "string"
+    },
+    "violations": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Violations",
+      "type": "array"
+    },
+    "weight_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Weight Set Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "config_hash_without_binding",
+    "actual_state_hash_by_tick",
+    "bundle_hash_by_tick",
+    "target_hash",
+    "metric_config_hash",
+    "weight_set_hash",
+    "planned_stability_tick",
+    "status",
+    "fingerprint"
+  ],
+  "title": "ConditionManifest",
+  "type": "object"
+}

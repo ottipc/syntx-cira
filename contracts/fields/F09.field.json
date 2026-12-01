@@ -7,7 +7,12 @@
   "carriers": [],
   "relations": [],
   "writes": [
-    "experiment_config"
+    "condition_manifest",
+    "experiment_config",
+    "realization_attestation",
+    "series_cell_event",
+    "series_comparison_report",
+    "series_definition"
   ],
   "reads": [
     "call_record",
@@ -18,18 +23,25 @@
     "execution_binding",
     "governance_definition",
     "live_sweep_record",
+    "measurement_eligibility",
+    "metric_coverage_record",
     "model_config",
     "observation_config",
     "parameter_set",
     "provider_config",
     "run_approval",
     "scenario_definition",
+    "stability_evidence",
+    "sweep_run",
     "target_definition",
     "topology_definition",
     "weight_set"
   ],
   "ports": [
-    "ConfigService"
+    "ConfigService",
+    "SeriesService",
+    "EvidenceService",
+    "ComparisonService"
   ],
   "stages": [],
   "invariants": [

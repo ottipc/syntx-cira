@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "Axis": {
+      "enum": [
+        "MODEL",
+        "PROFILE",
+        "THETA",
+        "REPLICATE"
+      ],
+      "title": "Axis",
+      "type": "string"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "VersionedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "title": "VersionedId",
+      "type": "object"
+    }
+  },
+  "$id": "cira.series_definition/1.0.0",
+  "additionalProperties": false,
+  "description": "Type series_definition (writer F09, key `series:<id>:r<rev>`). Values: MODEL/PROFILE bindings, THETA\nOBSERVATION_CONFIG definition revisions, REPLICATE indices 0…replicates−1.",
+  "properties": {
+    "axes": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/Axis"
+          },
+          {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ContentRef"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Axes",
+      "type": "array"
+    },
+    "base": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "id": {
+      "$ref": "#/$defs/VersionedId"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "replicates": {
+      "default": 1,
+      "maximum": 64,
+      "minimum": 1,
+      "title": "Replicates",
+      "type": "integer"
+    },
+    "schedule": {
+      "default": "SEQUENTIAL",
+      "enum": [
+        "SEQUENTIAL",
+        "PARALLEL"
+      ],
+      "title": "Schedule",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "base",
+    "axes"
+  ],
+  "title": "SeriesDefinition",
+  "type": "object"
+}

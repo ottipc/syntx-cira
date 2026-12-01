@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "EligibilityStatus": {
+      "enum": [
+        "ELIGIBLE",
+        "LEGACY_ARITHMETIC_RESULT",
+        "UNDEFINED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "EligibilityStatus",
+      "type": "string"
+    },
+    "MetricKey": {
+      "additionalProperties": false,
+      "description": "Identity of one metric series across experiments (10.6). Two points are comparable only under equal keys.",
+      "properties": {
+        "aggregation": {
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "hypothesis_policy": {
+          "title": "Hypothesis Policy",
+          "type": "string"
+        },
+        "metric_id": {
+          "title": "Metric Id",
+          "type": "string"
+        },
+        "planned_ticks": {
+          "title": "Planned Ticks",
+          "type": "string"
+        },
+        "relation": {
+          "title": "Relation",
+          "type": "string"
+        },
+        "selection_rule": {
+          "title": "Selection Rule",
+          "type": "string"
+        },
+        "series_key": {
+          "title": "Series Key",
+          "type": "string"
+        },
+        "subset": {
+          "title": "Subset",
+          "type": "string"
+        },
+        "weight_set_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight Set Hash"
+        }
+      },
+      "required": [
+        "metric_id",
+        "relation",
+        "subset",
+        "series_key",
+        "aggregation",
+        "planned_ticks",
+        "hypothesis_policy",
+        "selection_rule"
+      ],
+      "title": "MetricKey",
+      "type": "object"
+    },
+    "MetricPoint": {
+      "additionalProperties": false,
+      "description": "State of one metric key in one experiment. ZERO_DENOMINATOR and INPUT_MISSING are distinct and never 0.",
+      "properties": {
+        "denominator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "eligibility": {
+          "$ref": "#/$defs/EligibilityStatus"
+        },
+        "metric_key": {
+          "$ref": "#/$defs/MetricKey"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "enum": [
+            "EVALUATED",
+            "ZERO_DENOMINATOR",
+            "INPUT_MISSING",
+            "ABSENT"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rational"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "metric_key",
+        "state",
+        "eligibility"
+      ],
+      "title": "MetricPoint",
+      "type": "object"
+    },
+    "Rational": {
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "minimum": 1,
+          "title": "D",
+          "type": "integer"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n",
+        "d"
+      ],
+      "title": "Rational",
+      "type": "object"
+    }
+  },
+  "$id": "cira.metric_coverage_record/1.0.0",
+  "additionalProperties": false,
+  "description": "Type metric_coverage_record (writer F06): state per metric key; the weighted reference mass split C + E + U per\ntick-free key (covered = observed ∩ determined, determined only, undetermined) where the report carries the\nattribute membership, else null.",
+  "properties": {
+    "evaluation": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/MetricPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    },
+    "reference_mass": {
+      "anyOf": [
+        {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/MetricKey"
+              },
+              {
+                "$ref": "#/$defs/Rational"
+              },
+              {
+                "$ref": "#/$defs/Rational"
+              },
+              {
+                "$ref": "#/$defs/Rational"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reference Mass"
+    }
+  },
+  "required": [
+    "evaluation",
+    "points"
+  ],
+  "title": "MetricCoverageRecord",
+  "type": "object"
+}

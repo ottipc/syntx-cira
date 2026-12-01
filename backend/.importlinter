@@ -42,7 +42,21 @@ forbidden_modules =
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:03-contracts-events]
+[importlinter:contract:03-contracts-eligibility]
+name = app.contracts.eligibility must not import app.contracts.ai, app.contracts.data, app.contracts.execution, app.contracts.experiment, app.contracts.f03, app.contracts.f04_record, app.contracts.f07, app.contracts.registry
+type = forbidden
+source_modules = app.contracts.eligibility
+forbidden_modules =
+    app.contracts.ai
+    app.contracts.data
+    app.contracts.execution
+    app.contracts.experiment
+    app.contracts.f03
+    app.contracts.f04_record
+    app.contracts.f07
+    app.contracts.registry
+
+[importlinter:contract:04-contracts-events]
 name = app.contracts.events must not import app.contracts.f03, app.contracts.f04_record, app.contracts.f06, app.contracts.f07
 type = forbidden
 source_modules = app.contracts.events
@@ -52,7 +66,7 @@ forbidden_modules =
     app.contracts.f06
     app.contracts.f07
 
-[importlinter:contract:04-contracts-execution]
+[importlinter:contract:05-contracts-execution]
 name = app.contracts.execution must not import app.contracts.f03, app.contracts.f04_record, app.contracts.f06, app.contracts.f07
 type = forbidden
 source_modules = app.contracts.execution
@@ -62,19 +76,18 @@ forbidden_modules =
     app.contracts.f06
     app.contracts.f07
 
-[importlinter:contract:05-contracts-experiment]
-name = app.contracts.experiment must not import app.contracts.ai, app.contracts.data, app.contracts.execution, app.contracts.f05_live, app.contracts.f07, app.contracts.registry
+[importlinter:contract:06-contracts-experiment]
+name = app.contracts.experiment must not import app.contracts.ai, app.contracts.data, app.contracts.execution, app.contracts.f07, app.contracts.registry
 type = forbidden
 source_modules = app.contracts.experiment
 forbidden_modules =
     app.contracts.ai
     app.contracts.data
     app.contracts.execution
-    app.contracts.f05_live
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:06-contracts-f01]
+[importlinter:contract:07-contracts-f01]
 name = app.contracts.f01 must not import app.contracts.experiments, app.contracts.f02, app.contracts.f03, app.contracts.f04_public, app.contracts.f04_record, app.contracts.f05, app.contracts.f06, app.contracts.f07, app.contracts.registry
 type = forbidden
 source_modules = app.contracts.f01
@@ -89,7 +102,7 @@ forbidden_modules =
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:07-contracts-f02]
+[importlinter:contract:08-contracts-f02]
 name = app.contracts.f02 must not import app.contracts.experiments, app.contracts.f03, app.contracts.f04_public, app.contracts.f04_record, app.contracts.f05, app.contracts.f06, app.contracts.f07, app.contracts.registry
 type = forbidden
 source_modules = app.contracts.f02
@@ -103,7 +116,7 @@ forbidden_modules =
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:08-contracts-f03]
+[importlinter:contract:09-contracts-f03]
 name = app.contracts.f03 must not import app.contracts.f04_record, app.contracts.f05, app.contracts.f06, app.contracts.f07
 type = forbidden
 source_modules = app.contracts.f03
@@ -113,7 +126,7 @@ forbidden_modules =
     app.contracts.f06
     app.contracts.f07
 
-[importlinter:contract:09-contracts-f04_public]
+[importlinter:contract:10-contracts-f04_public]
 name = app.contracts.f04_public must not import app.contracts.f03, app.contracts.f04_record, app.contracts.f05
 type = forbidden
 source_modules = app.contracts.f04_public
@@ -122,7 +135,7 @@ forbidden_modules =
     app.contracts.f04_record
     app.contracts.f05
 
-[importlinter:contract:10-contracts-f04_record]
+[importlinter:contract:11-contracts-f04_record]
 name = app.contracts.f04_record must not import app.contracts.f05, app.contracts.f06, app.contracts.f07, app.contracts.registry
 type = forbidden
 source_modules = app.contracts.f04_record
@@ -132,7 +145,7 @@ forbidden_modules =
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:11-contracts-f05]
+[importlinter:contract:12-contracts-f05]
 name = app.contracts.f05 must not import app.contracts.f03, app.contracts.f04_record, app.contracts.f06, app.contracts.f07
 type = forbidden
 source_modules = app.contracts.f05
@@ -142,7 +155,7 @@ forbidden_modules =
     app.contracts.f06
     app.contracts.f07
 
-[importlinter:contract:12-contracts-f05_live]
+[importlinter:contract:13-contracts-f05_live]
 name = app.contracts.f05_live must not import app.contracts.ai, app.contracts.execution, app.contracts.f03, app.contracts.f04_record, app.contracts.f06, app.contracts.f07, app.contracts.registry
 type = forbidden
 source_modules = app.contracts.f05_live
@@ -155,7 +168,7 @@ forbidden_modules =
     app.contracts.f07
     app.contracts.registry
 
-[importlinter:contract:13-core]
+[importlinter:contract:14-core]
 name = app.core must not import app.api, app.contracts, app.emulator, app.experiments, app.governance, app.metrics, app.observation, app.store, app.syntx_adapter, app.topology
 type = forbidden
 source_modules = app.core
@@ -171,7 +184,7 @@ forbidden_modules =
     app.syntx_adapter
     app.topology
 
-[importlinter:contract:14-data]
+[importlinter:contract:15-data]
 name = app.data must not import app.api, app.execution, app.experiments, app.identity, app.study, app.syntx_adapter
 type = forbidden
 source_modules = app.data
@@ -183,7 +196,7 @@ forbidden_modules =
     app.study
     app.syntx_adapter
 
-[importlinter:contract:15-emulator]
+[importlinter:contract:16-emulator]
 name = app.emulator must not import app.api, app.contracts.f04_public, app.contracts.f04_record, app.contracts.f05, app.data, app.execution, app.experiments, app.metrics, app.observation, app.store, app.study, app.syntx_adapter
 type = forbidden
 source_modules = app.emulator
@@ -201,7 +214,7 @@ forbidden_modules =
     app.study
     app.syntx_adapter
 
-[importlinter:contract:16-execution]
+[importlinter:contract:17-execution]
 name = app.execution must not import app.api, app.data, app.emulator, app.experiments, app.governance, app.metrics, app.observation, app.study, app.syntx_adapter, app.topology
 type = forbidden
 source_modules = app.execution
@@ -217,7 +230,7 @@ forbidden_modules =
     app.syntx_adapter
     app.topology
 
-[importlinter:contract:17-governance]
+[importlinter:contract:18-governance]
 name = app.governance must not import app.emulator, app.metrics, app.observation, app.syntx_adapter
 type = forbidden
 source_modules = app.governance
@@ -227,7 +240,7 @@ forbidden_modules =
     app.observation
     app.syntx_adapter
 
-[importlinter:contract:18-identity]
+[importlinter:contract:19-identity]
 name = app.identity must not import app.data, app.emulator, app.execution, app.experiments, app.governance, app.metrics, app.observation, app.study, app.syntx_adapter, app.topology
 type = forbidden
 source_modules = app.identity
@@ -243,7 +256,7 @@ forbidden_modules =
     app.syntx_adapter
     app.topology
 
-[importlinter:contract:19-metrics]
+[importlinter:contract:20-metrics]
 name = app.metrics must not import app.api, app.data, app.emulator, app.execution, app.experiments, app.observation, app.study, app.syntx_adapter
 type = forbidden
 source_modules = app.metrics
@@ -257,7 +270,7 @@ forbidden_modules =
     app.study
     app.syntx_adapter
 
-[importlinter:contract:20-observation]
+[importlinter:contract:21-observation]
 name = app.observation must not import app.api, app.contracts.f05, app.data, app.emulator, app.execution, app.experiments, app.metrics, app.store, app.study, app.syntx_adapter
 type = forbidden
 source_modules = app.observation
@@ -273,7 +286,7 @@ forbidden_modules =
     app.study
     app.syntx_adapter
 
-[importlinter:contract:21-plugins]
+[importlinter:contract:22-plugins]
 name = app.plugins must not import app.api, app.data, app.emulator, app.execution, app.experiments, app.identity, app.metrics, app.observation, app.store, app.study, app.syntx_adapter
 type = forbidden
 source_modules = app.plugins
@@ -290,7 +303,7 @@ forbidden_modules =
     app.study
     app.syntx_adapter
 
-[importlinter:contract:22-store]
+[importlinter:contract:23-store]
 name = app.store must not import app.api, app.emulator, app.experiments, app.governance, app.metrics, app.observation, app.syntx_adapter, app.topology
 type = forbidden
 source_modules = app.store
@@ -304,7 +317,7 @@ forbidden_modules =
     app.syntx_adapter
     app.topology
 
-[importlinter:contract:23-strategies]
+[importlinter:contract:24-strategies]
 name = app.strategies must not import app.api, app.emulator, app.experiments, app.governance, app.metrics, app.observation, app.store, app.syntx_adapter, app.topology
 type = forbidden
 source_modules = app.strategies
@@ -319,7 +332,7 @@ forbidden_modules =
     app.syntx_adapter
     app.topology
 
-[importlinter:contract:24-study]
+[importlinter:contract:25-study]
 name = app.study must not import app.api, app.execution, app.syntx_adapter
 type = forbidden
 source_modules = app.study
@@ -328,7 +341,7 @@ forbidden_modules =
     app.execution
     app.syntx_adapter
 
-[importlinter:contract:25-syntx_adapter]
+[importlinter:contract:26-syntx_adapter]
 name = app.syntx_adapter must not import app.api, app.contracts.ai, app.contracts.execution, app.contracts.experiments, app.contracts.f03, app.contracts.f04_record, app.contracts.f06, app.contracts.f07, app.contracts.registry, app.contracts.registry_s1, app.data, app.emulator, app.execution, app.experiments, app.identity, app.metrics, app.observation, app.plugins, app.store, app.study
 type = forbidden
 source_modules = app.syntx_adapter
@@ -354,7 +367,7 @@ forbidden_modules =
     app.store
     app.study
 
-[importlinter:contract:26-topology]
+[importlinter:contract:27-topology]
 name = app.topology must not import app.emulator, app.governance, app.metrics, app.observation, app.syntx_adapter
 type = forbidden
 source_modules = app.topology

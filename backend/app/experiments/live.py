@@ -1,5 +1,6 @@
-"""LIVE composition root (S₁.1 v1.1 07.7, 08.1, 10.1): wires F05 (LiveAdapter), F08 (execution, approvals),
-F09 (configuration) and F10 (dataset use view) without letting any of them import the others.
+"""S₁ run composition root (S₁.1 v1.1 07.7, 08.1, 10): wires F05 (LiveAdapter), F06 (companion artifacts), F08
+(execution, approvals), F09 (configuration, series, evidence, comparison) and F10 (dataset use view) without letting
+any of them import the others.
 
 `StorePort` is the LivePort: it writes provider_request / live_sweep_record with F05's writer, hands the invocation to
 F08 and gives F05 back only T20 (evidence view, model content of a captured response). `LiveRuntime` builds LIVE
@@ -28,11 +29,14 @@ from ..data import DefinitionService
 from ..execution import AIConfigService, ApprovalService, ExecutionService, JobContext, JobOutcome, JobQueue
 from ..execution.service import RunContext
 from ..store import ArtifactStore, FieldWriter
-from ..study import ConfigService
+from ..contracts.s1_common import DatasetOrigin, VersionedId
+from ..execution.clock import now_iso
+from ..study import ComparisonService, ConfigService, EvidenceService, SeriesService
 from ..syntx_adapter.adapters.fixture import fixture_configs
 from ..syntx_adapter.adapters.live import LiveAdapter
 from . import catalog
 from .orchestrator import Orchestrator
+from .series_runtime import SeriesRuntime
 
 JOB_STATE = {SubjectStatus.COMPLETED: JobState.COMPLETED, SubjectStatus.PARTIAL: JobState.PARTIAL,
              SubjectStatus.FAILED: JobState.FAILED, SubjectStatus.BLOCKED: JobState.BLOCKED,
@@ -74,16 +78,21 @@ class StorePort:
         self._w.put("live_sweep_record", rec, f"lsr:{self._slot(rec.correlation)}", rec.correlation.tick)
 
 
-class LiveRuntime:
+class LiveRuntime(SeriesRuntime):
     def __init__(self, store: ArtifactStore, orch: Orchestrator, ai: AIConfigService, execution: ExecutionService,
                  approvals: ApprovalService, configs: ConfigService, definitions: DefinitionService,
-                 jobs: JobQueue) -> None:
+                 jobs: JobQueue, series: SeriesService | None = None, evidence: EvidenceService | None = None,
+                 comparison: ComparisonService | None = None) -> None:
         self.store, self.orch, self.ai, self.execution = store, orch, ai, execution
         self.approvals, self.configs, self.definitions, self.jobs = approvals, configs, definitions, jobs
+        self.series = series or SeriesService(store, configs, now_iso)
+        self.evidence = evidence or EvidenceService(store, configs)
+        self.comparison = comparison or ComparisonService(store, configs, self.series, self.evidence)
         self.cancel_events: dict[str, threading.Event] = {}
         self._lock = threading.Lock()
         orch.live_factory = self.adapter
         jobs.register("RUN", self._run_job)
+        jobs.register("SERIES_CELL", self._cell_job)
 
     # ---- metadata of a started experiment ----------------------------------------------------------------
     def meta(self, exp: str) -> dict[str, Any]:
@@ -104,17 +113,26 @@ class LiveRuntime:
         profile = self.ai._resolve(b.profile)
         assert isinstance(profile, EngineProfile)
         snap = m.get("snapshot")
+        theta = m.get("theta")
 
         def use_view() -> DatasetUseView:
+            """T36 for the run: the snapshot's view, with a Θ override folded in (origin and status, 10.2)."""
             if snap is None:
                 raise CiraError(ErrorCode.NOT_FOUND, "experiment has no dataset snapshot", field="F08")
-            return self.definitions.use_view(snap)
+            uv = self.definitions.use_view(snap)
+            if theta is None:
+                return uv
+            d = self.configs.theta_revision(VersionedId(**theta))
+            origin = DatasetOrigin.CUSTOMER if DatasetOrigin.CUSTOMER in (uv.origin, d.origin) else uv.origin
+            ok = uv.definition_status_ok and self.definitions.effective_status(d) == "FROZEN"
+            return DatasetUseView(snapshot_hash=uv.snapshot_hash, origin=origin, definition_status_ok=ok)
 
         run = RunContext(experiment_id=exp, approval_id=m.get("approval"), subject_hash=m.get("subject_hash", ""),
-                         plan_hash=m.get("config_hash", ""), binding_hash=bh, use_view=use_view,
+                         plan_hash=m.get("plan_hash") or m.get("config_hash", ""), binding_hash=bh, use_view=use_view,
                          cancel=self._event(exp))
         port = StorePort(self.store, exp, self.execution, self.ai, run, b.plugin_family)
-        base = CallCorrelation(experiment_id=exp, cell_id=None, direction=SweepDirection.FORWARD, tick=0, attempt=0)
+        base = CallCorrelation(experiment_id=exp, cell_id=m.get("cell_id"), direction=SweepDirection.FORWARD, tick=0,
+                               attempt=0)
         return LiveAdapter(self.ai.compiler_view(b), profile, base, port)
 
     # ---- start / run / cancel ---------------------------------------------------------------------------
@@ -157,6 +175,7 @@ class LiveRuntime:
             self.cancel_events[exp] = ctx.cancel_event  # the job's cancel signal is the run's (08.3: unsent calls)
         self.store.meta(exp, {"interrupted": False})
         self.orch.run(exp)
+        self.after_run(exp)
         st, counts = self.orch.status_s1(exp)
         if ctx.cancelled:
             st = SubjectStatus.PARTIAL if counts["terminal"] else SubjectStatus.CANCELLED

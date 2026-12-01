@@ -203,6 +203,17 @@
         }
       ],
       "title": "Sweep Ticks"
+    },
+    "theta_override": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

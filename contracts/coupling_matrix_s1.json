@@ -1,5 +1,5 @@
 {
-  "version": "s1-p3",
+  "version": "s1-p4",
   "description": "S₁ coupling matrix (v1.1 02, ADR-S1-02). Kept apart from contracts/coupling_matrix.json so that the S₀ field projection (/fields) and the GUI stay unchanged; capabilities() merges both.",
   "fields": [
     "F08",
@@ -339,6 +339,73 @@
         "F07"
       ]
     },
+    "series_definition": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "series_cell_event": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "condition_manifest": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F06"
+      ]
+    },
+    "realization_attestation": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "series_comparison_report": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
+    "measurement_eligibility": {
+      "W": [
+        "F06"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "stability_evidence": {
+      "W": [
+        "F06"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "metric_coverage_record": {
+      "W": [
+        "F06"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
     "topology_definition": {
       "R": [
         "F09",
@@ -379,6 +446,11 @@
       "R": [
         "F09",
         "F10"
+      ]
+    },
+    "sweep_run": {
+      "R": [
+        "F09"
       ]
     }
   },
@@ -527,9 +599,20 @@
         "app.contracts.f07",
         "app.contracts.execution",
         "app.contracts.ai",
-        "app.contracts.f05_live",
         "app.contracts.registry",
         "app.contracts.data"
+      ]
+    },
+    "app.contracts.eligibility": {
+      "forbidden": [
+        "app.contracts.f03",
+        "app.contracts.f04_record",
+        "app.contracts.f07",
+        "app.contracts.execution",
+        "app.contracts.ai",
+        "app.contracts.registry",
+        "app.contracts.data",
+        "app.contracts.experiment"
       ]
     }
   },

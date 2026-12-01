@@ -90,3 +90,20 @@ Marker: `@pytest.mark.s1t("S1T-…")`. Phase = phase that introduced the test.
 | S1T-EXEC-09 | P3 | context check before every send (no bound, window exceeded, output bound unknown, no local tokenizer) |
 | S1T-EXEC-10 | P3 | rate limiting per (endpoint, credential): token buckets, wait bound, RATE_LIMITED before send |
 | S1T-SEC-01 | P3 | LIVE path: secret only in the vault; raw responses without authorization headers |
+| S1T-EXP-01 | P4 | configurations, series and starts only from CLOSED snapshots of FROZEN definitions |
+| S1T-EXP-02 | P4 | groups per axis and fixed other coordinates; every cell in one group per axis; ≤ 8 cells per group |
+| S1T-EXP-03 | P4 | axis rules (MODEL, PROFILE, THETA, REPLICATE), LIVE base, Θ override checks, axis claims readable |
+| S1T-EXP-04 | P4 | cell plan hash deterministic, new revision ⇒ new plan, cell keys from coordinates |
+| S1T-EXP-05 | P4 | one approval per plan, new revision needs a new approval, limits shared across the series, cell events, cell id on calls |
+| S1T-EXP-06 | P4 | preflight: groups, identity bound, target validity per Θ, structural eligibility, estimate (calls, tokens), not persisted |
+| S1T-CMP-01 | P4 | incomplete or missing manifests ⇒ UNVERIFIED |
+| S1T-CMP-02 | P4 | MATCH / MISMATCH from fixed paths and realisation; difference = right − left only for EVALUABLE |
+| S1T-CMP-03 | P4 | identity SUFFICIENT / REPORTED_ONLY / MISMATCH / UNKNOWN; ALIAS ⇒ DESCRIPTIVE_ONLY |
+| S1T-CMP-04 | P4 | ZERO_DENOMINATOR ≠ INPUT_MISSING, never 0; ABSENT; only ELIGIBLE points contrast |
+| S1T-CMP-05 | P4 | no transitivity: every pair judged on its own; no rank, no overall index |
+| S1T-STAT-01 | P4 | exact mean and sample variance |
+| S1T-STAT-02 | P4 | status per statistic (no evaluable replicates, insufficient replicates) |
+| S1T-STAT-03 | P4 | failed replicates counted, never imputed |
+| S1T-M10-01 | P4 | M10 eligibility per adapter (FIXTURE, IMPORT, LIVE) with stability evidence |
+| S1T-M10-02 | P4 | LEGACY_ARITHMETIC_RESULT keeps m10's value; UNDEFINED; NOT_APPLICABLE; coverage mass |
+| S1T-TIME-01 | P4 | time domains in schemas, no wall clock in scientific artifacts, hashes and fingerprints free of time |
