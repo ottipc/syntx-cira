@@ -1,8 +1,10 @@
 """Provider family `fake` (S₁.1 v1.1 06.2): deterministic stand-in for CI and tests. No network, ever — its transport
 runs in-process and simulates every wire outcome the call protocol distinguishes (v1.1 13.5).
 
-Recording and replay by request hash: every generated answer is recorded under (recording set, request hash);
-the behaviour `replay` answers only from recordings (in memory, optionally a directory `CIRA_FAKE_RECORDINGS`).
+Recording and replay: every generated answer is recorded under (recording set, recording key); the behaviour
+`replay` answers only from recordings (in memory, optionally a directory `CIRA_FAKE_RECORDINGS`). The recording key
+covers model id and messages but not the provider family or sampling parameters, so a run captured from a real
+provider (exported with `export_recordings`) replays offline under `fake` with the same model id (P5, S1T-LIVE-01).
 `echo_valid` answers with a contract-valid direction document built only from the engine input it received
 (observed values as SOURCE_OBSERVATION, everything else UNDETERMINED) — it computes nothing about the system.
 """
@@ -45,6 +47,20 @@ class ModelSettings(FormModel):
 class Parameters(FormModel):
     seed: Annotated[int | None, Field(ge=0, json_schema_extra=ui(1, "number"))] = None
     max_tokens: Annotated[int | None, Field(ge=1, json_schema_extra=ui(2, "number"))] = None
+
+
+def recording_key(request: ModelRequest) -> str:
+    """Model id + messages; neither family nor parameters (replay ignores sampling, it returns the captured text)."""
+    return domain_hash("recording", "1", {"model_id": request.model_id,
+                                          "messages": [m.model_dump(mode="json") for m in request.messages]})
+
+
+def write_recording(directory: Path, rset: str, key: str, text: str, source: dict[str, Any] | None = None) -> Path:
+    p = directory / rset / f"{key.split(':')[-1]}.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"request_hash": key, "text": text, "source": source or {}}, ensure_ascii=False),
+                 encoding="utf-8")
+    return p
 
 
 def _tokens(n_bytes: int) -> int:
@@ -219,7 +235,7 @@ class Fake:
         ms = ModelSettings.model_validate_json(json.dumps(model.settings))
         wire = chat_wire("fake://in-process/chat", request,
                          {"x-fake-behaviour": ms.behaviour, "x-fake-recording-set": s.recording_set})
-        rh = domain_hash("model_request", "1", request.model_dump(mode="json"))
+        rh = recording_key(request)
         with self._lock:
             self._body_to_hash[sha256_hex(wire.body)] = rh
         return wire
@@ -231,8 +247,24 @@ class Fake:
         """The fake's declared tokenizer: one token per started 4 bytes of message content."""
         return _tokens(sum(len(m.content.encode("utf-8")) for m in request.messages))
 
-    def attests_pinned(self, model: ModelConfig, reported_model_id: str) -> bool:
+    def attests_pinned(self, provider: ProviderConfig, model: ModelConfig, reported_model_id: str) -> bool:
         return reported_model_id == model.model_id
+
+    def output_bound(self, model: ModelConfig, params: ParameterSet) -> int | None:
+        mt = params.values.get("max_tokens")
+        if isinstance(mt, int) and not isinstance(mt, bool):
+            return mt
+        return model.max_output_tokens if isinstance(model.max_output_tokens, int) else None
+
+    def presets(self) -> tuple[dict[str, Any], ...]:
+        return ({"preset_id": "fake_echo", "label": "Test provider (echo, no network)",
+                 "provider": {"label": "fake", "family_id": self.family_id, "endpoint": "http://fake.local",
+                              "endpoint_class": "SELF_HOSTED", "auth_scheme": "NONE", "settings": {}},
+                 "egress_host": None,
+                 "model": {"label": "fake echo", "model_id": "fake-model-1", "pinning": "PINNED",
+                           "context_window_tokens": 200000, "max_output_tokens": 4000,
+                           "context_bound": "LOCAL_TOKENIZER", "settings": {"behaviour": "echo_valid"}},
+                 "parameters": {"seed": 1}},)
 
     def transport(self) -> Transport | None:
         return FakeTransport(self)
@@ -255,10 +287,8 @@ class Fake:
     def record(self, rset: str, request_hash: str, text: str) -> None:
         with self._lock:
             self._recordings[(rset, request_hash)] = text
-        p = self._path(rset, request_hash)
-        if p is not None:
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps({"request_hash": request_hash, "text": text}), encoding="utf-8")
+        if self._dir is not None:
+            write_recording(self._dir, rset, request_hash, text)
 
     def recorded(self, rset: str, request_hash: str) -> str | None:
         with self._lock:

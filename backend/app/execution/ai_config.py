@@ -16,7 +16,7 @@ from ..contracts.ai import (BindingInput, CredentialRef, CredentialStatus, Execu
                             ModelConfig, ModelConfigInput, ParameterSet, ParameterSetInput, ProbeResult,
                             ProviderConfig, ProviderConfigInput, ReadinessLevel, ReadinessReport)
 from ..contracts.common import FieldId, load
-from ..contracts.f05_live import CompilerBindingView, EngineProfile, EngineProfileInput
+from ..contracts.f05_live import CompilerBindingView, EngineProfile, EngineProfileInput, MessagePart, ModelRequest
 from ..contracts.registry_s1 import schema_version_of
 from ..contracts.s1_common import ContentRef, VersionedId, scientific
 from ..core.canon_s1 import domain_hash
@@ -315,11 +315,17 @@ class AIConfigService:
         else:
             r4: list[str] = []
             state = LevelState.READY
+            probe = ModelRequest(family_id=b.plugin_family, model_id=mdl.model_id, parameters={},
+                                 messages=(MessagePart(role="system", kind="INSTRUCTION", content="x"),))
             if mdl.context_bound == "NONE":
                 state, r4 = LevelState.UNKNOWN, ["CONTEXT_UNVERIFIED: model declares no context bound"]
+            elif plugin is not None and plugin.count_tokens_locally(probe, mdl) is None:
+                state, r4 = LevelState.UNKNOWN, ["CONTEXT_UNVERIFIED: no local token count for this model"]
+            elif plugin is not None and plugin.output_bound(mdl, par) is None:
+                state, r4 = LevelState.UNKNOWN, ["CONTEXT_UNVERIFIED: output bound unknown"]
             if b.plugin_family != "fake" and not allowed(prov.endpoint, self.egress):
-                state = LevelState.NOT_READY
-                r4.append("endpoint host not in CIRA_EGRESS_ALLOWLIST")
+                state = LevelState.NOT_READY  # the hard refusal is named first
+                r4.insert(0, "endpoint host not in CIRA_EGRESS_ALLOWLIST")
             levels.append(ReadinessLevel(level="R4", state=state, reasons=tuple(r4)))
         return ReadinessReport(binding_hash=b.binding_hash, levels=tuple(levels))
 

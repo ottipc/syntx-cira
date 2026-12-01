@@ -1,0 +1,18 @@
+# ADR-S1-07 — P5 implementation precisions (real provider: OpenAI)
+
+Status: ACCEPTED
+Date: 2026-12-02
+
+| # | v1.1 says | Implemented | Reason |
+|---|---|---|---|
+| 1 | first real provider after T-3 | OB decision 2026-12-02: OpenAI, endpoint `https://api.openai.com/v1`, egress allowlist `api.openai.com`, API key in the credential vault, synthetic test data | T-3 resolved for this host |
+| 2 | provider families are registrations; new families = new module | OpenAI is **configuration** of the existing family `openai_compatible`; plugins now offer **presets** (form data, every value editable, shown in `GET /s1/ai/plugins`): `openai`, `self_hosted`, `fake_echo`. Further providers of the family need no code | the generic plugin architecture stays the only path |
+| 3 | context check needs DECLARED_BY_PROVIDER or LOCAL_TOKENIZER; ⌈Bytes/2⌉ is no bound | new tokenizer setting `byte_level_bpe_bound`: tokens ≤ UTF-8 bytes of every message + 4 per message + 3 — a strict upper bound for byte-level BPE tokenizers (every token covers at least one byte), no estimate. `none` stays ⇒ CONTEXT_UNVERIFIED | a checkable bound without a tokenizer dependency or a download at runtime |
+| 4 | output limit of a call | plugin method `output_bound(model, params)`: each family names its own limit parameter (`max_tokens` or `max_completion_tokens` for `openai_compatible`), falling back to the model maximum; execution and estimate use it | parameter names are family knowledge |
+| 5 | PINNED_ATTESTED only if the plugin contract binds the reported string to the revision | `openai_compatible` setting `attests_dated_snapshots` (default **off**, owner decision): only when on, a PINNED model whose reported id equals the requested dated id counts as PINNED_ATTESTED; otherwise CLAIM_REPORTED. `attests_pinned` now receives the provider configuration | the plugin cannot know a provider's contract; the owner declares it |
+| 6 | wire format | `response_format` is sent in the provider's object form (`{"type": "json_object"}`); only set parameters are sent; authorization headers are still added by F08 alone | OpenAI interface |
+| 7 | readiness R4 | R4 = UNKNOWN when the model has no local token count or no output bound; an egress refusal is named first | readiness mirrors the send guards |
+| 8 | S1T-LIVE-01 recording/replay with fake | the fake's recording key covers model id and messages, not family and sampling parameters; `LiveRuntime.export_recordings` writes captured model content (never headers or keys) as fake recordings — a real-provider run replays offline with the same model id and reproduces the reconstructions exactly; an unrecorded request is a provider error, never an invented answer | deterministic offline replay of real runs (SR-07) |
+| 9 | S1T-LIVE-02 real provider, manual, outside CI | CI covers the `openai_compatible` path over the real HTTP transport against an OpenAI-shaped stub on 127.0.0.1; the run against api.openai.com is a test that only runs with `CIRA_LIVE_OPENAI=1` and `OPENAI_API_KEY`, plus the tool `tools/cira_live.py` for the first run on OB's machine | no network and no secret in `make verify` |
+| 10 | first run | `tools/cira_live.py openai`: local CIRA_DATA only (refuses `/data`), egress allowlist set for its own process to exactly the endpoint host, key via getpass or `OPENAI_API_KEY` straight into the vault, metadata probe, synthetic snapshot, one tick (2 calls), approval with tight limits revoked after the run, optional recording export | nothing touches the production system |
+| 11 | plugin version | `openai_compatible` 1.1.0 (new settings and parameters); bindings of 1.0.0 stay R0 READY (same major) | additive |

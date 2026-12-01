@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import threading
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
@@ -28,7 +29,8 @@ from ..core.errors import CiraError, ErrorCode
 from ..data import DefinitionService
 from ..execution import AIConfigService, ApprovalService, ExecutionService, JobContext, JobOutcome, JobQueue
 from ..execution.service import RunContext
-from ..store import ArtifactStore, FieldWriter
+from ..plugins.providers.fake import recording_key, write_recording
+from ..store import ArtifactStore, FieldReader, FieldWriter
 from ..contracts.s1_common import DatasetOrigin, VersionedId
 from ..execution.clock import now_iso
 from ..study import ComparisonService, ConfigService, EvidenceService, SeriesService
@@ -212,6 +214,26 @@ class LiveRuntime(SeriesRuntime):
                 self.store.meta(evs[0].task.subject, {"interrupted": True})
                 out.append(evs[0].task.subject)
         return out
+
+    def export_recordings(self, exp: str, directory: Path, recording_set: str) -> int:
+        """Captured responses of an experiment as `fake` recordings (S1T-LIVE-01): a real-provider run replays offline
+        and deterministically under the same model id. Only model content leaves the store; never headers or keys."""
+        n = 0
+        r8 = FieldReader(self.store, FieldId.F08, exp)
+        for evs in self.execution.calls.calls(exp).values():
+            last = evs[-1]
+            if last.state.value != "RESPONSE_CAPTURED" or last.raw_ref is None:
+                continue
+            req = r8.get(last.request_ref.locator, "provider_request")
+            assert isinstance(req, ProviderRequestRecord)
+            fam = self.ai.binding(last.binding_hash).plugin_family
+            text = self.execution.response_text(last.raw_ref, fam)
+            write_recording(directory, recording_set, recording_key(req.model_request), text,
+                            {"family": fam, "model_id": req.model_request.model_id,
+                             "reported_model_id": last.model_evidence.reported_model_id if last.model_evidence
+                             else None})
+            n += 1
+        return n
 
     def rerun(self, exp: str) -> str:
         """Re-execute the open slots of an experiment after a reconciliation (captured responses are reused)."""

@@ -1,0 +1,388 @@
+"""S₁.1 P5 — real provider path (v1.1 18.2 P5; tests S1T-LIVE-01…03).
+
+CI never leaves the machine: the `openai_compatible` plugin is exercised over the real HTTP transport against an
+OpenAI-shaped stub on 127.0.0.1 (egress allowlist "127.0.0.1"). The run against api.openai.com is S1T-LIVE-02 and
+runs only when explicitly enabled (`CIRA_LIVE_OPENAI=1` and `OPENAI_API_KEY`), never in `make verify`.
+"""
+
+from __future__ import annotations
+
+import http.server
+import json
+import os
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.main import create_app
+from app.contracts.ai import ModelConfig
+from app.contracts.f05_live import MessagePart, ModelRequest
+from app.execution.egress import allowed
+from app.execution.vault import Vault
+from app.identity import owner_token
+from app.plugins.providers.fake import echo_document
+from app.plugins.providers.openai_compatible import OpenAICompatible
+
+from .test_p2_data_config import Api
+from .test_p3_live_execution import calls, entries, payload, snapshot, state, sweeps
+from .test_p4_experiments import approve_series, series
+
+S1 = pytest.mark.s1t
+SECRET = "sk-p5-stub-never-stored-0a1b2c"
+PROFILE = {"purpose": "P5", "forward_instructions": "Mandate: reconstruct the observed system from the engine input.",
+           "inverse_instructions": "Mandate: assess the target from the engine input."}
+
+
+class Stub(http.server.BaseHTTPRequestHandler):
+    """OpenAI-shaped chat-completions server. Answers with a contract-valid echo document of the engine input."""
+
+    seen: list[dict[str, Any]] = []
+    rate_limit_first: set[str] = set()
+    report_suffix = ""
+
+    def log_message(self, *a: Any) -> None:
+        pass
+
+    def _json(self, status: int, body: Any, headers: dict[str, str] | None = None) -> None:
+        raw = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path == "/v1/models":
+            self._json(200, {"data": [{"id": "gpt-4o-mini-2024-07-18"}, {"id": "gpt-4o-mini"}]})
+        else:
+            self._json(404, {"error": {"message": "not found"}})
+
+    def do_POST(self) -> None:  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        Stub.seen.append({"path": self.path, "auth": self.headers.get("Authorization"), "body": body})
+        if self.path != "/v1/chat/completions":
+            self._json(404, {"error": {"message": "wrong path"}})
+            return
+        eip = json.loads(next(m["content"] for m in body["messages"] if m["role"] == "user"))
+        key = json.dumps([eip["direction"], eip["up_to_tick"]])
+        if key in Stub.rate_limit_first:
+            Stub.rate_limit_first.discard(key)
+            self._json(429, {"error": {"code": "rate_limit_exceeded"}}, {"Retry-After": "0"})
+            return
+        text = json.dumps(echo_document(eip))
+        self._json(200, {"id": "chatcmpl-stub", "object": "chat.completion", "model": body["model"] + Stub.report_suffix,
+                         "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
+                                      "finish_reason": "stop"}],
+                         "usage": {"prompt_tokens": 1000, "completion_tokens": len(text) // 4}})
+
+
+@pytest.fixture
+def stub() -> Iterator[str]:
+    Stub.seen, Stub.rate_limit_first, Stub.report_suffix = [], set(), ""
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}/v1"
+    srv.shutdown()
+
+
+def make_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allow: str = "127.0.0.1", name: str = "data") -> Api:
+    key = tmp_path / "vault.key"
+    if not key.exists():
+        key.write_text(Vault.new_key_b64())
+    monkeypatch.setenv("CIRA_VAULT_KEY_FILE", str(key))
+    monkeypatch.setenv("CIRA_EGRESS_ALLOWLIST", allow)
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    data = tmp_path / name
+    token = owner_token.create_or_rotate(data)
+    return Api(TestClient(create_app(data, background=False)), token, data)
+
+
+@pytest.fixture
+def api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Api:
+    return make_api(tmp_path, monkeypatch)
+
+
+def preset(api: Api, pid: str = "openai") -> dict[str, Any]:
+    fams = {p["family_id"]: p for p in api.get("/s1/ai/plugins").json()}
+    return next(x for x in fams["openai_compatible"]["presets"] if x["preset_id"] == pid)  # type: ignore[no-any-return]
+
+
+def openai_binding(api: Api, endpoint: str, model_id: str = "gpt-4o-mini-2024-07-18", pinning: str = "PINNED",
+                   attests: bool = False, window: int = 128000, tokenizer: str = "byte_level_bpe_bound",
+                   provider: dict[str, Any] | None = None, profile: dict[str, Any] | None = None) -> dict[str, Any]:
+    pr = preset(api)
+    if provider is None:
+        body = {**pr["provider"], "endpoint": endpoint, "endpoint_class": "SELF_HOSTED",
+                "settings": {**pr["provider"]["settings"], "attests_dated_snapshots": attests}}
+        provider = api.ok("/s1/ai/providers", body)
+    m = api.ok("/s1/ai/models", {**pr["model"], "provider": provider["id"], "model_id": model_id, "pinning": pinning,
+                                 "context_window_tokens": window, "settings": {"tokenizer": tokenizer}})
+    ps = api.ok("/s1/ai/parameter-sets", {"label": "P", "family_id": "openai_compatible", "values": pr["parameters"]})
+    prof = profile or api.ok("/s1/ai/profiles", PROFILE)
+    creds = [c for c in api.get("/s1/ai/credentials").json() if c["versions"][-1]["provider"] == provider["id"]["id"]]
+    cred = creds[0]["id"] if creds else api.ok("/s1/ai/credentials", {"provider": provider["id"]["id"], "alias": "main",
+                                                                       "secret": SECRET})["id"]
+    b = api.ok("/s1/ai/bindings", {"provider": provider["id"], "model": m["id"], "parameters": ps["id"],
+                                   "profile": prof["id"], "credential": cred})
+    return {"binding": b, "provider": provider, "model": m, "profile": prof, "cred": cred}
+
+
+def live_config(api: Api, snap: str, bh: str, ticks: Any = (3,), stability: Any = "DISABLED") -> str:
+    return api.ok("/s1/experiments/configs", {"label": "openai", "snapshot": snap, "adapter": "LIVE",  # type: ignore[no-any-return]
+                                              "binding": bh, "sweep_ticks": list(ticks),
+                                              "stability_tick": stability})["config"]["config_hash"]
+
+
+def run_config(api: Api, cfg: str, **limits: Any) -> dict[str, Any]:
+    lim = {"max_calls": 20, "max_output_tokens_total": 10**6, "timeout_s": 30, **limits}
+    a = api.ok("/s1/experiments/approvals", {"subject": cfg, "limits": lim, "rationale": "P5"})
+    return api.ok("/s1/experiments/start", {"config": cfg, "approval": a["approval"]["id"]}, 202)  # type: ignore[no-any-return]
+
+
+def recon_contents(api: Api, exp: str) -> dict[str, str]:
+    return {e["logical_key"]: e["content_hash"] for e in entries(api, exp, "reconstruction_result")}
+
+
+# ---- presets, token bound, egress -----------------------------------------------------------------------------
+def test_openai_preset_is_configuration_not_code(api: Api) -> None:
+    p = preset(api)
+    assert p["provider"]["endpoint"] == "https://api.openai.com/v1" and p["egress_host"] == "api.openai.com"
+    assert p["provider"]["endpoint_class"] == "PUBLIC_API" and p["provider"]["auth_scheme"] == "BEARER"
+    assert p["provider"]["customer_data_allowed"] is False, "customer data needs T-7"
+    assert p["provider"]["settings"] == {"chat_path": "/chat/completions", "models_path": "/models"}
+    prov = api.ok("/s1/ai/providers", p["provider"])  # the preset is a valid form as it stands
+    assert prov["family_id"] == "openai_compatible" and prov["plugin_version"] == OpenAICompatible.version
+    other = api.ok("/s1/ai/providers", {**p["provider"], "label": "Another OpenAI-compatible API",
+                                        "endpoint": "https://llm.example.org/api"})
+    assert other["id"]["id"] != prov["id"]["id"], "further providers of the family are plain configuration"
+    fake = next(x for x in api.get("/s1/ai/plugins").json() if x["family_id"] == "fake")
+    assert [x["preset_id"] for x in fake["presets"]] == ["fake_echo"]
+    assert allowed("https://api.openai.com/v1", ("api.openai.com",))
+    assert not allowed("https://api.openai.com.evil.example/v1", ("api.openai.com",))
+    assert not allowed("https://api.openai.com/v1", ())
+
+
+def test_byte_level_bound_is_strict_and_declared() -> None:
+    plugin = OpenAICompatible()
+    msgs = (MessagePart(role="system", kind="INSTRUCTION", content="Mandat ⇒ Σ"),
+            MessagePart(role="user", kind="DATA_JSON", content='{"a":"äöü"}'))
+    req = ModelRequest(family_id="openai_compatible", model_id="m", messages=msgs, parameters={})
+
+    def model(tok: str) -> ModelConfig:
+        return ModelConfig.model_validate({"id": {"id": "mdl:x", "revision": 0}, "label": "m",
+                                           "provider": {"id": "prov:x", "revision": 0}, "model_id": "m",
+                                           "pinning": "PINNED", "context_window_tokens": 1000,
+                                           "max_output_tokens": 100, "context_bound": "LOCAL_TOKENIZER",
+                                           "settings": {"tokenizer": tok}})
+    n = plugin.count_tokens_locally(req, model("byte_level_bpe_bound"))
+    assert n == sum(len(m.content.encode()) for m in msgs) + 2 * 4 + 3
+    assert n >= sum(len(m.content) for m in msgs), "never below the character count"
+    assert plugin.count_tokens_locally(req, model("none")) is None
+    wire = plugin.to_wire(req.model_copy(update={"parameters": {"response_format": "json_object", "seed": 7}}),
+                          *_prov_model())
+    assert json.loads(wire.body)["response_format"] == {"type": "json_object"}
+    assert wire.url == "https://api.openai.com/v1/chat/completions"
+    assert all(k.lower() != "authorization" for k, _ in wire.headers), "plugins never see the secret"
+
+
+def _prov_model() -> tuple[Any, Any]:
+    from app.contracts.ai import ProviderConfig
+    p = OpenAICompatible().presets()[0]
+    prov = ProviderConfig.model_validate({**p["provider"], "id": {"id": "prov:o", "revision": 0},
+                                          "plugin_version": OpenAICompatible.version})
+    mdl = ModelConfig.model_validate({**p["model"], "id": {"id": "mdl:o", "revision": 0},
+                                      "provider": {"id": "prov:o", "revision": 0}})
+    return prov, mdl
+
+
+# ---- LIVE-02 (CI counterpart over HTTP) -------------------------------------------------------------------------
+@S1("S1T-LIVE-02")
+def test_openai_compatible_over_http_end_to_end(api: Api, stub: str) -> None:
+    b = openai_binding(api, stub, attests=True)
+    bh = b["binding"]["binding_hash"]
+    lv = {x["level"]: x for x in api.get(f"/s1/ai/bindings/{bh}/readiness").json()["levels"]}
+    assert all(lv[k]["state"] == "READY" for k in ("R0", "R1", "R2", "R4")), lv
+    probe = api.ok(f"/s1/ai/providers/{b['provider']['id']['id']}/probe", {"credential": b["cred"]})
+    assert probe["state"] == "READY" and "gpt-4o-mini-2024-07-18" in probe["models"]
+    Stub.rate_limit_first = {json.dumps(["FORWARD", 3])}
+    snap = snapshot(api)
+    r = run_config(api, live_config(api, snap, bh))
+    exp = r["experiment_id"]
+    assert sweeps(api, exp) == {"COMPLETED"}
+    posts = [x for x in Stub.seen if x["path"] == "/v1/chat/completions"]
+    assert len(posts) == 3, "2 directions + 1 retry after 429 with Retry-After (nothing processed)"
+    for x in posts:
+        assert x["auth"] == f"Bearer {SECRET}"
+        assert set(x["body"]) == {"model", "messages", "temperature", "seed", "max_tokens", "response_format"}
+        assert x["body"]["response_format"] == {"type": "json_object"} and x["body"]["model"] == "gpt-4o-mini-2024-07-18"
+        text = json.dumps(x["body"])
+        for f in (exp, bh, "sha256:", "runappr:", "cred:", "art:", SECRET):
+            assert f not in text, f
+    cs = calls(api, exp)
+    fwd = [c for c in cs if c["call_key"]["direction"] == "FORWARD"]
+    assert [c["state"] for c in fwd] == ["TERMINAL_ERROR", "RESPONSE_CAPTURED"]
+    assert fwd[0]["events"][-1]["outcome"] == "RATE_LIMITED" and fwd[0]["events"][-1]["reservation"] == "RELEASED"
+    ok = fwd[1]["events"][-1]
+    assert ok["usage_input_tokens"] == 1000 and isinstance(ok["usage_output_tokens"], int)
+    assert ok["reserved_input_tokens"] >= 1000, "the byte bound reserves at least what the provider counted"
+    assert {payload(api, e, "live_sweep_record").model_evidence.evidence_kind
+            for e in entries(api, exp, "live_sweep_record")} == {"PINNED_ATTESTED"}
+    for p in api.root.rglob("*"):
+        if p.is_file() and "_vault" not in p.parts:
+            assert SECRET.encode() not in p.read_bytes(), p
+    # without the owner's attestation setting a dated id stays a claim; an alias stays a claim
+    Stub.seen = []
+    alias = openai_binding(api, stub, model_id="gpt-4o-mini", pinning="ALIAS", provider=b["provider"],
+                           profile=b["profile"])
+    Stub.report_suffix = "-2024-07-18"
+    r2 = run_config(api, live_config(api, snap, alias["binding"]["binding_hash"]))
+    ev = [payload(api, e, "live_sweep_record").model_evidence for e in entries(api, r2["experiment_id"],
+                                                                                "live_sweep_record")]
+    assert {(x.evidence_kind, x.requested_model_id, x.reported_model_id) for x in ev} == \
+        {("CLAIM_REPORTED", "gpt-4o-mini", "gpt-4o-mini-2024-07-18")}
+
+
+def test_context_and_egress_guards_with_a_real_endpoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                        stub: str) -> None:
+    api = make_api(tmp_path, monkeypatch, allow="api.openai.com")
+    snap = snapshot(api)
+    b = openai_binding(api, stub)  # 127.0.0.1 is not in this allowlist
+    r = run_config(api, live_config(api, snap, b["binding"]["binding_hash"]))
+    cs = calls(api, r["experiment_id"])
+    assert {c["events"][-1]["reason"] for c in cs} == {"NOT_APPROVED"} and not Stub.seen
+    lv = {x["level"]: x for x in api.get(f"/s1/ai/bindings/{b['binding']['binding_hash']}/readiness").json()["levels"]}
+    assert lv["R4"]["state"] == "NOT_READY" and "ALLOWLIST" in lv["R4"]["reasons"][0]
+    api2 = make_api(tmp_path, monkeypatch, name="data2")
+    snap2 = snapshot(api2)
+    small = openai_binding(api2, stub, window=5000)
+    r2 = run_config(api2, live_config(api2, snap2, small["binding"]["binding_hash"]))
+    assert {c["events"][-1]["reason"] for c in calls(api2, r2["experiment_id"])} == {"CONTEXT_EXCEEDS_ENGINE"}
+    none = openai_binding(api2, stub, tokenizer="none")
+    lv = {x["level"]: x for x in api2.get(f"/s1/ai/bindings/{none['binding']['binding_hash']}/readiness").json()[
+        "levels"]}
+    assert lv["R4"]["state"] == "UNKNOWN" and "no local token count" in lv["R4"]["reasons"][0]
+    assert not Stub.seen, "nothing was sent"
+
+
+@S1("S1T-LIVE-02")
+@pytest.mark.skipif(os.environ.get("CIRA_LIVE_OPENAI") != "1" or not os.environ.get("OPENAI_API_KEY"),
+                    reason="manual run against api.openai.com (CIRA_LIVE_OPENAI=1 and OPENAI_API_KEY); never in CI")
+def test_openai_live_manual(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    api = make_api(tmp_path, monkeypatch, allow="api.openai.com")
+    pr = preset(api)
+    prov = api.ok("/s1/ai/providers", pr["provider"])
+    m = api.ok("/s1/ai/models", {**pr["model"], "provider": prov["id"]})
+    ps = api.ok("/s1/ai/parameter-sets", {"label": "P", "family_id": "openai_compatible", "values": pr["parameters"]})
+    prof = api.ok("/s1/ai/profiles", PROFILE)
+    cred = api.ok("/s1/ai/credentials", {"provider": prov["id"]["id"], "alias": "live",
+                                         "secret": os.environ["OPENAI_API_KEY"]})
+    b = api.ok("/s1/ai/bindings", {"provider": prov["id"], "model": m["id"], "parameters": ps["id"],
+                                   "profile": prof["id"], "credential": cred["id"]})
+    assert api.ok(f"/s1/ai/providers/{prov['id']['id']}/probe", {"credential": cred["id"]})["state"] == "READY"
+    snap = snapshot(api)
+    r = run_config(api, live_config(api, snap, b["binding_hash"]), max_calls=2, max_output_tokens_total=10000,
+                   timeout_s=120)
+    cs = calls(api, r["experiment_id"])
+    assert len(cs) == 2 and {c["state"] for c in cs} == {"RESPONSE_CAPTURED"}, cs
+
+
+# ---- LIVE-01 record and replay --------------------------------------------------------------------------------
+@S1("S1T-LIVE-01")
+def test_record_and_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stub: str) -> None:
+    rec = tmp_path / "recordings"
+    monkeypatch.setenv("CIRA_FAKE_RECORDINGS", str(rec))
+    api = make_api(tmp_path, monkeypatch)
+    snap = snapshot(api)
+    b = openai_binding(api, stub)
+    r = run_config(api, live_config(api, snap, b["binding"]["binding_hash"], ticks=(1, 3)))
+    exp = r["experiment_id"]
+    assert sweeps(api, exp) == {"COMPLETED"}
+    n = state(api).live.export_recordings(exp, rec, "openai-run")
+    assert n == 4 and len(list((rec / "openai-run").glob("*.json"))) == 4
+    exported = json.loads(next((rec / "openai-run").glob("*.json")).read_text())
+    assert exported["source"]["family"] == "openai_compatible" and SECRET not in json.dumps(exported)
+    # a fresh process (new app, new fake instance): replay offline under `fake` with the same model id
+    api2 = make_api(tmp_path, monkeypatch, allow="", name="replay")
+    snap2 = snapshot(api2)
+    p = api2.ok("/s1/ai/providers", {"label": "replay", "family_id": "fake", "endpoint": "http://fake.local",
+                                     "endpoint_class": "SELF_HOSTED", "auth_scheme": "NONE",
+                                     "settings": {"recording_set": "openai-run"}})
+    m = api2.ok("/s1/ai/models", {"label": "replay", "provider": p["id"], "model_id": "gpt-4o-mini-2024-07-18",
+                                  "pinning": "PINNED", "context_window_tokens": 128000, "max_output_tokens": 4000,
+                                  "context_bound": "LOCAL_TOKENIZER", "settings": {"behaviour": "replay"}})
+    ps = api2.ok("/s1/ai/parameter-sets", {"label": "P", "family_id": "fake", "values": {"seed": 1}})
+    prof = api2.ok("/s1/ai/profiles", PROFILE)
+    rb = api2.ok("/s1/ai/bindings", {"provider": p["id"], "model": m["id"], "parameters": ps["id"],
+                                     "profile": prof["id"]})
+    r2 = run_config(api2, live_config(api2, snap2, rb["binding_hash"], ticks=(1, 3)))
+    assert sweeps(api2, r2["experiment_id"]) == {"COMPLETED"}
+    assert recon_contents(api2, r2["experiment_id"]) == recon_contents(api, exp), \
+        "the replay reproduces the recorded run's reconstructions exactly"
+    reqs = {payload(api, e, "provider_request").model_request.messages for e in entries(api, exp, "provider_request")}
+    reqs2 = {payload(api2, e, "provider_request").model_request.messages
+             for e in entries(api2, r2["experiment_id"], "provider_request")}
+    assert reqs == reqs2, "same engine inputs and instructions"
+    # unknown request (other tick) ⇒ no recording ⇒ provider error, never an invented answer
+    r3 = run_config(api2, live_config(api2, snap2, rb["binding_hash"], ticks=(2,)))
+    assert {c["events"][-1]["reason"] for c in calls(api2, r3["experiment_id"])} == {"PROVIDER_ERROR"}
+    assert not entries(api2, r3["experiment_id"], "reconstruction_result")
+
+
+# ---- LIVE-03 series end to end ---------------------------------------------------------------------------------
+@S1("S1T-LIVE-03")
+def test_series_end_to_end_over_http(api: Api, stub: str) -> None:
+    snap = snapshot(api)
+    b1 = openai_binding(api, stub, attests=True)
+    b2 = openai_binding(api, stub, model_id="gpt-4o-2024-08-06", provider=b1["provider"], profile=b1["profile"])
+    cfg = live_config(api, snap, b1["binding"]["binding_hash"], ticks=(2, 3), stability=3)
+    s = series(api, cfg, [{"axis": "MODEL", "values": [b1["binding"]["binding_hash"], b2["binding"]["binding_hash"]]},
+                          {"axis": "REPLICATE", "values": [0, 1]}])
+    vid = s["series"]["id"]
+    pf = api.ok(f"/s1/experiments/series/{vid['id']}/preflight", {})
+    assert pf["valid"] and pf["estimate"]["kind"] == "BOUNDED" and pf["estimate"]["planned_calls"] == 4 * 3 * 2
+    st = api.ok("/s1/experiments/start", {"series": vid, "approval": approve_series(api, vid, max_calls=24)}, 202)
+    assert st["status"] == "COMPLETED"
+    posts = [x for x in Stub.seen if x["path"] == "/v1/chat/completions"]
+    assert len(posts) == 24 and {x["body"]["model"] for x in posts} == {"gpt-4o-mini-2024-07-18", "gpt-4o-2024-08-06"}
+    rep = api.get(f"/s1/experiments/series/{vid['id']}/comparison").json()
+    assert rep["cell_counts"] == {"COMPLETED": 4}
+    by_axis: dict[str, set[str]] = {}
+    for g in rep["groups"]:
+        by_axis.setdefault(g["axis"], set()).update(x["identity"] for x in g["evidence"])
+    assert by_axis == {"MODEL": {"SUFFICIENT"}, "REPLICATE": {"SUFFICIENT"}}, by_axis
+    assert any(x["numeric_comparison"] == "EVALUABLE" for g in rep["groups"] for x in g["evidence"])
+    for c in st["cells"]:
+        el = payload(api, entries(api, c["experiment_id"], "measurement_eligibility")[-1], "measurement_eligibility")
+        assert {s.value for k, s, _ in el.entries if k.metric_id == "M10"} == {"ELIGIBLE"}
+
+
+def test_live_tool_against_a_test_endpoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stub: str,
+                                           capsys: pytest.CaptureFixture[str]) -> None:
+    """tools/cira_live.py — the local first-run tool — end to end against the OpenAI-shaped stub."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cira_live", Path(__file__).resolve().parents[3] / "tools" /
+                                                  "cira_live.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    key = tmp_path / "vault.key"
+    key.write_text(Vault.new_key_b64())
+    monkeypatch.setenv("CIRA_VAULT_KEY_FILE", str(key))
+    monkeypatch.setenv("CIRA_DATA", str(tmp_path / "live"))
+    monkeypatch.setenv("OPENAI_API_KEY", SECRET)
+    monkeypatch.delenv("CIRA_OWNER_TOKEN", raising=False)
+    assert mod.main(["cira_live.py", "openai", "--endpoint", stub, "--export-recordings", str(tmp_path / "rec")]) == 0
+    out = capsys.readouterr().out
+    assert "probe: READY" in out and "R4=READY" in out and SECRET not in out
+    assert out.count("RESPONSE_CAPTURED") == 2 and "(CLAIM_REPORTED)" in out, "dated id, owner attestation off"
+    assert "recordings: 2 written" in out
+    assert len([x for x in Stub.seen if x["path"] == "/v1/chat/completions"]) == 2
+    monkeypatch.setenv("CIRA_DATA", "/data")
+    assert mod.main(["cira_live.py", "openai"]) == 2, "never against the production data path"

@@ -100,7 +100,7 @@ def test_plugin_registry_and_unknown_family(api: Api) -> None:
 @S1("S1T-AI-02")
 def test_revisions_are_immutable_and_identical_content_creates_none(api: Api) -> None:
     p0 = provider(api, id="prov:local")
-    assert p0["id"] == {"id": "prov:local", "revision": 0} and p0["plugin_version"] == "1.0.0"
+    assert p0["id"] == {"id": "prov:local", "revision": 0} and p0["plugin_version"] == "1.1.0"
     p1 = provider(api, id="prov:local", label="Local test server v2")
     assert p1["id"]["revision"] == 1
     again = provider(api, id="prov:local", label="Local test server v2")

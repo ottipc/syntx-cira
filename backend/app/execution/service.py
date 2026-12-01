@@ -139,12 +139,6 @@ class ExecutionService:
             raise _Guard(ErrorCodeC.NOT_APPROVED, f"plugin {b.plugin_family} not registered") from None
         return b, prov, mdl, par, plugin
 
-    @staticmethod
-    def _max_out(mdl: ModelConfig, par: ParameterSet) -> int | None:
-        mt = par.values.get("max_tokens")
-        if isinstance(mt, int) and not isinstance(mt, bool):
-            return mt
-        return mdl.max_output_tokens if isinstance(mdl.max_output_tokens, int) else None
 
     def _check(self, req: ProviderRequestRecord, run: RunContext, b: Any, prov: ProviderConfig, mdl: ModelConfig,
                par: ParameterSet, plugin: Any) -> tuple[RunApproval, int, int]:
@@ -176,11 +170,11 @@ class ExecutionService:
         if b.plugin_family != "fake" and not allowed(prov.endpoint, self.egress):
             raise _Guard(ErrorCodeC.NOT_APPROVED, "endpoint host not in CIRA_EGRESS_ALLOWLIST")
         n_in = plugin.count_tokens_locally(req.model_request, mdl)  # 08.6
-        max_out = self._max_out(mdl, par)
+        max_out = plugin.output_bound(mdl, par)
         if mdl.context_bound == "NONE" or n_in is None:
             raise _Guard(ErrorCodeC.CONTEXT_UNVERIFIED, "no declared context bound / no local token count")
         if max_out is None:
-            raise _Guard(ErrorCodeC.CONTEXT_UNVERIFIED, "output bound unknown (max_tokens / max_output_tokens)")
+            raise _Guard(ErrorCodeC.CONTEXT_UNVERIFIED, "output bound unknown (output limit parameter / model maximum)")
         if isinstance(mdl.context_window_tokens, int) and n_in + max_out > mdl.context_window_tokens:
             raise _Guard(ErrorCodeC.CONTEXT_EXCEEDS_ENGINE,
                          f"input {n_in} + output {max_out} tokens exceed the window {mdl.context_window_tokens}")
@@ -334,7 +328,7 @@ class ExecutionService:
                                 reservation="RELEASED" if parsed.retryable_unprocessed else "CONSUMED",
                                 usage_input_tokens="UNKNOWN", usage_output_tokens="UNKNOWN")
             else:
-                ev = self._evidence(mdl, plugin, parsed)
+                ev = self._evidence(prov, mdl, plugin, parsed)
                 self.calls.next(cur, DispatchState.RESPONSE_CAPTURED, reservation="CONSUMED", raw_ref=raw_ref,
                                 outcome="REFUSED" if parsed.finish == "CONTENT_FILTER" else "RECEIVED",
                                 model_evidence=ev, finish=parsed.finish,
@@ -353,12 +347,12 @@ class ExecutionService:
                                       model_evidence=ev), False
 
     @staticmethod
-    def _evidence(mdl: ModelConfig, plugin: Any, parsed: ProviderResponse) -> ModelEvidence:
+    def _evidence(prov: ProviderConfig, mdl: ModelConfig, plugin: Any, parsed: ProviderResponse) -> ModelEvidence:
         rep = parsed.reported_model_id
         if rep is None:
             return ModelEvidence(requested_model_id=mdl.model_id, reported_model_id="UNKNOWN",
                                  evidence_kind="NOT_REPORTED")
-        pinned = mdl.pinning == "PINNED" and plugin.attests_pinned(mdl, rep)
+        pinned = mdl.pinning == "PINNED" and plugin.attests_pinned(prov, mdl, rep)
         return ModelEvidence(requested_model_id=mdl.model_id, reported_model_id=rep,
                              evidence_kind="PINNED_ATTESTED" if pinned else "CLAIM_REPORTED")
 

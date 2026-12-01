@@ -1,12 +1,16 @@
 """Provider family `openai_compatible` (S₁.1 v1.1 06.2): every server that speaks the OpenAI chat-completions
-interface — public APIs and self-hosted servers (vLLM, Ollama, LM Studio, …)."""
+interface — public APIs (OpenAI itself) and self-hosted servers (vLLM, Ollama, LM Studio, …).
+
+P5: presets (OpenAI, self-hosted) are form data, not code paths — every value stays editable and further providers
+of this family are plain configuration. The local token count is a strict upper bound for byte-level BPE
+tokenizers (every token covers at least one byte) plus message framing; it is no estimate."""
 
 from __future__ import annotations
 
 import json
 import urllib.error
 import urllib.request
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -26,12 +30,21 @@ class Settings(FormModel):
     extra_headers: Annotated[dict[Annotated[str, Field(pattern=r"^[A-Za-z0-9-]{1,64}$")], str],
                              Field(max_length=16, json_schema_extra=ui(3, "json",
                                                                        help="never put credentials here"))] = {}
+    attests_dated_snapshots: Annotated[bool, Field(json_schema_extra=ui(
+        4, "checkbox", help="owner decision: the provider's contract binds a dated model id to exactly one fixed "
+                            "snapshot; then a reported id equal to a PINNED model id counts as PINNED_ATTESTED"))] = \
+        False
+
+
+BYTE_BOUND = "byte_level_bpe_bound"
+FRAMING_PER_MESSAGE = 4  # role marker, separators (upper bound for chat framing)
+FRAMING_PER_REQUEST = 3  # reply primer
 
 
 class ModelSettings(FormModel):
-    tokenizer: Annotated[Literal["none"], Field(json_schema_extra=ui(1, "select",
-                                                                     help="local tokenizers follow with plug-ins"))] = \
-        "none"
+    tokenizer: Annotated[Literal["none", "byte_level_bpe_bound"], Field(json_schema_extra=ui(
+        1, "select", help="byte_level_bpe_bound: strict upper bound (UTF-8 bytes + framing) for byte-level BPE models; "
+                          "none: no local count ⇒ CONTEXT_UNVERIFIED"))] = "none"
 
 
 class Parameters(FormModel):
@@ -40,6 +53,8 @@ class Parameters(FormModel):
     temperature: Annotated[float | None, Field(ge=0, le=2, json_schema_extra=ui(1, "number"))] = None
     top_p: Annotated[float | None, Field(gt=0, le=1, json_schema_extra=ui(2, "number"))] = None
     max_tokens: Annotated[int | None, Field(ge=1, le=1_000_000, json_schema_extra=ui(3, "number"))] = None
+    max_completion_tokens: Annotated[int | None, Field(ge=1, le=1_000_000, json_schema_extra=ui(
+        9, "number", help="newer models use this instead of max_tokens"))] = None
     seed: Annotated[int | None, Field(ge=0, le=2**31 - 1, json_schema_extra=ui(4, "number"))] = None
     presence_penalty: Annotated[float | None, Field(ge=-2, le=2, json_schema_extra=ui(5, "number"))] = None
     frequency_penalty: Annotated[float | None, Field(ge=-2, le=2, json_schema_extra=ui(6, "number"))] = None
@@ -50,7 +65,7 @@ class Parameters(FormModel):
 
 class OpenAICompatible:
     family_id = "openai_compatible"
-    version = "1.0.0"
+    version = "1.1.0"
     label = "OpenAI-compatible chat interface"
     config_model: type[FormModel] = Settings
     model_model: type[FormModel] = ModelSettings
@@ -74,10 +89,13 @@ class OpenAICompatible:
             errs += [f"parameters.{e}" for e in check_form(Parameters, params.values)]
             if params.family_id != self.family_id:
                 errs.append(f"parameter family {params.family_id} ≠ {self.family_id}")
-            mt = params.values.get("max_tokens")
+            if params.values.get("max_tokens") is not None and params.values.get("max_completion_tokens") is not None:
+                errs.append("set either max_tokens or max_completion_tokens, not both")
+            mt = self._out(params.values)
             if model is not None and isinstance(mt, int) and isinstance(model.max_output_tokens, int) \
                     and mt > model.max_output_tokens:
-                errs.append(f"max_tokens {mt} > model max_output_tokens {model.max_output_tokens}")
+                errs.append(f"output limit (max_tokens / max_completion_tokens) {mt} > model max_output_tokens "
+                            f"{model.max_output_tokens}")
         return tuple(errs)
 
     def probe(self, provider: ProviderConfig, secret: str | None, timeout_s: float) -> ProbeResult:
@@ -102,20 +120,65 @@ class OpenAICompatible:
         ids = tuple(sorted(str(m.get("id")) for m in body.get("data", []) if isinstance(m, dict) and m.get("id")))
         return ProbeResult(state=LevelState.READY, models=ids[:500])
 
-    # ---- call path (P3) -------------------------------------------------------------------------------------
+    # ---- call path (P3, P5) -----------------------------------------------------------------------------
     def to_wire(self, request: ModelRequest, provider: ProviderConfig, model: ModelConfig) -> WireRequest:
-        """Authorization headers are added by F08 right before the send; they never pass through a plugin."""
+        """Authorization headers are added by F08 right before the send; they never pass through a plugin. The
+        response format travels in the provider's object form."""
         s = Settings.model_validate_json(json.dumps(provider.settings))
-        return chat_wire(provider.endpoint.rstrip("/") + s.chat_path, request, dict(s.extra_headers))
+        params = dict(request.parameters)
+        if isinstance(params.get("response_format"), str):
+            params["response_format"] = {"type": params["response_format"]}
+        req = request.model_copy(update={"parameters": params})
+        return chat_wire(provider.endpoint.rstrip("/") + s.chat_path, req, dict(s.extra_headers))
 
     def from_wire(self, response: WireResponse) -> ProviderResponse | ProviderError:
         return parse_chat(response)
 
-    def count_tokens_locally(self, request: ModelRequest, model: ModelConfig) -> int | None:
-        return None  # no local tokenizer yet ⇒ CONTEXT_UNVERIFIED, no send (v1.1 08.6); tokenizer plug-ins in P5
+    @staticmethod
+    def _out(values: dict[str, Any]) -> int | None:
+        for k in ("max_completion_tokens", "max_tokens"):
+            v = values.get(k)
+            if isinstance(v, int) and not isinstance(v, bool):
+                return v
+        return None
 
-    def attests_pinned(self, model: ModelConfig, reported_model_id: str) -> bool:
-        return False  # the interface binds no reported string to a revision ⇒ CLAIM_REPORTED at most (07.5)
+    def output_bound(self, model: ModelConfig, params: ParameterSet) -> int | None:
+        mt = self._out(params.values)
+        if mt is not None:
+            return mt
+        return model.max_output_tokens if isinstance(model.max_output_tokens, int) else None
+
+    def count_tokens_locally(self, request: ModelRequest, model: ModelConfig) -> int | None:
+        """Strict upper bound for byte-level BPE tokenizers: tokens ≤ UTF-8 bytes, plus framing (v1.1 08.6)."""
+        ms = ModelSettings.model_validate_json(json.dumps(model.settings))
+        if ms.tokenizer != BYTE_BOUND:
+            return None
+        return sum(len(m.content.encode("utf-8")) + FRAMING_PER_MESSAGE for m in request.messages) + \
+            FRAMING_PER_REQUEST
+
+    def attests_pinned(self, provider: ProviderConfig, model: ModelConfig, reported_model_id: str) -> bool:
+        s = Settings.model_validate_json(json.dumps(provider.settings))
+        return s.attests_dated_snapshots and model.pinning == "PINNED" and reported_model_id == model.model_id
 
     def transport(self) -> Transport | None:
         return None  # HTTP transport of F08
+
+    def presets(self) -> tuple[dict[str, Any], ...]:
+        """Form presets (data only, every value editable). OpenAI: synthetic data only — customer data needs the
+        legal release T-7 and stays off."""
+        return (
+            {"preset_id": "openai", "label": "OpenAI API",
+             "provider": {"label": "OpenAI", "family_id": self.family_id, "endpoint": "https://api.openai.com/v1",
+                          "endpoint_class": "PUBLIC_API", "auth_scheme": "BEARER", "customer_data_allowed": False,
+                          "settings": {"chat_path": "/chat/completions", "models_path": "/models"}},
+             "egress_host": "api.openai.com",
+             "model": {"label": "gpt-4o-mini (snapshot 2024-07-18)", "model_id": "gpt-4o-mini-2024-07-18",
+                       "pinning": "PINNED", "context_window_tokens": 128000, "max_output_tokens": 16384,
+                       "context_bound": "LOCAL_TOKENIZER", "settings": {"tokenizer": BYTE_BOUND}},
+             "parameters": {"temperature": 0.0, "seed": 7, "max_tokens": 4000, "response_format": "json_object"}},
+            {"preset_id": "self_hosted", "label": "Self-hosted OpenAI-compatible server",
+             "provider": {"label": "Self-hosted", "family_id": self.family_id, "endpoint": "http://127.0.0.1:8000",
+                          "endpoint_class": "SELF_HOSTED", "auth_scheme": "NONE",
+                          "settings": {"chat_path": "/v1/chat/completions", "models_path": "/v1/models"}},
+             "egress_host": "127.0.0.1:8000", "model": None, "parameters": {}},
+        )

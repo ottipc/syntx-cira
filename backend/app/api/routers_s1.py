@@ -82,6 +82,7 @@ def plugins(req: Request) -> JSONResponse:
         "family_id": p.family_id, "version": p.version, "label": p.label,
         "capabilities": p.capabilities().model_dump(mode="json"),
         "schemas": {k: f"provider/{p.family_id}/{k}" for k in ("config", "model", "parameters")},
+        "presets": list(p.presets()),
     } for p in _plugins(req).providers()])
 
 

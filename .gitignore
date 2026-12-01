@@ -17,6 +17,7 @@ frontend/test-results/
 # Runtime store (experiments are reproducible from definitions)
 /experiments/
 /backend/experiments/
+/experiments-live/
 # OS / editor
 .DS_Store
 .idea/

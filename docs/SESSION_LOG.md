@@ -57,3 +57,7 @@
   Genehmigung je Reihe mit gemeinsamen Limits, Bedingungsnachweis und Realisierungsattest, F06-Zulässigkeit/
   Stabilitätsbeleg/Abdeckung, Vergleichsbericht, Replikatstatistik, M10-Eligibility, Vorab-Prüfung, Schätzung
   (Aufrufe/Tokens). `make verify` grün: Backend 356, Frontend 483. Präzisierungen ADR-S1-06; Bericht `docs/s1/reports/P4.md`.
+- P5 echter Provider auf `s1/p5-provider`: OpenAI als Konfiguration der Familie `openai_compatible` (Presets),
+  Byte-Level-BPE-Schranke für die Kontextprüfung, familienspezifische Ausgabegrenze, Attest-Schalter für datierte
+  Snapshots, Aufzeichnen/Abspielen echter Läufe, Werkzeug `tools/cira_live.py`. `make verify` grün: Backend 363 + 1
+  manuell übersprungen, Frontend 483. Präzisierungen ADR-S1-07; Bericht `docs/s1/reports/P5.md`.

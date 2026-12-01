@@ -298,9 +298,7 @@ class SeriesRuntime:
         run = observe(defs["observation_config"], defs["immutable_topology"],  # type: ignore[arg-type]
                       defs["governance_definition"], emu.states)  # type: ignore[arg-type]
         ticks = self.evidence.planned_ticks(cfg) + ([] if cfg.stability_tick == "DISABLED" else [int(cfg.stability_tick)])
-        mt = par.values.get("max_tokens")  # type: ignore[attr-defined]
-        max_out = mt if isinstance(mt, int) else (mdl.max_output_tokens  # type: ignore[attr-defined]
-                                                  if isinstance(mdl.max_output_tokens, int) else None)  # type: ignore[attr-defined]
+        max_out = plugin.output_bound(mdl, par)  # type: ignore[arg-type]
         comp = PromptCompiler()
         p = i = o = u = 0
         notes: list[str] = []
