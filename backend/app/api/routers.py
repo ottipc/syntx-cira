@@ -99,6 +99,8 @@ def create_experiment(req: Request, body: dict[str, Any] = Body(...)) -> JSONRes
                       label=body.get("label", ""))
     if r.adapter not in {k.value for k in AdapterKind}:
         raise CiraError(ErrorCode.SCHEMA_VIOLATION, f"unknown adapter {r.adapter}")
+    if r.adapter == AdapterKind.LIVE.value:  # LIVE only through /s1 (approval, limits, call protocol; v1.1 C-28)
+        raise CiraError(ErrorCode.SCHEMA_VIOLATION, "adapter LIVE is started only through /s1/experiments/start")
     exp = ctl(req).create_and_start(r)
     return ok(load(CreatedResponse, {"experiment_id": exp, "status": "CREATED",
                                      "links": {"self": f"/experiments/{exp}", "view": f"/exp/{exp}/SYSTEM_FIELD_OVERVIEW"}}), 202)

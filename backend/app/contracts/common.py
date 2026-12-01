@@ -135,6 +135,7 @@ class AdapterKind(str, Enum):
     LOCAL = "LOCAL"
     API = "API"
     IMPORT = "IMPORT"
+    LIVE = "LIVE"  # S₁ (additive, v1.1 00.3 rule 1): only through /s1, never at the S₀ route POST /experiments
 
 
 class ContentAvailability(str, Enum):

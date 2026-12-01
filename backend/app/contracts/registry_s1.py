@@ -2,7 +2,8 @@
 
 The S₀ registry (`registry.py`, 27 types, global CONTRACT_VERSION 1.0.2, AnyEnvelope, ExperimentBundle) stays
 unchanged. S₁ types get their own schema version per type and are known to the store through ALL_TYPES; they never
-enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event; P1: AI configuration; P2: data configuration).
+enter the S₀ bundle union. Types are registered in the phase that introduces them (P0: job_event; P1: AI configuration; P2: data configuration;
+P3: LIVE execution and the single experiment configuration).
 """
 
 from __future__ import annotations
@@ -13,8 +14,9 @@ from pydantic import BaseModel, create_model
 
 from .ai import CredentialRef, ExecutionBinding, ModelConfig, ParameterSet, ProviderConfig
 from .data import DatasetSnapshot, DefinitionRevision, IntakeEvent, MappingSpec, SourceSnapshot, ValidationReport
-from .execution import JobEvent
-from .f05_live import EngineProfile
+from .execution import CallRecord, JobEvent, RawResponse, RunApproval
+from .experiment import ExperimentConfig
+from .f05_live import EngineProfile, LiveSweepRecord, ProviderRequestRecord
 from .registry import ARTIFACT_TYPES, ENVELOPES, EnvelopeBase, schema_version
 
 S1_ARTIFACT_TYPES: dict[str, type[BaseModel]] = {
@@ -33,6 +35,13 @@ S1_ARTIFACT_TYPES: dict[str, type[BaseModel]] = {
     "definition_revision": DefinitionRevision,
     "validation_report": ValidationReport,
     "dataset_snapshot": DatasetSnapshot,
+    # P3 — LIVE execution (v1.1 07, 08) and the experiment configuration it starts from (10.1)
+    "provider_request": ProviderRequestRecord,
+    "live_sweep_record": LiveSweepRecord,
+    "run_approval": RunApproval,
+    "call_record": CallRecord,
+    "raw_response": RawResponse,
+    "experiment_config": ExperimentConfig,
 }
 S1_SCHEMA_VERSIONS: dict[str, str] = {t: "1.0.0" for t in S1_ARTIFACT_TYPES}
 assert set(S1_ARTIFACT_TYPES) == set(S1_SCHEMA_VERSIONS)

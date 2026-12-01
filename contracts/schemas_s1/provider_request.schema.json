@@ -1,0 +1,203 @@
+{
+  "$defs": {
+    "CallCorrelation": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Id"
+        },
+        "direction": {
+          "$ref": "#/$defs/SweepDirection"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "tick": {
+          "minimum": 0,
+          "title": "Tick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "direction",
+        "tick",
+        "attempt"
+      ],
+      "title": "CallCorrelation",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "MessagePart": {
+      "additionalProperties": false,
+      "description": "One message part. Data strings travel only in DATA_JSON parts, never inside instruction text (07.1).",
+      "properties": {
+        "content": {
+          "maxLength": 4000000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "INSTRUCTION",
+            "DATA_JSON"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "system",
+            "user"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "kind",
+        "content"
+      ],
+      "title": "MessagePart",
+      "type": "object"
+    },
+    "ModelRequest": {
+      "additionalProperties": false,
+      "description": "Everything that is model-effective — and nothing else (no ids, hashes, correlation, credentials).",
+      "properties": {
+        "family_id": {
+          "title": "Family Id",
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/MessagePart"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "output_schema_semantics": {
+          "const": "cira.direction_result/1.0.0",
+          "default": "cira.direction_result/1.0.0",
+          "title": "Output Schema Semantics",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "family_id",
+        "model_id",
+        "messages",
+        "parameters"
+      ],
+      "title": "ModelRequest",
+      "type": "object"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.provider_request/1.0.0",
+  "additionalProperties": false,
+  "description": "Type provider_request (writer F05, carrier T19). `request_hash` = H₁('model_request', ModelRequest) and does\nnot contain the correlation (L5′: equal public bundles ⇒ equal request hashes).",
+  "properties": {
+    "binding_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Binding Hash",
+      "type": "string"
+    },
+    "correlation": {
+      "$ref": "#/$defs/CallCorrelation"
+    },
+    "engine_input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Engine Input Hash",
+      "type": "string"
+    },
+    "model_request": {
+      "$ref": "#/$defs/ModelRequest"
+    },
+    "profile": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "request_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Request Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "correlation",
+    "binding_hash",
+    "profile",
+    "engine_input_hash",
+    "model_request",
+    "request_hash"
+  ],
+  "title": "ProviderRequestRecord",
+  "type": "object"
+}

@@ -49,3 +49,7 @@
 - P2 Dynamic Data Configuration auf `s1/p2-data-config`: Parser/Transform-Plugins, Mapping-Engine, Definitions-
   bibliothek mit nativen Schreibern und S₀-Prüffunktionen, Datenregeln, Snapshots, Θ-Vorschau, Intake, `/s1/data/*`.
   `make verify` grün: Backend 314, Frontend 483. Präzisierungen ADR-S1-04; Bericht `docs/s1/reports/P2.md`.
+- P3 LIVE-Pfad mit `fake` auf `s1/p3-live-execution`: EIP/1, Compiler, Transducer, Evidenzprüfung, LiveAdapter über
+  LivePort, Laufgenehmigung, Limits, Aufrufprotokoll mit Absturzmatrix und Abgleich, Ratenbegrenzung, Experiment-
+  konfiguration und Start, `/s1/experiments/*` (#36/#37, #42–#46), `/s1/exec/*`, `/s1/events`. `make verify` grün:
+  Backend 339, Frontend 483. Präzisierungen ADR-S1-05; Bericht `docs/s1/reports/P3.md`.

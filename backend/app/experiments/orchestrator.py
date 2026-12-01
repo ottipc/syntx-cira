@@ -75,6 +75,8 @@ class Orchestrator:
         self._locks: dict[str, tuple[threading.Lock, int]] = {}
         self._locks_guard = threading.Lock()
         self._s1: dict[str, bool] = {}
+        # S₁ LIVE: set by the composition root (experiments/live.py); None ⇒ LIVE adapters stay unwired (BLOCKED)
+        self.live_factory: Any = None
 
     @contextmanager
     def _exp_lock(self, exp: str) -> Iterator[None]:
@@ -294,8 +296,10 @@ class Orchestrator:
             e = StageEventEnvelopeV2.model_validate_json(json.dumps(ev))
             if e.slot is not None and e.execution_status is not None:
                 latest[e.slot.key()] = e.execution_status
-        cancelled = any(m.get("cancelled") for m in self.store.metas(exp))
-        interrupted = any(m.get("interrupted") for m in self.store.metas(exp))
+        last: dict[str, Any] = {}  # latest value per meta key (a resumed run clears `interrupted`)
+        for m in self.store.metas(exp):
+            last.update({k: m[k] for k in ("cancelled", "interrupted") if k in m})
+        cancelled, interrupted = bool(last.get("cancelled")), bool(last.get("interrupted"))
         return project_subject_status([k.key() for k in plan.slots], latest, interrupted=interrupted,
                                       cancelled=cancelled)
 
@@ -327,6 +331,10 @@ class Orchestrator:
     def adapter(self, exp: str, documents: dict[tuple[int, int], dict[str, Any]] | None = None) -> EngineAdapter:
         ed = self.edef(exp)
         kind = AdapterKind.IMPORT if documents is not None else ed.adapter.kind
+        if kind is AdapterKind.LIVE:
+            fac = self.live_factory
+            return make_adapter(kind, ed.adapter.config_ref,
+                                live=(lambda cref: fac(exp, cref)) if fac is not None else None)
         return make_adapter(kind, ed.adapter.config_ref, documents=documents or {})
 
     def _bundle(self, exp: str, t: int) -> tuple[ObservationBundle, ArtifactRef] | None:

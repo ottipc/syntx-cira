@@ -70,7 +70,7 @@ UI_KEY = "x-cira-ui"
 Widget = Literal["text", "textarea", "select", "secret", "json", "ref-picker", "path-picker", "number", "checkbox",
                  "list"]
 REF_KINDS = frozenset({"provider", "model", "parameter_set", "profile", "binding", "credential", "snapshot",
-                       "source", "mapping", "definition",
+                       "source", "mapping", "definition", "experiment_config", "approval",
                        "definition:TOPOLOGY", "definition:GOVERNANCE", "definition:SCENARIO", "definition:ANNOTATIONS",
                        "definition:OBSERVATION_CONFIG", "definition:TARGET", "definition:WEIGHT_SET"})
 WIDGETS = frozenset(Widget.__args__)  # type: ignore[attr-defined]

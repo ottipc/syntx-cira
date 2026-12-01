@@ -15,18 +15,21 @@ from ..config import Settings
 from ..contracts.common import ErrorCodeC, FieldId
 from ..contracts.f07 import ErrorBody, ErrorDetail, ErrorResponse
 from ..core.errors import CiraError, ErrorCode
-from ..execution import AIConfigService, JobQueue
+from ..execution import AIConfigService, ApprovalService, CallProtocol, ExecutionService, JobQueue
 from ..data import DataService, DefinitionService
 from ..execution.clock import now_iso
 from ..execution.pseudonyms import Pseudonymizer
 from ..execution.vault import Vault
 from ..plugins import default_registry
 from ..experiments.control import Control
+from ..experiments.live import LiveRuntime
+from ..study import ConfigService
 from ..identity.deps import access_decision
 from ..store import ArtifactStore
 from .routers import router
 from .routers_s1 import router_s1
 from .routers_s1_data import register_data_jobs, router_s1_data
+from .routers_s1_exec import router_s1_exec
 
 STATUS = {ErrorCode.NOT_FOUND: 404, ErrorCode.CONFLICT: 409, ErrorCode.SCHEMA_VIOLATION: 422,
           ErrorCode.INVALID_TOPOLOGY: 422, ErrorCode.INVALID_RULE: 422, ErrorCode.INVALID_TRANSITION: 422,
@@ -36,7 +39,7 @@ STATUS = {ErrorCode.NOT_FOUND: 404, ErrorCode.CONFLICT: 409, ErrorCode.SCHEMA_VI
           ErrorCode.NOT_APPROVED: 403, ErrorCode.CUSTOMER_DATA_NOT_ALLOWED: 403, ErrorCode.CREDENTIAL_INVALID: 424,
           ErrorCode.PLUGIN_UNKNOWN: 400, ErrorCode.MAPPING_INVALID: 422, ErrorCode.DEFINITION_INVALID: 422,
           ErrorCode.DEFINITION_NOT_FROZEN: 422, ErrorCode.DEFINITION_INCOMPATIBLE: 422, ErrorCode.PLAN_INVALID: 422,
-          ErrorCode.AXIS_VIOLATION: 422, ErrorCode.CONDITIONS_UNVERIFIED: 422}
+          ErrorCode.AXIS_VIOLATION: 422, ErrorCode.CONDITIONS_UNVERIFIED: 422, ErrorCode.LIMIT_REACHED: 403}
 
 
 def error_json(code: ErrorCode, msg: str, field: str | None, details: tuple[tuple[str, str], ...],
@@ -67,6 +70,17 @@ def create_app(data_dir: str | Path | None = None, background: bool = True) -> F
                                  Pseudonymizer(app.state.vault) if app.state.vault.available() else None,
                                  settings.source_max_bytes)
     register_data_jobs(app)
+    # P3 — LIVE execution (v1.1 07, 08): call protocol with crash recovery before anything can send
+    calls = CallProtocol(store)
+    app.state.calls_recovered = calls.recover_on_start()
+    app.state.approvals = ApprovalService(store, app.state.ai, calls, now_iso)
+    app.state.execution = ExecutionService(store, app.state.ai, app.state.plugins, app.state.vault,
+                                           app.state.approvals, calls, settings.egress_allowlist,
+                                           settings.max_inflight)
+    app.state.configs = ConfigService(store, app.state.definitions)
+    app.state.live = LiveRuntime(store, app.state.control.orch, app.state.ai, app.state.execution,
+                                 app.state.approvals, app.state.configs, app.state.definitions, app.state.jobs)
+    app.state.live_interrupted = app.state.live.mark_interrupted(app.state.jobs_interrupted)
 
     @app.middleware("http")
     async def _owner(request: Request, call_next: Any) -> Any:  # v1.1 05.3, ADR-S1-02
@@ -96,5 +110,6 @@ def create_app(data_dir: str | Path | None = None, background: bool = True) -> F
     app.include_router(router)
     app.include_router(router_s1)
     app.include_router(router_s1_data)
+    app.include_router(router_s1_exec)
     return app
 

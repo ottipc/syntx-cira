@@ -1,0 +1,442 @@
+{
+  "$defs": {
+    "CallKey": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "call_event_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Call Event Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Id"
+        },
+        "direction": {
+          "$ref": "#/$defs/SweepDirection"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "tick": {
+          "minimum": 0,
+          "title": "Tick",
+          "type": "integer"
+        },
+        "transport_try": {
+          "minimum": 0,
+          "title": "Transport Try",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "tick",
+        "direction",
+        "attempt",
+        "transport_try",
+        "call_event_id"
+      ],
+      "title": "CallKey",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "DispatchState": {
+      "enum": [
+        "PREPARED",
+        "NOT_SENT_GUARD",
+        "DISPATCH_INTENT",
+        "NOT_SENT_CONFIRMED",
+        "SENT_CONFIRMED",
+        "SENT_UNKNOWN",
+        "RESPONSE_CAPTURED",
+        "TERMINAL_ERROR"
+      ],
+      "title": "DispatchState",
+      "type": "string"
+    },
+    "ErrorCodeC": {
+      "enum": [
+        "INVALID_TOPOLOGY",
+        "INVALID_RULE",
+        "INVALID_TRANSITION",
+        "CONTEXT_INCOMPLETE",
+        "ENGINE_UNAVAILABLE",
+        "METRIC_UNDEFINED",
+        "VIEW_DATA_UNAVAILABLE",
+        "SCHEMA_VIOLATION",
+        "NOT_FOUND",
+        "CONFLICT",
+        "ACCESS_VIOLATION",
+        "IMPORT_INVALID",
+        "COMPARISON_INCOMPATIBLE",
+        "UNAUTHENTICATED",
+        "CREDENTIAL_INVALID",
+        "RATE_LIMITED",
+        "PROVIDER_QUOTA_EXHAUSTED",
+        "PROVIDER_TIMEOUT",
+        "PROVIDER_ERROR",
+        "CONTEXT_EXCEEDS_ENGINE",
+        "CONTEXT_UNVERIFIED",
+        "MODEL_REFUSED",
+        "OUTPUT_INVALID",
+        "EVIDENCE_INVALID",
+        "CAPABILITY_VIOLATION",
+        "LIMIT_REACHED",
+        "NOT_APPROVED",
+        "CUSTOMER_DATA_NOT_ALLOWED",
+        "MAPPING_INVALID",
+        "DEFINITION_INVALID",
+        "DEFINITION_NOT_FROZEN",
+        "DEFINITION_INCOMPATIBLE",
+        "CONDITIONS_UNVERIFIED",
+        "AXIS_VIOLATION",
+        "PLAN_INVALID",
+        "DISPATCH_UNCERTAIN",
+        "IDEMPOTENCY_CONFLICT",
+        "INTERRUPTED",
+        "PREVIEW_LIMIT_EXCEEDED",
+        "PLUGIN_UNKNOWN"
+      ],
+      "title": "ErrorCodeC",
+      "type": "string"
+    },
+    "ModelEvidence": {
+      "additionalProperties": false,
+      "description": "Per direction and attempt, immutable. Never derived from an IMPORT engine_version (07.5).",
+      "properties": {
+        "evidence_kind": {
+          "enum": [
+            "PINNED_ATTESTED",
+            "CLAIM_REPORTED",
+            "NOT_REPORTED",
+            "FIXTURE_STATIC",
+            "IMPORTED_METADATA"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "reported_model_id": {
+          "title": "Reported Model Id",
+          "type": "string"
+        },
+        "requested_model_id": {
+          "title": "Requested Model Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested_model_id",
+        "reported_model_id",
+        "evidence_kind"
+      ],
+      "title": "ModelEvidence",
+      "type": "object"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.call_record/1.0.0",
+  "additionalProperties": false,
+  "description": "Type call_record (writer F08): one immutable event per state change of one call key (logical key\n`call:<call_event_id>`, revision = event_seq). The reservation fields make the limit ledger derivable from the\nprotocol alone (ADR-S1-05).",
+  "properties": {
+    "approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "binding_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Binding Hash",
+      "type": "string"
+    },
+    "call_key": {
+      "$ref": "#/$defs/CallKey"
+    },
+    "credential": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Credential"
+    },
+    "credential_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Credential Version"
+    },
+    "event_id": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_seq": {
+      "minimum": 0,
+      "title": "Event Seq",
+      "type": "integer"
+    },
+    "finish": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finish"
+    },
+    "model_evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModelEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "observed_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "title": "Observed At",
+      "type": "string",
+      "x-cira-time-domain": "T_exec"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "enum": [
+            "RECEIVED",
+            "TRANSPORT_ERROR",
+            "TIMEOUT",
+            "RATE_LIMITED",
+            "AUTH_FAILED",
+            "QUOTA_EXHAUSTED",
+            "PROVIDER_ERROR",
+            "REFUSED",
+            "CANCELLED",
+            "UNKNOWN"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Outcome"
+    },
+    "previous_seq": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Seq"
+    },
+    "raw_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorCodeC"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "request_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Request Hash",
+      "type": "string"
+    },
+    "request_ref": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "reservation": {
+      "anyOf": [
+        {
+          "enum": [
+            "RESERVED",
+            "CONSUMED",
+            "RELEASED"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reservation"
+    },
+    "reserved_input_tokens": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Reserved Input Tokens",
+      "type": "integer"
+    },
+    "reserved_output_tokens": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Reserved Output Tokens",
+      "type": "integer"
+    },
+    "resolution": {
+      "anyOf": [
+        {
+          "enum": [
+            "MARK_NOT_SENT",
+            "AUTHORIZE_RESEND",
+            "ABANDON"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolution"
+    },
+    "state": {
+      "$ref": "#/$defs/DispatchState"
+    },
+    "usage_input_tokens": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "UNKNOWN",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Usage Input Tokens"
+    },
+    "usage_output_tokens": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "UNKNOWN",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Usage Output Tokens"
+    }
+  },
+  "required": [
+    "call_key",
+    "event_id",
+    "event_seq",
+    "request_ref",
+    "request_hash",
+    "binding_hash",
+    "state",
+    "observed_at"
+  ],
+  "title": "CallRecord",
+  "type": "object"
+}

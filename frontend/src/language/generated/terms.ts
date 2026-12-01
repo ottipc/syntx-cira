@@ -400,6 +400,7 @@ export type TermKey =
   | "adapter.local"
   | "adapter.api"
   | "adapter.import"
+  | "adapter.live"
   | "error.invalid_topology"
   | "error.invalid_rule"
   | "error.invalid_transition"
@@ -904,6 +905,7 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "adapter.local": { en: "local engine adapter", de: "lokaler Engine-Adapter", params: [] },
   "adapter.api": { en: "engine API adapter", de: "Engine-API-Adapter", params: [] },
   "adapter.import": { en: "import adapter", de: "Import-Adapter", params: [] },
+  "adapter.live": { en: "live model adapter", de: "Live-Modell-Adapter", params: [] },
   "error.invalid_topology": { en: "Invalid topology", de: "Ungültige Topologie", params: [] },
   "error.invalid_rule": { en: "Invalid rule", de: "Ungültige Regel", params: [] },
   "error.invalid_transition": { en: "Invalid transition", de: "Ungültiger Übergang", params: [] },
@@ -1236,7 +1238,8 @@ export const TERM_AdapterKind = {
   "LOCAL": "adapter.local",
   "API": "adapter.api",
   "IMPORT": "adapter.import",
-} as const satisfies Record<"FIXTURE" | "LOCAL" | "API" | "IMPORT", TermKey>;
+  "LIVE": "adapter.live",
+} as const satisfies Record<"FIXTURE" | "LOCAL" | "API" | "IMPORT" | "LIVE", TermKey>;
 
 export const TERM_ErrorCodeC = {
   "INVALID_TOPOLOGY": "error.invalid_topology",

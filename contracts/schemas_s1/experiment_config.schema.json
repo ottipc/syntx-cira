@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "MetricConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "closure_basis": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "comparison_tick": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comparison Tick"
+        },
+        "coverage_weighting": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "gap_matcher": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "hypothesis_policy": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "service_function_spaces": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "stability_source": {
+          "$ref": "#/$defs/StrategyRef"
+        },
+        "weight_set_ref": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Weight Set Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "weight_set_ref",
+        "hypothesis_policy",
+        "coverage_weighting",
+        "service_function_spaces",
+        "closure_basis",
+        "stability_source",
+        "gap_matcher"
+      ],
+      "title": "MetricConfig",
+      "type": "object"
+    },
+    "StrategyRef": {
+      "additionalProperties": false,
+      "properties": {
+        "point": {
+          "pattern": "^[a-z_]+\\.[a-z_]+$",
+          "title": "Point",
+          "type": "string"
+        },
+        "variant": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Variant",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "point",
+        "variant",
+        "version"
+      ],
+      "title": "StrategyRef",
+      "type": "object"
+    }
+  },
+  "$id": "cira.experiment_config/1.0.0",
+  "additionalProperties": false,
+  "description": "Type experiment_config (writer F09, key `xcfg:<hex>`). `config_hash` = H₁('experiment_config', everything\nexcept label and the snapshot locator).",
+  "properties": {
+    "adapter": {
+      "enum": [
+        "FIXTURE",
+        "IMPORT",
+        "LIVE"
+      ],
+      "title": "Adapter",
+      "type": "string"
+    },
+    "config_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "forward_binding": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Forward Binding"
+    },
+    "inverse_binding": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Inverse Binding"
+    },
+    "label": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "metric_config": {
+      "$ref": "#/$defs/MetricConfig"
+    },
+    "reference_mode": {
+      "const": "EMULATED",
+      "default": "EMULATED",
+      "title": "Reference Mode",
+      "type": "string"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/ContentRef"
+    },
+    "stability_tick": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "const": "DISABLED",
+          "type": "string"
+        }
+      ],
+      "title": "Stability Tick"
+    },
+    "sweep_ticks": {
+      "anyOf": [
+        {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        {
+          "const": "ALL",
+          "type": "string"
+        }
+      ],
+      "title": "Sweep Ticks"
+    }
+  },
+  "required": [
+    "label",
+    "snapshot",
+    "adapter",
+    "sweep_ticks",
+    "stability_tick",
+    "metric_config",
+    "config_hash"
+  ],
+  "title": "ExperimentConfig",
+  "type": "object"
+}

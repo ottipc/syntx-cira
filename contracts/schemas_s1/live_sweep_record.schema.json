@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "CallCorrelation": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Id"
+        },
+        "direction": {
+          "$ref": "#/$defs/SweepDirection"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "tick": {
+          "minimum": 0,
+          "title": "Tick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "direction",
+        "tick",
+        "attempt"
+      ],
+      "title": "CallCorrelation",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "ModelEvidence": {
+      "additionalProperties": false,
+      "description": "Per direction and attempt, immutable. Never derived from an IMPORT engine_version (07.5).",
+      "properties": {
+        "evidence_kind": {
+          "enum": [
+            "PINNED_ATTESTED",
+            "CLAIM_REPORTED",
+            "NOT_REPORTED",
+            "FIXTURE_STATIC",
+            "IMPORTED_METADATA"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "reported_model_id": {
+          "title": "Reported Model Id",
+          "type": "string"
+        },
+        "requested_model_id": {
+          "title": "Requested Model Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requested_model_id",
+        "reported_model_id",
+        "evidence_kind"
+      ],
+      "title": "ModelEvidence",
+      "type": "object"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.live_sweep_record/1.0.0",
+  "additionalProperties": false,
+  "description": "Type live_sweep_record (writer F05): exactly one per LIVE direction and attempt, linked to the unchanged S₀\nSweepRun by `sweep_id` (C-16).",
+  "properties": {
+    "binding_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Binding Hash",
+      "type": "string"
+    },
+    "correlation": {
+      "$ref": "#/$defs/CallCorrelation"
+    },
+    "disposition": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED_OUTPUT",
+        "REJECTED_EVIDENCE",
+        "REJECTED_CAPABILITY",
+        "REFUSED",
+        "NOT_SENT",
+        "NO_RESULT",
+        "UNCERTAIN"
+      ],
+      "title": "Disposition",
+      "type": "string"
+    },
+    "model_evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModelEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "raw_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "request_hash": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Request Hash"
+    },
+    "response_kind": {
+      "enum": [
+        "RECEIVED",
+        "NO_RESPONSE",
+        "REJECTED_BEFORE_SEND",
+        "SEND_UNCERTAIN"
+      ],
+      "title": "Response Kind",
+      "type": "string"
+    },
+    "sweep_id": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Sweep Id",
+      "type": "string"
+    },
+    "validation": {
+      "enum": [
+        "VALID",
+        "EVIDENCE_INVALID",
+        "OUTPUT_INVALID",
+        "CAPABILITY_VIOLATION",
+        "NOT_APPLICABLE"
+      ],
+      "title": "Validation",
+      "type": "string"
+    },
+    "violations": {
+      "default": [],
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Violations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "correlation",
+    "sweep_id",
+    "binding_hash",
+    "response_kind",
+    "disposition",
+    "validation"
+  ],
+  "title": "LiveSweepRecord",
+  "type": "object"
+}

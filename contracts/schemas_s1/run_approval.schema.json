@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "Reference to stored content. `locator` resolves it in the CAS and never enters a scientific hash.",
+      "properties": {
+        "artifact_type": {
+          "title": "Artifact Type",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "locator": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^cira\\.[a-z_]+/\\d+\\.\\d+\\.\\d+$",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_type",
+        "schema_version",
+        "content_hash",
+        "locator"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "ExecutionLimits": {
+      "additionalProperties": false,
+      "description": "Calls and tokens only; money is out of scope (v1.1 00.2).",
+      "properties": {
+        "max_calls": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Calls",
+          "type": "integer",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 1,
+            "widget": "number"
+          }
+        },
+        "max_inflight": {
+          "default": 4,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Max Inflight",
+          "type": "integer",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 6,
+            "widget": "number"
+          }
+        },
+        "max_input_tokens_total": {
+          "anyOf": [
+            {
+              "maximum": 100000000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Input Tokens Total",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 3,
+            "widget": "number"
+          }
+        },
+        "max_output_tokens_total": {
+          "maximum": 10000000000,
+          "minimum": 1,
+          "title": "Max Output Tokens Total",
+          "type": "integer",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 2,
+            "widget": "number"
+          }
+        },
+        "max_response_bytes": {
+          "default": 2097152,
+          "maximum": 67108864,
+          "minimum": 1024,
+          "title": "Max Response Bytes",
+          "type": "integer",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 5,
+            "widget": "number"
+          }
+        },
+        "timeout_s": {
+          "default": 120,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Timeout S",
+          "type": "integer",
+          "x-cira-ui": {
+            "group": "limits",
+            "order": 4,
+            "widget": "number"
+          }
+        }
+      },
+      "required": [
+        "max_calls",
+        "max_output_tokens_total"
+      ],
+      "title": "ExecutionLimits",
+      "type": "object"
+    }
+  },
+  "$id": "cira.run_approval/1.0.0",
+  "additionalProperties": false,
+  "description": "Type run_approval (writer F08, logical key = id). Covers exactly one plan hash; a status change is a new\nrevision of the same key. EXHAUSTED is derived on read from the call protocol (ADR-S1-05).",
+  "properties": {
+    "bindings": {
+      "items": {
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Bindings",
+      "type": "array"
+    },
+    "credential_versions": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Credential Versions",
+      "type": "array"
+    },
+    "customer_data": {
+      "title": "Customer Data",
+      "type": "boolean"
+    },
+    "decided_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "title": "Decided At",
+      "type": "string",
+      "x-cira-time-domain": "T_exec"
+    },
+    "decided_by": {
+      "const": "OWNER",
+      "default": "OWNER",
+      "title": "Decided By",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "limits": {
+      "$ref": "#/$defs/ExecutionLimits"
+    },
+    "plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "rationale": {
+      "title": "Rationale",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "EXHAUSTED",
+        "REVOKED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/ContentRef"
+    }
+  },
+  "required": [
+    "id",
+    "subject",
+    "plan_hash",
+    "bindings",
+    "credential_versions",
+    "limits",
+    "customer_data",
+    "decision",
+    "rationale",
+    "decided_at",
+    "status"
+  ],
+  "title": "RunApproval",
+  "type": "object"
+}

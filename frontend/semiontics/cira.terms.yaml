@@ -2055,6 +2055,11 @@ terms:
   en: import adapter
   de: Import-Adapter
   meaning: AdapterKind
+- key: adapter.live
+  internal: LIVE
+  en: live model adapter
+  de: Live-Modell-Adapter
+  meaning: AdapterKind
 - key: error.invalid_topology
   internal: INVALID_TOPOLOGY
   en: Invalid topology
@@ -2722,6 +2727,7 @@ enum_terms:
     LOCAL: adapter.local
     API: adapter.api
     IMPORT: adapter.import
+    LIVE: adapter.live
   ErrorCodeC:
     INVALID_TOPOLOGY: error.invalid_topology
     INVALID_RULE: error.invalid_rule

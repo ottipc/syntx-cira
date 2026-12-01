@@ -1,5 +1,5 @@
 {
-  "version": "s1-p2",
+  "version": "s1-p3",
   "description": "S₁ coupling matrix (v1.1 02, ADR-S1-02). Kept apart from contracts/coupling_matrix.json so that the S₀ field projection (/fields) and the GUI stay unchanged; capabilities() merges both.",
   "fields": [
     "F08",
@@ -287,6 +287,58 @@
         "F09"
       ]
     },
+    "provider_request": {
+      "W": [
+        "F05"
+      ],
+      "R": [
+        "F08"
+      ]
+    },
+    "live_sweep_record": {
+      "W": [
+        "F05"
+      ],
+      "R": [
+        "F06",
+        "F07",
+        "F09"
+      ]
+    },
+    "run_approval": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "call_record": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F07",
+        "F09"
+      ]
+    },
+    "raw_response": {
+      "W": [
+        "F08"
+      ],
+      "R": [
+        "F05"
+      ]
+    },
+    "experiment_config": {
+      "W": [
+        "F09"
+      ],
+      "R": [
+        "F07"
+      ]
+    },
     "topology_definition": {
       "R": [
         "F09",
@@ -468,6 +520,16 @@
         "app.contracts.ai",
         "app.contracts.f05_live",
         "app.contracts.registry"
+      ]
+    },
+    "app.contracts.experiment": {
+      "forbidden": [
+        "app.contracts.f07",
+        "app.contracts.execution",
+        "app.contracts.ai",
+        "app.contracts.f05_live",
+        "app.contracts.registry",
+        "app.contracts.data"
       ]
     }
   },

@@ -403,6 +403,7 @@
 | `adapter.local` | LOCAL | local engine adapter | lokaler Engine-Adapter | AdapterKind |
 | `adapter.api` | API | engine API adapter | Engine-API-Adapter | AdapterKind |
 | `adapter.import` | IMPORT | import adapter | Import-Adapter | AdapterKind |
+| `adapter.live` | LIVE | live model adapter | Live-Modell-Adapter | AdapterKind |
 | `error.invalid_topology` | INVALID_TOPOLOGY | Invalid topology | Ungültige Topologie | ErrorCode |
 | `error.invalid_rule` | INVALID_RULE | Invalid rule | Ungültige Regel | ErrorCode |
 | `error.invalid_transition` | INVALID_TRANSITION | Invalid transition | Ungültiger Übergang | ErrorCode |

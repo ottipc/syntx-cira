@@ -12,8 +12,10 @@ from pydantic import Field
 
 from ...contracts.ai import (LevelState, ModelConfig, ParameterSet, ProbeResult, ProviderCapabilities,
                              ProviderConfig)
+from ...contracts.f05_live import ModelRequest
 from ...contracts.s1_common import Tri, ui
-from ..base import FormModel, check_form
+from ..base import FormModel, ProviderError, ProviderResponse, Transport, WireRequest, WireResponse, check_form
+from ._chat import chat_wire, parse_chat
 
 
 class Settings(FormModel):
@@ -99,3 +101,21 @@ class OpenAICompatible:
             return ProbeResult(state=LevelState.UNKNOWN, reasons=("model list is not JSON",))
         ids = tuple(sorted(str(m.get("id")) for m in body.get("data", []) if isinstance(m, dict) and m.get("id")))
         return ProbeResult(state=LevelState.READY, models=ids[:500])
+
+    # ---- call path (P3) -------------------------------------------------------------------------------------
+    def to_wire(self, request: ModelRequest, provider: ProviderConfig, model: ModelConfig) -> WireRequest:
+        """Authorization headers are added by F08 right before the send; they never pass through a plugin."""
+        s = Settings.model_validate_json(json.dumps(provider.settings))
+        return chat_wire(provider.endpoint.rstrip("/") + s.chat_path, request, dict(s.extra_headers))
+
+    def from_wire(self, response: WireResponse) -> ProviderResponse | ProviderError:
+        return parse_chat(response)
+
+    def count_tokens_locally(self, request: ModelRequest, model: ModelConfig) -> int | None:
+        return None  # no local tokenizer yet ⇒ CONTEXT_UNVERIFIED, no send (v1.1 08.6); tokenizer plug-ins in P5
+
+    def attests_pinned(self, model: ModelConfig, reported_model_id: str) -> bool:
+        return False  # the interface binds no reported string to a revision ⇒ CLAIM_REPORTED at most (07.5)
+
+    def transport(self) -> Transport | None:
+        return None  # HTTP transport of F08

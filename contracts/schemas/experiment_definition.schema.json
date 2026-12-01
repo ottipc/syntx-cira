@@ -5,7 +5,8 @@
         "FIXTURE",
         "LOCAL",
         "API",
-        "IMPORT"
+        "IMPORT",
+        "LIVE"
       ],
       "title": "AdapterKind",
       "type": "string"

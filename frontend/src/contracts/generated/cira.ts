@@ -27,7 +27,7 @@ export type IsFixture = boolean
  * This interface was referenced by `CiraContracts`'s JSON-Schema
  * via the `definition` "AdapterKind".
  */
-export type AdapterKind = ("FIXTURE" | "LOCAL" | "API" | "IMPORT")
+export type AdapterKind = ("FIXTURE" | "LOCAL" | "API" | "IMPORT" | "LIVE")
 export type Available = boolean
 export type ConfigRef = string
 export type Point = string

@@ -98,7 +98,10 @@ class JobQueue:
         with self._lock:
             self._ctx[job_id] = ctx
         self._event(job_id, task, JobState.QUEUED)
-        self._q.put(ctx)
+        if self.inline:
+            self._run(ctx)
+        else:
+            self._q.put(ctx)
         return True
 
     def recover_on_start(self) -> list[str]:

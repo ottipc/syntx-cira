@@ -67,3 +67,26 @@ Marker: `@pytest.mark.s1t("S1T-…")`. Phase = phase that introduced the test.
 | S1T-DEF-06 | P2 | fixture and revision derivation |
 | S1T-TH-01 | P2 | Θ preview equals S₀ observation (bundles, budget usage); writes nothing |
 | S1T-TH-02 | P2 | target validity, preview limits (413) |
+| S1T-EIP-01 | P3 | EIP/1 typed whitelist: key sets, F04 order, no reduction, target goals only, unknown predicate rejected |
+| S1T-EIP-02 | P3 | model request and wire body/headers free of ids, hashes, approval, credential, secret; data only as DATA_JSON |
+| S1T-EIP-03 | P3 | text policy: labels/descriptions only with FULL; different request hash; part of the binding hash |
+| S1T-L5-01 | P3 | Ω_A change at an unobserved attribute ⇒ equal public bundles ⇒ equal request hash in both directions |
+| S1T-L6-01 | P3 | forward and inverse are separate requests (target only inverse), two calls per tick |
+| S1T-L6-02 | P3 | compiler/adapter stateless: order and repetition independent |
+| S1T-F05-01 | P3 | DirectionResultDocument strict (extra keys, coercion, missing step_id, direction rules) |
+| S1T-F05-02 | P3 | evidence validation (references, observed values, observability, goals, termination, trace refs) |
+| S1T-F05-03 | P3 | transducer without repair (NO_JSON, MULTIPLE_JSON, malformed, duplicate keys, fenced located unchanged) |
+| S1T-F05-04 | P3 | merge guard LIVE: without capability FAILED/REJECTED_CAPABILITY, with capability engine-merged |
+| S1T-F05-05 | P3 | ModelEvidence per attempt (PINNED_ATTESTED, CLAIM_REPORTED, NOT_REPORTED); one live_sweep_record per direction and attempt; no wall clock |
+| S1T-F05-06 | P3 | FAILED branch for rejected output (OUTPUT_INVALID, EVIDENCE_INVALID, MODEL_REFUSED), raw kept, no result; S₀ adapters BLOCKED unchanged |
+| S1T-EXEC-01 | P3 | approval binds subject, plan, binding, credential version; revoke, reject, rotation; FIXTURE without; LIVE never at S₀ |
+| S1T-EXEC-02 | P3 | CUSTOMER snapshot only to released endpoint with customer approval; blocked before send |
+| S1T-EXEC-03 | P3 | call and token limits, also under concurrency (never more reservations than the limit) |
+| S1T-EXEC-04 | P3 | no automatic retry of uncertain sends; retries only when nothing was sent or the provider says "not processed" |
+| S1T-EXEC-05 | P3 | error mapping onto SweepRun (08.5 table); errors never become results or UNDETERMINED |
+| S1T-EXEC-06 | P3 | call event sequence, revision = seq, idempotency and conflicts, terminal states |
+| S1T-EXEC-07 | P3 | crash matrix on restart, INTERRUPTED, owner resume, captured response translated without resend |
+| S1T-EXEC-08 | P3 | reconciliation MARK_NOT_SENT / AUTHORIZE_RESEND / ABANDON, re-execution, conflicts |
+| S1T-EXEC-09 | P3 | context check before every send (no bound, window exceeded, output bound unknown, no local tokenizer) |
+| S1T-EXEC-10 | P3 | rate limiting per (endpoint, credential): token buckets, wait bound, RATE_LIMITED before send |
+| S1T-SEC-01 | P3 | LIVE path: secret only in the vault; raw responses without authorization headers |

@@ -76,7 +76,8 @@ def test_s1_field_manifests_and_packages() -> None:
 
 @S1("S1T-ARCH-02")
 def test_s1_contract_modules_type_isolation() -> None:
-    allowed = {"common", "s1_common", "f05", "events", "execution", "status", "registry"}
+    # v1.1 02.3 L1: contracts/execution.py imports f05_live (P3: ModelEvidence), never the other way round
+    allowed = {"common", "s1_common", "f05", "f05_live", "events", "execution", "status", "registry"}
     for mod in ("s1_common", "events", "execution", "status"):
         tree = ast.parse((ROOT / f"backend/app/contracts/{mod}.py").read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -84,6 +85,9 @@ def test_s1_contract_modules_type_isolation() -> None:
                 assert (node.module or "").split(".")[0] in allowed, f"{mod} imports {node.module}"
             if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
                 assert not node.module.startswith("app."), f"{mod} imports {node.module}"
+    live = ast.parse((ROOT / "backend/app/contracts/f05_live.py").read_text(encoding="utf-8"))
+    live_mods = {n.module for n in ast.walk(live) if isinstance(n, ast.ImportFrom) and n.level == 1}
+    assert live_mods <= {"common", "s1_common", "f04_public", "f05"}, live_mods
     # f05 (engine boundary) never imports S₁ execution or registry types
     f05 = ast.parse((ROOT / "backend/app/contracts/f05.py").read_text(encoding="utf-8"))
     mods = {n.module for n in ast.walk(f05) if isinstance(n, ast.ImportFrom)}

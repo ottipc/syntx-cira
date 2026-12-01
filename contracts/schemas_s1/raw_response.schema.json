@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "CallKey": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 0,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "call_event_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Call Event Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell Id"
+        },
+        "direction": {
+          "$ref": "#/$defs/SweepDirection"
+        },
+        "experiment_id": {
+          "pattern": "^[a-z]+:[a-z0-9][a-z0-9_.:/\\-]{0,190}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "tick": {
+          "minimum": 0,
+          "title": "Tick",
+          "type": "integer"
+        },
+        "transport_try": {
+          "minimum": 0,
+          "title": "Transport Try",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "tick",
+        "direction",
+        "attempt",
+        "transport_try",
+        "call_event_id"
+      ],
+      "title": "CallKey",
+      "type": "object"
+    },
+    "SweepDirection": {
+      "enum": [
+        "FORWARD",
+        "INVERSE"
+      ],
+      "title": "SweepDirection",
+      "type": "string"
+    }
+  },
+  "$id": "cira.raw_response/1.0.0",
+  "additionalProperties": false,
+  "description": "Type raw_response (writer F08). Only allow-listed headers; never an authorization header.",
+  "properties": {
+    "body_b64": {
+      "title": "Body B64",
+      "type": "string"
+    },
+    "call_key": {
+      "$ref": "#/$defs/CallKey"
+    },
+    "headers": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Headers",
+      "type": "array"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "status_code": {
+      "title": "Status Code",
+      "type": "integer"
+    },
+    "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "call_key",
+    "status_code",
+    "headers",
+    "body_b64",
+    "size_bytes",
+    "truncated"
+  ],
+  "title": "RawResponse",
+  "type": "object"
+}

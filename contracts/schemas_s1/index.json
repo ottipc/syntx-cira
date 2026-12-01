@@ -1,16 +1,22 @@
 {
   "artifact_types": {
+    "call_record": "cira.call_record/1.0.0",
     "credential_ref": "cira.credential_ref/1.0.0",
     "dataset_snapshot": "cira.dataset_snapshot/1.0.0",
     "definition_revision": "cira.definition_revision/1.0.0",
     "engine_profile": "cira.engine_profile/1.0.0",
     "execution_binding": "cira.execution_binding/1.0.0",
+    "experiment_config": "cira.experiment_config/1.0.0",
     "intake_event": "cira.intake_event/1.0.0",
     "job_event": "cira.job_event/1.0.0",
+    "live_sweep_record": "cira.live_sweep_record/1.0.0",
     "mapping_spec": "cira.mapping_spec/1.0.0",
     "model_config": "cira.model_config/1.0.0",
     "parameter_set": "cira.parameter_set/1.0.0",
     "provider_config": "cira.provider_config/1.0.0",
+    "provider_request": "cira.provider_request/1.0.0",
+    "raw_response": "cira.raw_response/1.0.0",
+    "run_approval": "cira.run_approval/1.0.0",
     "source_snapshot": "cira.source_snapshot/1.0.0",
     "validation_report": "cira.validation_report/1.0.0"
   },

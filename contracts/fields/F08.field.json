@@ -7,19 +7,25 @@
   "carriers": [],
   "relations": [],
   "writes": [
+    "call_record",
     "credential_ref",
     "execution_binding",
     "job_event",
     "model_config",
     "parameter_set",
-    "provider_config"
+    "provider_config",
+    "raw_response",
+    "run_approval"
   ],
   "reads": [
-    "engine_profile"
+    "engine_profile",
+    "provider_request"
   ],
   "ports": [
     "JobQueue",
-    "AIConfigService"
+    "AIConfigService",
+    "ApprovalService",
+    "ExecutionService"
   ],
   "stages": [],
   "invariants": [
