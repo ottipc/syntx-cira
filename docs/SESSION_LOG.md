@@ -67,3 +67,5 @@
 - Erster erfolgreicher OpenAI-Lauf (2026-12-02 08:50): 2 Aufrufe erfasst, 8 754 / 1 789 Tokens, INVERSE COMPLETED,
   FORWARD OUTPUT_INVALID (`reference_status` außerhalb der Wertemenge). Nachtrag P5.2: Ausgabevertrag mit allen
   Objektformen und Wertemengen, aus dem Schema generiert.
+- Zweiter OpenAI-Lauf (09:11): FORWARD `target_assessment: []` ⇒ T08, INVERSE Ziel-IDs in `values` ⇒ Evidenz.
+  Nachtrag P5.3: zwei Formregeln im Ausgabevertrag, Validierung und Profil unverändert, Regressionstest.

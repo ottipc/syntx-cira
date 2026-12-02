@@ -26,7 +26,10 @@ OUTPUT_CONTRACT = """Output contract (cira.direction_result/1.0.0). Answer with 
  "proposals"?: [{"proposal_id", "subject_refs", "description_from_engine"}]                   (INVERSE only)}
 Laws: refer only to identifiers present in the engine input or to step_ids of your own trace. A value with
 epistemic_class SOURCE_OBSERVATION equals the observed value it is derived from. DETERMINED needs a value and an
-epistemic class other than OPEN_REFERENCE; whatever is not determinable stays UNDETERMINED. No extra keys."""
+epistemic class other than OPEN_REFERENCE; whatever is not determinable stays UNDETERMINED. No extra keys.
+Form rules: (1) A FORWARD document omits the keys target_assessment and proposals entirely: neither null nor [].
+(2) In both directions, output.values[].attribute_ref is only an attribute identifier of the engine input
+(topology.nodes[].attributes[].attribute_id, attr:<node>/<name>); goals are assessed only in target_assessment."""
 
 
 def _schema_reference() -> str:
@@ -54,7 +57,8 @@ def _schema_reference() -> str:
         shapes.append(f"  {name} {{{fields}}}")
     values = [f"  {n} = {'|'.join(map(str, v))}" for n, v in sorted(enums.items())]
     return ("Shapes (field? = optional, X[] = list of X):\n" + "\n".join(shapes) +
-            "\noperator_ref is one of the *OperatorRef shapes. Closed value sets (use exactly these strings):\n" + "\n".join(values))
+            "\noperator_ref is one of the *OperatorRef shapes. Closed value sets (use exactly these strings):\n" +
+            "\n".join(values))
 
 
 OUTPUT_CONTRACT = OUTPUT_CONTRACT + "\n" + _schema_reference()

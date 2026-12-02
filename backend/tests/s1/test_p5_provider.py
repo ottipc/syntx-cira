@@ -44,6 +44,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
     rate_limit_first: set[str] = set()
     report_suffix = ""
     no_credit = False
+    mutate: Any = None  # (eip, document) -> document: reproduces deviations observed in live runs
 
     def log_message(self, *a: Any) -> None:
         pass
@@ -80,7 +81,8 @@ class Stub(http.server.BaseHTTPRequestHandler):
             Stub.rate_limit_first.discard(key)
             self._json(429, {"error": {"code": "rate_limit_exceeded"}}, {"Retry-After": "0"})
             return
-        text = json.dumps(echo_document(eip))
+        doc = echo_document(eip)
+        text = json.dumps(Stub.mutate(eip, doc) if Stub.mutate else doc)
         self._json(200, {"id": "chatcmpl-stub", "object": "chat.completion", "model": body["model"] + Stub.report_suffix,
                          "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
                                       "finish_reason": "stop"}],
@@ -89,7 +91,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
 
 @pytest.fixture
 def stub() -> Iterator[str]:
-    Stub.seen, Stub.rate_limit_first, Stub.report_suffix, Stub.no_credit = [], set(), "", False
+    Stub.seen, Stub.rate_limit_first, Stub.report_suffix, Stub.no_credit, Stub.mutate = [], set(), "", False, None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
@@ -447,3 +449,45 @@ def test_output_contract_names_every_closed_value_set() -> None:
             assert f"  {name} {{" in OUTPUT_CONTRACT, name
             for field in d["properties"]:
                 assert field in OUTPUT_CONTRACT, (name, field)
+
+
+@S1("S1T-LIVE-02")
+def test_form_rules_in_contract_and_live_deviations_stay_rejected(api: Api, stub: str) -> None:
+    """P5.3 regression of the second live run (2026-12-02 09:11). The two form rules travel in the instruction text;
+    the deviations seen live are still rejected exactly as before — validation contracts unchanged, nothing repaired:
+    FORWARD with "target_assessment": [] ⇒ OUTPUT_INVALID (T08); INVERSE with goal ids as attribute_ref ⇒
+    EVIDENCE_INVALID (attribute not in the observable topology)."""
+    def as_seen_live(eip: dict[str, Any], doc: dict[str, Any]) -> dict[str, Any]:
+        if eip["direction"] == "FORWARD":
+            return {**doc, "target_assessment": []}
+        goals = [g["goal_id"] for g in eip["target"]["goals"]]
+        return {**doc, "output": {**doc["output"], "values": [{"attribute_ref": g, "status": "UNDETERMINED"}
+                                                              for g in goals]}}
+    Stub.mutate = as_seen_live
+    b = openai_binding(api, stub)
+    exp = run_config(api, live_config(api, snapshot(api), b["binding"]["binding_hash"]))["experiment_id"]
+    posts = [x for x in Stub.seen if x["path"] == "/v1/chat/completions"]
+    assert len(posts) == 2, "one send per direction, no retry on an invalid document"
+    for x in posts:
+        system = next(m["content"] for m in x["body"]["messages"] if m["role"] == "system")
+        assert "A FORWARD document omits the keys target_assessment and proposals entirely: neither null nor []." \
+            in system
+        assert "output.values[].attribute_ref is only an attribute identifier of the engine input" in system
+        assert "goals are assessed only in target_assessment" in system
+    slots = {s["slot"]["stage"]: s for s in api.get(f"/s1/experiments/{exp}/status").json()["slots"]}
+    fw, inv = slots["FORWARD"], slots["INVERSE"]
+    assert fw["status"] == "FAILED" and fw["error"]["code"] == "OUTPUT_INVALID"
+    assert "a FORWARD document carries neither target_assessment nor proposals (T08)" in fw["error"]["message"]
+    assert inv["status"] == "FAILED" and inv["error"]["code"] == "EVIDENCE_INVALID"
+    assert inv["error"]["message"].endswith("attribute not in the observable topology")
+
+    # the unchanged transducer alone: [] for FORWARD is rejected, the key left out is accepted (no repair either way)
+    from app.contracts.f05 import SweepDirection
+    from app.syntx_adapter.transducer import OutputTransducer, TransduceError
+    eip_fw = next(e for e in (json.loads(next(m["content"] for m in x["body"]["messages"] if m["role"] == "user"))
+                              for x in posts) if e["direction"] == "FORWARD")
+    deviant = json.dumps(as_seen_live(eip_fw, echo_document(eip_fw)))
+    rejected = OutputTransducer().to_document(deviant, SweepDirection.FORWARD)
+    assert isinstance(rejected, TransduceError) and "T08" in rejected.detail
+    accepted = OutputTransducer().to_document(json.dumps(echo_document(eip_fw)), SweepDirection.FORWARD)
+    assert not isinstance(accepted, TransduceError) and accepted.target_assessment is None
