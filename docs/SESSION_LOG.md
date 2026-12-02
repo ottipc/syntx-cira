@@ -72,3 +72,5 @@
 - Dritter OpenAI-Lauf (09:41): Formregeln 1–2 erfüllt, FORWARD-Werte gleich den beobachteten, `derived_from` fehlt
   ⇒ Evidenz. Nachtrag P5.4: Abgleich aller Prüfungen mit dem gesendeten Vertrag, Formregeln (1)–(10) gesammelt,
   Validatoren/Transducer/Profil unverändert, Audit-Test mit 33 Verstoßfällen.
+- Vierter OpenAI-Lauf (10:04) mit P5.4-Vertrag: FORWARD und INVERSE COMPLETED, 11 242 / 1 021 Tokens. Inhalt:
+  FORWARD 8/9 gleich Referenz (n05 Stand t0), INVERSE `goal:n03_healthy` NOT_MET bei erfüllter Regel. P5 abgeschlossen.
