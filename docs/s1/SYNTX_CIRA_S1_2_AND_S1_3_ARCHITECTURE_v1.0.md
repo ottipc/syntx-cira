@@ -225,3 +225,10 @@ Hinweis Integration: Die neurovisuelle Oberfläche (LivingBench, Organismus) lie
    Punkt; der Laufrhythmus (SEM-048) bleibt Laufzuständen vorbehalten (Teilnehmer, Slots, Jobs).
 4. **SEM-043** (Herkunftssiegel) trägt `ink.secondary`: `brand.core` ist dekorativ und für Zeichen gesperrt (TX22).
 5. **Lauf ohne KI:** in der Konfiguration wählbar (Adapter FIXTURE: gespeicherte Ergebnisse, keine Modellaufrufe); mit Bindung LIVE.
+
+## Nachtrag v1.0.3 · Einstieg aus der Analyse (2026-12-02, Eigentümerfreigabe)
+
+Nachtrag v1.0.2 #1 ist erledigt: Die Ansichtsleiste endet mit „▸ Studios“ (Haarlinie, nach Ansicht 11) und führt nach
+`/studio/data` in der aktuellen Sprache. Die 33 Referenzbilder der Ansichten sind neu abgenommen; sie weichen nur im
+Leistenband unter Ansicht 11 ab (Nachweis: `docs/s1/reports/S1_2_ENTRY_BASELINES.md`). Die Kontextleiste bleibt
+unverändert.
