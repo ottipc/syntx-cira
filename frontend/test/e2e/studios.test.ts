@@ -117,6 +117,8 @@ describe("[S1.2-180s] the three studios against the real backend", () => {
       await row.locator('[data-term="s1.data.choose"]').click();
     }
     expect(await p.locator("[data-selected-kind]").count()).toBe(7);
+    await p.locator(".s1-content").evaluate((e) => { e.scrollTop = 0; });
+    await p.screenshot({ path: join(app, "test-results", "studio-data-top.png") });
     // Θ preview: a preview frame with the server's limits
     await p.locator('[data-term="s1.data.theta"]').click();
     await p.waitForSelector('[data-part="theta"] [data-sem="SEM-044"] [data-tick]');
