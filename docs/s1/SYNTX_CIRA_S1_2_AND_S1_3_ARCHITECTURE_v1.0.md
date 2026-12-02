@@ -232,3 +232,21 @@ Nachtrag v1.0.2 #1 ist erledigt: Die Ansichtsleiste endet mit „▸ Studios“ 
 `/studio/data` in der aktuellen Sprache. Die 33 Referenzbilder der Ansichten sind neu abgenommen; sie weichen nur im
 Leistenband unter Ansicht 11 ab (Nachweis: `docs/s1/reports/S1_2_ENTRY_BASELINES.md`). Die Kontextleiste bleibt
 unverändert.
+
+## Nachtrag v1.0.4 · Register-Synchronisation der Studios (2026-12-02, Claude · GPT · Gemini · Owner)
+
+1. **Serverwerte:** jeder in den Studios gezeigte Serverwert läuft über einen Begriff `s1.e.<gruppe>.<wert>` (EN/DE);
+   gemeinsame Werte über die S₀-Begriffe (Stufe, Richtung, Aggregation, Kennzahl, Relation, Fallmenge). Ein Wert
+   ohne Begriff bleibt als Code sichtbar.
+2. **Urteilszeichen:** SEM-049 trifft zu (Scheibe, `eval.coherent`), SEM-050 trifft teilweise zu (halbe Scheibe,
+   `eval.partial`), SEM-051 trifft nicht zu / nicht vergleichbar (Scheibe im Doppelring, `eval.violation`), SEM-052
+   unbekannt / ungeprüft (Ring mit offener Schraffur, `open.epistemic`, V0), SEM-056 nicht zutreffend (gepunktetes
+   leeres Quadrat, `open.absent`, V0); nicht auswertbar bleibt SEM-045, Sendeergebnis unbekannt SEM-041. Die vier
+   Arten „keine Antwort“ teilen nie ein Zeichen.
+3. **Studio-Gegenstand:** SEM-053 Daten (□ `space.actual`), SEM-054 KI (⊡ `space.reconstructed`), SEM-055 Lauf
+   (○ Tinte). DEC-10 Studio-Akzent, DEC-11 Studio-Kette. Das Markenlicht trägt keinen Zustand (TX22): FROZEN,
+   Eigentümerflagge und RUNNING in Tinte.
+4. **Vergleich:** Kennzahl-Blöcke; je Paar Relation (mit S₀-Raumsilhouette), Fallmenge, Aggregation und Serienschlüssel;
+   Koordinaten statt Zellschlüssel; Urteilskette kontrolliert → Identität → Zustand → Zahl als kompakte Zeichen
+   (Name und Tooltip je Zeichen), Aufklappen zeigt alle Begriffe, Messschlüssel und `reasons[]` im Klartext; Legende.
+5. **Referenzen:** Inhalts-Hashes als Fingerabdruck (`#a54b39…7efb`), ein Klick zeigt die volle Referenz.

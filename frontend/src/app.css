@@ -1215,14 +1215,6 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
 .s1-nav a:hover { color: var(--ink-1); border-color: var(--border-block); }
 .s1-nav a[aria-current="page"] { color: var(--ink-1); border-color: var(--s1-accent-line); background: var(--s1-accent-tint); }
 .s1-nav .mono-value { color: var(--ink-3); }
-/* studio nodes in the space silhouettes of S₀: data square (actual), AI inset square (reconstructed), run ring (brand) */
-.s1-nav-node { width: var(--space-8); height: var(--space-8); flex: none; border: var(--border-width-emphasis) solid var(--ink-3); }
-[data-studio-link="data"] .s1-nav-node { border-color: var(--col-space-actual); }
-[data-studio-link="ai"] .s1-nav-node { border-color: var(--col-space-reconstructed); border-radius: var(--radius-reconstructed);
-  box-shadow: inset 0 0 0 var(--border-width-base) var(--col-surface-void), inset 0 0 0 var(--space-4) var(--col-space-reconstructed); }
-[data-studio-link="run"] .s1-nav-node { border-color: var(--col-brand-core); border-radius: 50%; }
-.s1-nav a[aria-current="page"] .s1-nav-node { background: var(--s1-accent); }
-[data-studio-link="ai"][aria-current="page"] .s1-nav-node { background: transparent; }
 
 /* operating band: pills in the S₀ exec-pill shape */
 .s1-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); flex-wrap: wrap; z-index: var(--z-chrome);
@@ -1232,11 +1224,8 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
   border-radius: var(--space-12); font-size: var(--type-micro-size); line-height: var(--type-micro-line); letter-spacing: var(--type-micro-tracking);
   text-transform: var(--type-micro-transform); color: var(--ink-1); white-space: nowrap; }
 .s1-pill .mono-value { text-transform: none; color: var(--ink-2); }
-.s1-pill-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--ink-3); }
 .s1-pill[data-tone="ok"] { border-color: color-mix(in srgb, var(--col-eval-coherent) 45%, var(--col-border-strong)); }
-.s1-pill[data-tone="ok"] .s1-pill-dot { background: var(--col-eval-coherent); animation: s1-breathe var(--motion-brand-breath) ease-in-out infinite; }
 .s1-pill[data-tone="halt"] { border-color: color-mix(in srgb, var(--col-eval-violation) 55%, var(--col-border-strong)); }
-.s1-pill[data-tone="halt"] .s1-pill-dot { background: var(--col-eval-violation); }
 .s1-pill[data-tone="paused"] { border-style: dashed; }
 .s1-token { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
 .s1-token .s1-field { flex-direction: row; align-items: center; }
@@ -1246,9 +1235,6 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
 .s1-content { padding: var(--space-24) var(--space-24) var(--space-32); }
 .s1-studio-head { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-12); align-items: center; margin-bottom: var(--space-16); }
 .s1-studio-head .s1-step { grid-column: 2; margin: var(--space-4) 0 0; }
-.s1-studio-mark { width: var(--space-12); height: var(--space-12); border: var(--border-width-emphasis) solid var(--s1-accent); background: var(--s1-accent-tint); }
-[data-studio-shell="ai"] .s1-studio-mark { border-radius: var(--radius-reconstructed); box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--col-surface-void), inset 0 0 0 var(--space-8) var(--s1-accent); }
-[data-studio-shell="run"] .s1-studio-mark { border-radius: 50%; box-shadow: 0 0 var(--space-12) var(--s1-accent-tint); }
 .s1-studio, .s1-studio > .grid-2 { align-items: start; }
 .s1-studio > .grid-2 + .s1-section { margin-top: var(--space-16); }
 .s1-studio > *, .s1-studio .stack > * { min-width: 0; }
@@ -1327,16 +1313,12 @@ a.s1-primary { display: inline-flex; text-decoration: none; }
 
 /* readiness R0–R4 as a cascade: one line, one node per level, the node carries the evaluation colour */
 .s1-ladder { list-style: none; margin: 0; padding: 0 0 0 var(--space-4); display: grid; gap: var(--space-8); position: relative; }
-.s1-ladder::before { content: ""; position: absolute; left: calc(var(--space-4) + var(--space-4) / 2); top: var(--space-8); bottom: var(--space-8);
+.s1-ladder::before { content: ""; position: absolute; left: calc(var(--space-4) + var(--space-12) / 2); top: var(--space-8); bottom: var(--space-8);
   width: var(--border-width-base); background: var(--border-block); }
 .s1-ladder li { display: grid; grid-template-columns: auto auto 1fr auto; gap: var(--space-8); align-items: center; position: relative; }
+.s1-ladder li > .s1-verdict[data-compact] { z-index: 1; background: var(--col-surface-void); border-radius: 50%; }
 .s1-ladder li > .secondary { grid-column: 3 / -1; font-size: var(--type-micro-size); }
-.s1-ladder li::before { content: ""; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--col-surface-void);
-  border: var(--border-width-emphasis) solid var(--ink-3); z-index: 1; }
-.s1-ladder li[data-state="READY"]::before { border-color: var(--col-eval-coherent); background: var(--col-eval-coherent); }
-.s1-ladder li[data-state="NOT_READY"]::before { border-color: var(--col-eval-violation); background: var(--col-eval-violation); }
-.s1-ladder li[data-state="UNKNOWN"]::before { border-style: dashed; border-color: var(--col-open-epistemic); }
-.s1-ladder li > .row { justify-self: end; }
+.s1-ladder li > .s1-verdict:not([data-compact]) { justify-self: end; }
 .s1-ladder li > .mono-value:first-of-type { color: var(--ink-2); }
 
 /* SEM-048 run rhythm (S₁.3 05) in the exec-pill shape; one rhythm per state, still under reduced motion */
@@ -1349,7 +1331,7 @@ a.s1-primary { display: inline-flex; text-decoration: none; }
 .s1-run[data-rhythm="split"] .s1-run-dot { background: linear-gradient(90deg, var(--col-eval-coherent) 50%, var(--col-eval-partial) 50%);
   animation: s1-breathe var(--motion-brand-breath) ease-in-out infinite; }
 .s1-run[data-rhythm="split"] { border-color: color-mix(in srgb, var(--col-eval-partial) 45%, var(--col-border-strong)); }
-.s1-run[data-rhythm="active"] .s1-run-dot { background: var(--col-brand-core); box-shadow: 0 0 var(--space-8) var(--col-brand-core);
+.s1-run[data-rhythm="active"] .s1-run-dot { background: var(--ink-1); box-shadow: 0 0 var(--space-8) var(--ink-2);
   animation: s1-breathe calc(var(--motion-brand-breath) / 2) ease-in-out infinite; }
 .s1-run[data-rhythm="beacon"] .s1-run-dot { background: var(--col-space-observed); animation: s1-beacon calc(var(--motion-brand-breath) / 7) ease-in-out infinite; }
 .s1-run[data-rhythm="beacon"] { border-style: dashed; border-color: var(--col-space-observed); }
@@ -1368,7 +1350,7 @@ a.s1-primary { display: inline-flex; text-decoration: none; }
 .s1-dispatch { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); color: var(--col-space-observed);
   border: var(--border-width-emphasis) dashed var(--col-space-observed); border-radius: var(--space-12); font-size: var(--type-micro-size);
   box-shadow: 0 0 0 var(--border-width-emphasis) var(--col-surface-void), 0 0 0 calc(var(--border-width-emphasis) * 2) color-mix(in srgb, var(--col-space-observed) 40%, transparent); }
-/* SEM-042 maturity: a contour that hardens from draft (dashed) to frozen (double, crystalline); the dot is the evaluation */
+/* SEM-042 maturity: a contour that hardens from draft (dashed) to frozen (double, diamond node, ink); the node is the evaluation */
 .s1-maturity { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); border: var(--border-width-base) dashed var(--ink-3);
   border-radius: var(--space-12); font-size: var(--type-micro-size); line-height: var(--type-micro-line); color: var(--ink-2); white-space: nowrap; }
 .s1-maturity::before { content: ""; width: var(--space-4); height: var(--space-4); border-radius: 50%; background: var(--ink-3); }
@@ -1377,8 +1359,8 @@ a.s1-primary { display: inline-flex; text-decoration: none; }
 .s1-maturity[data-status="REVIEW"]::before, .s1-maturity[data-status="STALE_BASE"]::before { background: var(--col-eval-partial); }
 .s1-maturity[data-status="INVALID"] { border-color: var(--col-eval-violation); }
 .s1-maturity[data-status="INVALID"]::before { background: var(--col-eval-violation); }
-.s1-maturity[data-status="FROZEN"] { border-style: double; border-width: calc(var(--border-width-emphasis) * 1.5); border-color: var(--col-brand-core); color: var(--ink-1); }
-.s1-maturity[data-status="FROZEN"]::before { background: var(--col-brand-core); border-radius: 0; transform: rotate(45deg); }
+.s1-maturity[data-status="FROZEN"] { border-style: double; border-width: calc(var(--border-width-emphasis) * 1.5); border-color: var(--ink-1); color: var(--ink-1); }
+.s1-maturity[data-status="FROZEN"]::before { background: var(--ink-1); border-radius: 0; transform: rotate(45deg); }
 .s1-maturity[data-status="RETIRED"] { color: var(--ink-3); border-color: var(--ink-3); text-decoration: line-through; }
 /* SEM-043 origin seal in the S₀ origin-badge language: synthetic hatched (like the test fixture), customer doubled and solid */
 .s1-origin { display: inline-flex; gap: var(--space-4); align-items: center; font-size: var(--type-micro-size); line-height: var(--type-micro-line);
@@ -1397,16 +1379,102 @@ a.s1-primary { display: inline-flex; text-decoration: none; }
   background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-open-hatch-size),
   color-mix(in srgb, var(--col-open-epistemic) calc(var(--pattern-open-hatch-opacity) * 100%), transparent) 0 calc(var(--pattern-open-hatch-size) + var(--border-width-base))); }
 /* SEM-045 not evaluable: an empty slot on void, motionless (V0), never a zero */
-.s1-absent { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); color: var(--col-open-absent);
+.s1-absent { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); color: var(--col-open-absent); white-space: nowrap;
   border: var(--border-width-base) dashed var(--col-open-absent); background: var(--col-surface-void); font-size: var(--type-micro-size); }
-/* SEM-046 repeat evidence; SEM-047 owner decision in the brand light */
+/* SEM-046 repeat evidence; SEM-047 owner decision in ink (the brand light never carries meaning, TX22) */
 .s1-elig { margin-left: var(--space-4); font-size: var(--type-micro-size); color: var(--ink-3); }
 .s1-elig[data-elig="ELIGIBLE"], .s1-elig[data-elig="ELIGIBLE_MEASUREMENT"] { color: var(--col-eval-coherent); }
 .s1-owner { display: inline-flex; gap: var(--space-4); align-items: center; color: var(--ink-1); font-weight: var(--type-section-weight); }
-.s1-owner > span:first-child { color: var(--col-brand-core); }
-@media (prefers-reduced-motion: reduce) { .s1-run-dot, .s1-pending-dot, .s1-pill-dot { animation: none; } }
+.s1-owner > span:first-child { color: var(--ink-1); }
+@media (prefers-reduced-motion: reduce) { .s1-run-dot, .s1-pending-dot { animation: none; } }
 /* S₁.2 entry into the studios at the end of the view rail, set apart by a hairline */
 .rail .rail-studios { margin-top: var(--space-8); border-top: var(--border-width-base) solid var(--border-block); padding-top: var(--space-8); }
 /* comparison: only deviations are coloured (partial = needs a look); agreement stays in the neutral ink */
 .s1-matrix tr:not([data-state-cmp="COMPARABLE"]) td:nth-child(7), .s1-matrix tr:not([data-numeric-cmp="EVALUABLE"]) td:nth-child(8) { color: var(--col-eval-partial); }
 .s1-matrix td:nth-child(2) { font-size: var(--type-micro-size); }
+
+/* ---- S₁ register sync: verdict signs SEM-049…052/056, studio subjects SEM-053…055, references, comparison ------------ */
+/* verdict node: the shape alone tells holds · in part · does not hold · unknown · not applicable (colour repeats it) */
+.s1-verdict { display: inline-flex; gap: var(--space-8); align-items: center; white-space: nowrap; }
+.s1-vnode { flex: none; width: var(--space-8); height: var(--space-8); border-radius: 50%; box-sizing: border-box; }
+.s1-verdict[data-compact] .s1-vnode { width: var(--space-12); height: var(--space-12); }
+.s1-verdict[data-tone="ok"] .s1-vnode { background: var(--col-eval-coherent); }
+.s1-verdict[data-tone="partial"] .s1-vnode { border: var(--border-width-emphasis) solid var(--col-eval-partial);
+  background: linear-gradient(90deg, var(--col-eval-partial) 50%, transparent 50%); }
+.s1-verdict[data-tone="halt"] .s1-vnode { background: var(--col-eval-violation); width: calc(var(--space-8) - var(--space-4) / 2); height: calc(var(--space-8) - var(--space-4) / 2);
+  margin: calc(var(--space-4) / 4); box-shadow: 0 0 0 var(--border-width-base) var(--col-surface-void), 0 0 0 var(--border-width-emphasis) var(--col-eval-violation),
+  0 0 0 calc(var(--border-width-emphasis) + var(--border-width-base)) var(--col-surface-void), 0 0 0 calc(var(--border-width-emphasis) * 2) var(--col-eval-violation); }
+.s1-verdict[data-compact][data-tone="halt"] .s1-vnode { width: var(--space-8); height: var(--space-8); margin: calc(var(--space-4) / 2); }
+.s1-verdict[data-tone="unknown"] .s1-vnode { border: var(--border-width-base) solid var(--col-open-epistemic);
+  background-image: repeating-linear-gradient(45deg, transparent 0 calc(var(--space-4) / 2),
+  color-mix(in srgb, var(--col-open-epistemic) calc(var(--pattern-open-hatch-opacity) * 100%), transparent) 0 var(--space-4)); }
+.s1-verdict[data-tone="na"] .s1-vnode { border-radius: 0; border: var(--border-width-emphasis) dotted var(--col-open-absent); background: var(--col-surface-void); }
+.s1-verdict[data-tone="na"], .s1-verdict[data-tone="unknown"] { color: var(--ink-2); }
+/* not evaluable (SEM-045) and send-uncertain (SEM-041) in their compact forms */
+.s1-absent[data-compact] { padding: 0 var(--space-4); }
+.s1-dispatch[data-compact] { padding: 0 var(--space-4); }
+.s1-elig[data-compact] { margin-left: var(--space-4); }
+.s1-elig:not([data-elig="ELIGIBLE"]):not([data-elig="ELIGIBLE_MEASUREMENT"])[data-compact] > span { opacity: 0.6; }
+
+/* studio subject (SEM-053…055) in the S₀ space silhouettes */
+.s1-studio-sign { display: inline-block; flex: none; width: var(--space-8); height: var(--space-8); box-sizing: border-box; border: var(--border-width-emphasis) solid var(--ink-3); }
+.s1-studio-sign[data-size="head"] { width: var(--space-16); height: var(--space-16); }
+.s1-studio-sign[data-studio-sign="data"] { border-color: var(--col-space-actual); }
+.s1-studio-sign[data-studio-sign="ai"] { border-color: var(--col-space-reconstructed); border-radius: var(--radius-reconstructed);
+  box-shadow: inset 0 0 0 var(--border-width-base) var(--col-surface-void), inset 0 0 0 var(--space-4) var(--col-space-reconstructed); }
+.s1-studio-sign[data-studio-sign="run"] { border-color: var(--ink-1); border-radius: 50%; }
+.s1-nav a[aria-current="page"] .s1-studio-sign[data-studio-sign="data"], .s1-studio-sign[data-size="head"][data-studio-sign="data"] { background: color-mix(in srgb, var(--col-space-actual) 35%, transparent); }
+.s1-studio-sign[data-size="head"][data-studio-sign="ai"] { box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--col-surface-void), inset 0 0 0 var(--space-8) var(--col-space-reconstructed); }
+.s1-studio-sign[data-size="head"][data-studio-sign="run"] { box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--col-surface-void), inset 0 0 0 var(--space-4) var(--ink-2); }
+.s1-studio-head > .s1-studio-sign { grid-row: 1; }
+
+/* references: the fingerprint, one click for the whole */
+.s1-ref { display: inline-flex; gap: var(--space-4); align-items: baseline; min-width: 0; }
+.s1-ref-kind { font-size: var(--type-micro-size); color: var(--ink-3); text-transform: var(--type-micro-transform); letter-spacing: var(--type-micro-tracking); }
+.s1-ref-hash { font-family: var(--type-mono-id-family); font-size: var(--type-mono-id-size); color: var(--ink-2); background: transparent; border: 0;
+  border-bottom: var(--border-width-base) dotted var(--ink-3); padding: 0; cursor: pointer; text-align: left; }
+.s1-ref-hash:hover { color: var(--ink-1); }
+.s1-ref[data-open] .s1-ref-hash { word-break: break-all; color: var(--ink-1); user-select: all; }
+.s1-ref-algo { color: var(--ink-3); margin-right: calc(var(--space-4) / 2); }
+.s1-shell select option { font-family: var(--type-mono-id-family); }
+
+/* run counts, slots, coordinates, intake steps, dependencies */
+.s1-count { display: inline-flex; gap: var(--space-4); align-items: center; }
+.s1-slot-name { display: inline-flex; gap: var(--space-4); align-items: baseline; flex-wrap: wrap; }
+.s1-intake-step { display: inline-flex; align-items: center; }
+.s1-intake-step + .s1-intake-step::before { content: ""; width: var(--space-16); height: var(--border-width-base); background: var(--border-block); margin-right: var(--space-8); }
+.s1-kind > header { gap: var(--space-12); }
+.s1-kind-name { color: var(--ink-1); font-weight: var(--type-section-weight); }
+.s1-dep { font-size: var(--type-micro-size); }
+.s1-dep[data-binding="VAL"] { border-bottom: var(--border-width-base) dashed var(--ink-3); }
+
+/* comparison: metric blocks, a pair as two coordinates joined, the verdict chain with its disclosure, the legend */
+.s1-legend { display: flex; gap: var(--space-8) var(--space-16); align-items: center; flex-wrap: wrap; padding: var(--space-8) var(--space-12);
+  border: var(--border-width-base) solid var(--border-block); background: color-mix(in srgb, var(--col-surface-void) 60%, transparent); }
+.s1-legend > * { font-size: var(--type-micro-size); }
+.s1-matrix > header .s1-word { color: var(--ink-1); font-weight: var(--type-section-weight); }
+.s1-metric-row th { text-align: left; padding: var(--space-12) var(--space-8) var(--space-4); color: var(--ink-1); font-weight: var(--type-section-weight);
+  border-bottom: var(--border-width-base) solid var(--s1-accent-line); }
+.s1-metric-row th .mono-value { color: var(--ink-3); margin-right: var(--space-4); }
+.s1-pair { white-space: nowrap; }
+.s1-pair-link { display: inline-block; width: var(--space-16); height: var(--border-width-base); margin: 0 var(--space-4); vertical-align: middle; background: var(--ink-3); }
+.s1-chain > summary { display: inline-flex; align-items: center; gap: 0; cursor: pointer; list-style: none; }
+.s1-chain > summary::-webkit-details-marker { display: none; }
+.s1-chain > summary::after { content: "▾"; margin-left: var(--space-8); color: var(--ink-3); font-size: var(--type-micro-size); }
+.s1-chain[open] > summary::after { content: "▸"; }
+.s1-chain-link { display: inline-block; width: var(--space-8); height: var(--border-width-base); background: var(--border-block); }
+.s1-chain-detail { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-12); margin: var(--space-8) 0 0; font-size: var(--type-micro-size); }
+.s1-chain-detail dt { color: var(--ink-3); }
+.s1-chain-detail dd { margin: 0; }
+.s1-chain-detail .s1-reason { grid-column: 1 / -1; }
+.s1-series { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); align-items: baseline; }
+.s1-series-key { font-size: var(--type-micro-size); color: var(--ink-3); flex-basis: 100%; }
+/* relation words carry the S₀ space silhouettes: reference □ actual, observed ● observed, reconstructed ⊡ reconstructed */
+.s1-word[data-group="relation"]::before { content: ""; display: inline-block; width: var(--space-8); height: var(--space-8); margin-right: var(--space-4);
+  box-sizing: border-box; vertical-align: baseline; border: var(--border-width-base) solid var(--ink-3); }
+.s1-word[data-group="relation"][data-value="A"]::before { border: var(--border-width-emphasis) solid var(--col-space-actual); }
+.s1-word[data-group="relation"][data-value="O"]::before { border: 0; border-radius: 50%; background: var(--col-space-observed); }
+.s1-word[data-group="relation"][data-value="R"]::before { border: var(--border-width-emphasis) solid var(--col-space-reconstructed); border-radius: var(--radius-reconstructed);
+  box-shadow: inset 0 0 0 var(--border-width-base) var(--col-surface-void), inset 0 0 0 var(--space-4) var(--col-space-reconstructed); }
+.s1-word[data-group="relation"][data-value="A_R"]::before { border: var(--border-width-emphasis) solid var(--col-space-actual); border-right-color: var(--col-space-reconstructed); border-bottom-color: var(--col-space-reconstructed); }
+.s1-word[data-group="relation"][data-value="A_O"]::before { border: var(--border-width-emphasis) solid var(--col-space-actual); border-right-color: var(--col-space-observed); border-bottom-color: var(--col-space-observed); }

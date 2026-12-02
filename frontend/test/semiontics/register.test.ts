@@ -140,8 +140,9 @@ describe("[TX23][AK-GUI-14] colour rules on the token set", () => {
       for (const sem of reg.sems as J[]) expect(sem.channels.color, sem.id).not.toBe(d);
     }
     // ADR-0007: DEC-01–03; ADR-0008 (architecture v2.0.3): DEC-04 emblem, DEC-05 arcs, DEC-06 axes, DEC-07 vignette, DEC-08 light;
-    // ADR-0009 (Living NSFE v1.2.0, IC-25): DEC-09 morphogenetic ground
-    expect((reg.decorative as J[]).map((d) => d.id)).toEqual(["DEC-01", "DEC-02", "DEC-03", "DEC-04", "DEC-05", "DEC-06", "DEC-07", "DEC-08", "DEC-09"]);
+    // ADR-0009 (Living NSFE v1.2.0, IC-25): DEC-09 morphogenetic ground; S₁.2/S₁.3 addendum v1.0.4: DEC-10 studio accent, DEC-11 studio chain
+    expect((reg.decorative as J[]).map((d) => d.id)).toEqual(["DEC-01", "DEC-02", "DEC-03", "DEC-04", "DEC-05", "DEC-06", "DEC-07", "DEC-08", "DEC-09",
+      "DEC-10", "DEC-11"]);
   });
   it("[TX23] text over the neural field at its maximum opacity keeps ≥ 4.5 : 1", () => {
     const a = Number(reg.tokens.opacity[cr.network_max_opacity]);

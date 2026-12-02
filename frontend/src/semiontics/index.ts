@@ -41,4 +41,4 @@ export * as calyx from "./organism/calyx";
 export * as grammar from "./organism/grammar";
 export { actionsBefore, DEMO00, DEMO_ACTIONS, DEMO_TOTAL_MS, demoClockText, demoNext, dueActions, phaseLeft, stepAt, stepStartMs, type Demo00Step, type DemoAction } from "./organism/demo00";
 export { restPhases, couplingSpec } from "./organism/phase";
-export { DispatchMark, EligibilityMark, MaturityRing, NotEvaluable, OriginSeal, OwnerSeal, PreviewFrame, RunRhythm } from "./primitives/S1Signs";
+export { DispatchMark, EligibilityMark, MaturityRing, NotEvaluable, OriginSeal, OwnerSeal, PreviewFrame, RunRhythm, StudioMark, Verdict, type Tone } from "./primitives/S1Signs";

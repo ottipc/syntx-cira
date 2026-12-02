@@ -878,3 +878,94 @@
 | `s1.f.max_output_tokens_total` | ui | Max. output tokens total | Max. Ausgabe-Token gesamt | field |
 | `s1.f.rationale` | ui | Rationale | Begründung | field |
 | `s1.f.note` | ui | Note | Notiz | field |
+| `s1.sem.verdict_ok` | ui | Holds | Trifft zu | SEM-049 |
+| `s1.sem.verdict_partial` | ui | Holds in part | Trifft teilweise zu | SEM-050 |
+| `s1.sem.verdict_halt` | ui | Does not hold | Trifft nicht zu | SEM-051 |
+| `s1.sem.verdict_unknown` | ui | Unknown | Unbekannt | SEM-052 |
+| `s1.sem.verdict_na` | ui | Not applicable | Nicht zutreffend | SEM-056 |
+| `s1.sem.studio_data` | ui | Data studio | Daten-Studio | SEM-053 |
+| `s1.sem.studio_ai` | ui | AI studio | KI-Studio | SEM-054 |
+| `s1.sem.studio_run` | ui | Run studio | Lauf-Studio | SEM-055 |
+| `s1.ref.show` | ui | Show full reference | Vollständige Referenz zeigen | hash toggle |
+| `s1.ref.hide` | ui | Shorten reference | Referenz kürzen | hash toggle |
+| `s1.cmp.legend` | ui | Reading the signs | Die Zeichen lesen | comparison legend title |
+| `s1.cmp.key` | ui | Measurement key | Messschlüssel | planned ticks, hypothesis policy and selection rule of the compared metric |
+| `s1.cmp.values` | ui | Left · right | Links · rechts | comparison column |
+| `s1.cmp.verdicts` | ui | Controlled · identity · state · number | Kontrolliert · Identität · Zustand · Zahl | comparison column |
+| `s1.e.ready.ready` | READY | Ready | Bereit | server value ready.READY in the studios |
+| `s1.e.ready.not_ready` | NOT_READY | Not ready | Nicht bereit | server value ready.NOT_READY in the studios |
+| `s1.e.ready.not_evaluated` | NOT_EVALUATED | Not evaluated | Nicht ausgewertet | server value ready.NOT_EVALUATED in the studios |
+| `s1.e.ready.unknown` | UNKNOWN | Unknown | Unbekannt | server value ready.UNKNOWN in the studios |
+| `s1.e.controlled.match` | MATCH | Controlled | Kontrolliert | server value controlled.MATCH in the studios |
+| `s1.e.controlled.mismatch` | MISMATCH | Not controlled | Nicht kontrolliert | server value controlled.MISMATCH in the studios |
+| `s1.e.controlled.unverified` | UNVERIFIED | Control unverified | Kontrolle ungeprüft | server value controlled.UNVERIFIED in the studios |
+| `s1.e.identity.sufficient` | SUFFICIENT | Identity sufficient | Identität ausreichend | server value identity.SUFFICIENT in the studios |
+| `s1.e.identity.reported_only` | REPORTED_ONLY | Identity reported only | Identität nur gemeldet | server value identity.REPORTED_ONLY in the studios |
+| `s1.e.identity.mismatch` | MISMATCH | Identity differs | Identität abweichend | server value identity.MISMATCH in the studios |
+| `s1.e.identity.unknown` | UNKNOWN | Identity unknown | Identität unbekannt | server value identity.UNKNOWN in the studios |
+| `s1.e.scmp.comparable` | COMPARABLE | States comparable | Zustände vergleichbar | server value scmp.COMPARABLE in the studios |
+| `s1.e.scmp.descriptive_only` | DESCRIPTIVE_ONLY | Descriptive only | Nur beschreibend | server value scmp.DESCRIPTIVE_ONLY in the studios |
+| `s1.e.scmp.not_comparable` | NOT_COMPARABLE | Not comparable | Nicht vergleichbar | server value scmp.NOT_COMPARABLE in the studios |
+| `s1.e.scmp.unverified` | UNVERIFIED | Unverified | Ungeprüft | server value scmp.UNVERIFIED in the studios |
+| `s1.e.ncmp.evaluable` | EVALUABLE | Difference evaluable | Differenz auswertbar | server value ncmp.EVALUABLE in the studios |
+| `s1.e.ncmp.descriptive_only` | DESCRIPTIVE_ONLY | Descriptive only | Nur beschreibend | server value ncmp.DESCRIPTIVE_ONLY in the studios |
+| `s1.e.ncmp.not_comparable` | NOT_COMPARABLE | Not comparable | Nicht vergleichbar | server value ncmp.NOT_COMPARABLE in the studios |
+| `s1.e.ncmp.not_evaluable` | NOT_EVALUABLE | Not evaluable | Nicht auswertbar | server value ncmp.NOT_EVALUABLE in the studios |
+| `s1.e.ncmp.unverified` | UNVERIFIED | Unverified | Ungeprüft | server value ncmp.UNVERIFIED in the studios |
+| `s1.e.bound.comparable` | COMPARABLE | At most comparable | Höchstens vergleichbar | server value bound.COMPARABLE in the studios |
+| `s1.e.bound.descriptive_only` | DESCRIPTIVE_ONLY | At most descriptive | Höchstens beschreibend | server value bound.DESCRIPTIVE_ONLY in the studios |
+| `s1.e.realization.unverified` | UNVERIFIED | Realization not yet verified | Ausführung noch nicht geprüft | server value realization.UNVERIFIED in the studios |
+| `s1.e.validity.valid` | VALID | Valid | Gültig | server value validity.VALID in the studios |
+| `s1.e.validity.invalid` | INVALID | Invalid | Ungültig | server value validity.INVALID in the studios |
+| `s1.e.validity.not_applicable` | NOT_APPLICABLE | No target | Kein Zielbild | server value validity.NOT_APPLICABLE in the studios |
+| `s1.e.bundle.available` | AVAILABLE | Context complete | Kontext vollständig | server value bundle.AVAILABLE in the studios |
+| `s1.e.bundle.context_incomplete` | CONTEXT_INCOMPLETE | Context incomplete | Kontext unvollständig | server value bundle.CONTEXT_INCOMPLETE in the studios |
+| `s1.e.cred.active` | ACTIVE | Active | Aktiv | server value cred.ACTIVE in the studios |
+| `s1.e.cred.pending` | PENDING | Pending | Ausstehend | server value cred.PENDING in the studios |
+| `s1.e.cred.revoked` | REVOKED | Revoked | Widerrufen | server value cred.REVOKED in the studios |
+| `s1.e.call.prepared` | PREPARED | Prepared | Vorbereitet | server value call.PREPARED in the studios |
+| `s1.e.call.dispatch_intent` | DISPATCH_INTENT | About to send | Wird gesendet | server value call.DISPATCH_INTENT in the studios |
+| `s1.e.call.sent_confirmed` | SENT_CONFIRMED | Sent | Gesendet | server value call.SENT_CONFIRMED in the studios |
+| `s1.e.call.response_captured` | RESPONSE_CAPTURED | Answer received | Antwort erhalten | server value call.RESPONSE_CAPTURED in the studios |
+| `s1.e.call.not_sent_confirmed` | NOT_SENT_CONFIRMED | Not sent | Nicht gesendet | server value call.NOT_SENT_CONFIRMED in the studios |
+| `s1.e.call.not_sent_guard` | NOT_SENT_GUARD | Held back by a guard | Von einer Schranke zurückgehalten | server value call.NOT_SENT_GUARD in the studios |
+| `s1.e.call.sent_unknown` | SENT_UNKNOWN | Sent? unknown | Gesendet? unbekannt | server value call.SENT_UNKNOWN in the studios |
+| `s1.e.call.terminal_error` | TERMINAL_ERROR | Error | Fehler | server value call.TERMINAL_ERROR in the studios |
+| `s1.e.intake.created` | CREATED | Created | Angelegt | server value intake.CREATED in the studios |
+| `s1.e.intake.uploaded` | UPLOADED | Uploaded | Hochgeladen | server value intake.UPLOADED in the studios |
+| `s1.e.intake.parsed` | PARSED | Read | Gelesen | server value intake.PARSED in the studios |
+| `s1.e.intake.mapped` | MAPPED | Mapped | Zugeordnet | server value intake.MAPPED in the studios |
+| `s1.e.intake.validated` | VALIDATED | Validated | Geprüft | server value intake.VALIDATED in the studios |
+| `s1.e.intake.definitions_created` | DEFINITIONS_CREATED | Definitions created | Definitionen angelegt | server value intake.DEFINITIONS_CREATED in the studios |
+| `s1.e.intake.cancelled` | CANCELLED | Cancelled | Abgebrochen | server value intake.CANCELLED in the studios |
+| `s1.e.intake.failed` | FAILED | Failed | Fehlgeschlagen | server value intake.FAILED in the studios |
+| `s1.e.disposition.mapped` | MAPPED | Mapped | Zugeordnet | server value disposition.MAPPED in the studios |
+| `s1.e.disposition.lossy_declared` | LOSSY_DECLARED | Mapped, declared lossy | Zugeordnet, verlustbehaftet erklärt | server value disposition.LOSSY_DECLARED in the studios |
+| `s1.e.disposition.ambiguous` | AMBIGUOUS | Ambiguous | Mehrdeutig | server value disposition.AMBIGUOUS in the studios |
+| `s1.e.disposition.context_incomplete` | CONTEXT_INCOMPLETE | Context incomplete | Kontext unvollständig | server value disposition.CONTEXT_INCOMPLETE in the studios |
+| `s1.e.disposition.unmapped` | UNMAPPED | Not mapped | Nicht zugeordnet | server value disposition.UNMAPPED in the studios |
+| `s1.e.disposition.input_missing` | INPUT_MISSING | Input missing | Eingabe fehlt | server value disposition.INPUT_MISSING in the studios |
+| `s1.e.disposition.excluded` | EXCLUDED | Excluded | Ausgeschlossen | server value disposition.EXCLUDED in the studios |
+| `s1.e.axis.model` | MODEL | Model | Modell | server value axis.MODEL in the studios |
+| `s1.e.axis.profile` | PROFILE | Profile | Profil | server value axis.PROFILE in the studios |
+| `s1.e.axis.theta` | THETA | Observation | Beobachtung | server value axis.THETA in the studios |
+| `s1.e.axis.replicate` | REPLICATE | Repeat | Wiederholung | server value axis.REPLICATE in the studios |
+| `s1.e.kind.topology` | TOPOLOGY | Topology | Topologie | server value kind.TOPOLOGY in the studios |
+| `s1.e.kind.governance` | GOVERNANCE | Rules & roles | Regeln & Rollen | server value kind.GOVERNANCE in the studios |
+| `s1.e.kind.scenario` | SCENARIO | Scenario | Szenario | server value kind.SCENARIO in the studios |
+| `s1.e.kind.annotations` | ANNOTATIONS | Annotations | Annotationen | server value kind.ANNOTATIONS in the studios |
+| `s1.e.kind.observation_config` | OBSERVATION_CONFIG | Observation setup | Beobachtungseinstellung | server value kind.OBSERVATION_CONFIG in the studios |
+| `s1.e.kind.target` | TARGET | Target | Zielbild | server value kind.TARGET in the studios |
+| `s1.e.kind.weight_set` | WEIGHT_SET | Weights | Gewichte | server value kind.WEIGHT_SET in the studios |
+| `s1.e.derivation.authored` | AUTHORED | Own content | Eigener Inhalt | server value derivation.AUTHORED in the studios |
+| `s1.e.derivation.from_fixture` | FROM_FIXTURE | From fixture | Aus Vorlage | server value derivation.FROM_FIXTURE in the studios |
+| `s1.e.derivation.from_mapping` | FROM_MAPPING | From mapping | Aus Zuordnung | server value derivation.FROM_MAPPING in the studios |
+| `s1.e.derivation.from_revision` | FROM_REVISION | From revision | Aus Revision | server value derivation.FROM_REVISION in the studios |
+| `s1.e.derivation.from_snapshot` | FROM_SNAPSHOT | From dataset | Aus Datensatz | server value derivation.FROM_SNAPSHOT in the studios |
+| `s1.e.binding.ref` | REF | refers to | verweist auf | server value binding.REF in the studios |
+| `s1.e.binding.val` | VAL | checked against | geprüft gegen | server value binding.VAL in the studios |
+| `s1.e.pinning.pinned` | PINNED | Pinned | Festgelegt | server value pinning.PINNED in the studios |
+| `s1.e.pinning.alias` | ALIAS | Alias | Alias | server value pinning.ALIAS in the studios |
+| `s1.e.pinning.unknown` | UNKNOWN | Not stated | Nicht angegeben | server value pinning.UNKNOWN in the studios |
+| `s1.e.policy.omit_optional_display_labels` | OMIT_OPTIONAL_DISPLAY_LABELS | Without display labels | Ohne Anzeigenamen | server value policy.OMIT_OPTIONAL_DISPLAY_LABELS in the studios |
+| `s1.e.policy.full_public_declaration` | FULL_PUBLIC_DECLARATION | Full declaration | Vollständige Angabe | server value policy.FULL_PUBLIC_DECLARATION in the studios |

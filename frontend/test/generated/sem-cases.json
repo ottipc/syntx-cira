@@ -887,5 +887,93 @@
     "flag": "S1.run.state"
    }
   ]
+ },
+ "SEM-049": {
+  "primitive": "Verdict",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.verdict.ok"
+   }
+  ]
+ },
+ "SEM-050": {
+  "primitive": "Verdict",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.verdict.partial"
+   }
+  ]
+ },
+ "SEM-051": {
+  "primitive": "Verdict",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.verdict.halt"
+   }
+  ]
+ },
+ "SEM-052": {
+  "primitive": "Verdict",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.verdict.unknown"
+   }
+  ]
+ },
+ "SEM-053": {
+  "primitive": "StudioMark",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.studio.data"
+   }
+  ]
+ },
+ "SEM-054": {
+  "primitive": "StudioMark",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.studio.ai"
+   }
+  ]
+ },
+ "SEM-055": {
+  "primitive": "StudioMark",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.studio.run"
+   }
+  ]
+ },
+ "SEM-056": {
+  "primitive": "Verdict",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.verdict.na"
+   }
+  ]
  }
 }

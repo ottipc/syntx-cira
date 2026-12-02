@@ -48,7 +48,15 @@ export type SemId =
   | "SEM-045"
   | "SEM-046"
   | "SEM-047"
-  | "SEM-048";
+  | "SEM-048"
+  | "SEM-049"
+  | "SEM-050"
+  | "SEM-051"
+  | "SEM-052"
+  | "SEM-053"
+  | "SEM-054"
+  | "SEM-055"
+  | "SEM-056";
 
 export interface SemEntry { id: SemId; name: string; shape: string; color: string; glyph: string | null;
   pattern: string | null; views: readonly number[]; primitive: string; term: string; exclusion: string }
@@ -93,14 +101,22 @@ export const SEM: Readonly<Record<SemId, SemEntry>> = {
   "SEM-038": { id: "SEM-038", name: "Linked to selection", shape: "outline-offset-solid", color: "ink.secondary", glyph: null, pattern: null, views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], primitive: "ResonanceMark", term: "focus.linked", exclusion: "never a similarity, never a value agreement; only documented relations of the focused item (04.4)" },
   "SEM-039": { id: "SEM-039", name: "Co-respiration", shape: "co-phase", color: "ink.secondary", glyph: null, pattern: null, views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], primitive: "Halo", term: "organism.coresp", exclusion: "never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18)" },
   "SEM-040": { id: "SEM-040", name: "Decision seal", shape: "seal square solid", color: "ink.primary", glyph: null, pattern: null, views: [8], primitive: "DecisionSeal", term: "organism.seal", exclusion: "never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2)" },
-  "SEM-041": { id: "SEM-041", name: "Dispatch uncertain", shape: "ring dashed double-pulse", color: "space.observed", glyph: "?", pattern: "dashed.ring", views: [20], primitive: "DispatchMark", term: "s1.sem.dispatch", exclusion: "never epistemic openness (UNKNOWN, SEM-006) and never FAILED; waits for the owner's reconcile (S₁.3 SEM-S1-01, v1.1 13.5)" },
-  "SEM-042": { id: "SEM-042", name: "Configuration maturity", shape: "contour ring", color: "ink.secondary", glyph: null, pattern: null, views: [20], primitive: "MaturityRing", term: "s1.sem.maturity", exclusion: "configuration time only (T_cfg); never a run status (S₁.3 SEM-S1-02)" },
-  "SEM-043": { id: "SEM-043", name: "Dataset origin seal", shape: "seal badge", color: "ink.secondary", glyph: "◇", pattern: null, views: [20], primitive: "OriginSeal", term: "s1.sem.origin", exclusion: "dataset origin (SYNTHETIC | CUSTOMER), inherited through definitions, snapshots and runs; never the S₀ data origin (S₁.3 SEM-S1-03, INV-19)" },
-  "SEM-044": { id: "SEM-044", name: "Preview frame", shape: "dotted frame", color: "ink.muted", glyph: null, pattern: "dotted", views: [20], primitive: "PreviewFrame", term: "s1.sem.preview", exclusion: "a preview is never a permit and never a stored measurement (S₁.3 SEM-S1-04, v1.1 14.1)" },
-  "SEM-045": { id: "SEM-045", name: "Not evaluable", shape: "empty value slot", color: "open.absent", glyph: "∅", pattern: null, views: [20], primitive: "NotEvaluable", term: "s1.sem.absent", exclusion: "never the value 0; zero denominator, missing input and not planned stay distinct (S₁.3 SEM-S1-05)" },
-  "SEM-046": { id: "SEM-046", name: "Repeat-run evidence", shape: "check mark", color: "eval.coherent", glyph: "✓", pattern: null, views: [20], primitive: "EligibilityMark", term: "s1.sem.m10", exclusion: "an eligible measurement, a static reproduction and a legacy result stay distinct (S₁.3 SEM-S1-06)" },
+  "SEM-041": { id: "SEM-041", name: "Dispatch uncertain", shape: "pill with dashed double ring", color: "space.observed", glyph: "?", pattern: "dashed.double.ring", views: [20], primitive: "DispatchMark", term: "s1.sem.dispatch", exclusion: "never epistemic openness (UNKNOWN, SEM-006) and never FAILED; waits for the owner's reconcile (S₁.3 SEM-S1-01, v1.1 13.5)" },
+  "SEM-042": { id: "SEM-042", name: "Configuration maturity", shape: "contour pill with a state node", color: "ink.secondary", glyph: null, pattern: "dashed (DRAFT, REVIEW, STALE_BASE) · solid (VALID) · double with a diamond node (FROZEN) · struck through (RETIRED); node in the evaluation colours (VALID coherent, REVIEW and STALE_BASE partial, INVALID violation)", views: [20], primitive: "MaturityRing", term: "s1.sem.maturity", exclusion: "configuration time only (T_cfg); never a run status (S₁.3 SEM-S1-02); FROZEN in ink, never in the brand light" },
+  "SEM-043": { id: "SEM-043", name: "Dataset origin seal", shape: "seal badge", color: "ink.secondary", glyph: "◇", pattern: "hatched swatch (SYNTHETIC, the S₀ fixture stripe) · double contour (CUSTOMER)", views: [20], primitive: "OriginSeal", term: "s1.sem.origin", exclusion: "dataset origin (SYNTHETIC | CUSTOMER), inherited through definitions, snapshots and runs; never the S₀ data origin (S₁.3 SEM-S1-03, INV-19)" },
+  "SEM-044": { id: "SEM-044", name: "Preview frame", shape: "dotted frame with a label strip", color: "ink.muted", glyph: null, pattern: "dotted contour · open-information hatch on the label strip (S₀ open hatch)", views: [20], primitive: "PreviewFrame", term: "s1.sem.preview", exclusion: "a preview is never a permit and never a result; names the limits it was computed under (S₁.3 SEM-S1-04)" },
+  "SEM-045": { id: "SEM-045", name: "Not evaluable", shape: "empty value slot on void", color: "open.absent", glyph: "∅", pattern: "dashed contour", views: [20], primitive: "NotEvaluable", term: "s1.sem.absent", exclusion: "never the value 0; zero denominator, missing input and not planned stay distinct (S₁.3 SEM-S1-05)" },
+  "SEM-046": { id: "SEM-046", name: "Repeat-run evidence", shape: "check mark", color: "eval.coherent", glyph: "✓", pattern: "coherent when eligible, muted ink otherwise; compact (mark only, word as its name) inside the comparison", views: [20], primitive: "EligibilityMark", term: "s1.sem.m10", exclusion: "an eligible measurement, a static reproduction and a legacy result stay distinct (S₁.3 SEM-S1-06)" },
   "SEM-047": { id: "SEM-047", name: "Owner decision", shape: "hand seal", color: "ink.primary", glyph: "⚑", pattern: null, views: [20], primitive: "OwnerSeal", term: "s1.sem.owner", exclusion: "approvals, freezes and reconciles by the owner; never a reconstruction conflict (S₁.3 SEM-S1-07, FB-27)" },
-  "SEM-048": { id: "SEM-048", name: "Run state rhythm", shape: "rhythm pill", color: "ink.primary", glyph: null, pattern: null, views: [20], primitive: "RunRhythm", term: "s1.sem.run", exclusion: "seven states with seven rhythms in the studios; COMPLETED and PARTIAL never share a rhythm (S₁.3 05, COR-14)" },
+  "SEM-048": { id: "SEM-048", name: "Run state rhythm", shape: "pill with a rhythm node", color: "ink.primary", glyph: null, pattern: "node COMPLETED coherent · PARTIAL split coherent|partial · FAILED and BLOCKED violation · RUNNING and QUEUED ink pulse · SENT_UNKNOWN dashed observed · INTERRUPTED hollow partial · CANCELLED muted · NOT_APPLICABLE hollow absent", views: [20], primitive: "RunRhythm", term: "s1.sem.run", exclusion: "seven states with seven rhythms in the studios; COMPLETED and PARTIAL never share a rhythm (S₁.3 05, COR-14)" },
+  "SEM-049": { id: "SEM-049", name: "Verdict holds", shape: "verdict node, filled disc", color: "eval.coherent", glyph: null, pattern: "solid", views: [20], primitive: "Verdict", term: "s1.sem.verdict_ok", exclusion: "a server judgement that holds (ready, controlled, comparable, evaluable, valid, active); never a ranking" },
+  "SEM-050": { id: "SEM-050", name: "Verdict needs a look", shape: "verdict node, half-filled disc", color: "eval.partial", glyph: null, pattern: "half", views: [20], primitive: "Verdict", term: "s1.sem.verdict_partial", exclusion: "a judgement that holds only in part (reported only, descriptive only, unverified, context incomplete); never a failure" },
+  "SEM-051": { id: "SEM-051", name: "Verdict does not hold", shape: "verdict node, disc in a double ring", color: "eval.violation", glyph: null, pattern: "double.ring", views: [20], primitive: "Verdict", term: "s1.sem.verdict_halt", exclusion: "a judgement that does not hold (not ready, mismatch, not comparable, invalid, revoked); the double ring as for a violated rule in S₀; never unknown (SEM-052), not evaluable (SEM-045) or not applicable (SEM-056)" },
+  "SEM-052": { id: "SEM-052", name: "Verdict unknown", shape: "verdict node, thin ring filled with the open hatch", color: "open.epistemic", glyph: null, pattern: "open.hatch", views: [20], primitive: "Verdict", term: "s1.sem.verdict_unknown", exclusion: "not (yet) known — unknown, unverified, not evaluated; distinct from not evaluable (SEM-045), not comparable (SEM-051) and not applicable; never a zero and never a failure" },
+  "SEM-053": { id: "SEM-053", name: "Studio subject · data", shape: "square", color: "space.actual", glyph: null, pattern: "solid", views: [20], primitive: "StudioMark", term: "s1.sem.studio_data", exclusion: "the data studio works on the defined world (reference space Ω_A silhouette); never a value of a space" },
+  "SEM-054": { id: "SEM-054", name: "Studio subject · AI", shape: "inset square", color: "space.reconstructed", glyph: null, pattern: "inset", views: [20], primitive: "StudioMark", term: "s1.sem.studio_ai", exclusion: "the AI studio sets up the reconstruction (Ω_R silhouette); never a reconstructed value" },
+  "SEM-055": { id: "SEM-055", name: "Studio subject · run", shape: "ring", color: "ink.primary", glyph: null, pattern: "solid", views: [20], primitive: "StudioMark", term: "s1.sem.studio_run", exclusion: "the run studio closes the loop (plan, approval, run, comparison); never a run state" },
+  "SEM-056": { id: "SEM-056", name: "Verdict not applicable", shape: "verdict node, empty square dotted (compact form of SEM-008)", color: "open.absent", glyph: "N/A", pattern: "dotted", views: [20], primitive: "Verdict", term: "s1.sem.verdict_na", exclusion: "the question does not arise (no target, not applicable) — the S₀ not-applicable silhouette; never unknown, never not evaluable, never a failure" },
 };
 
 export const SEM_StateSpace = {
@@ -237,6 +253,14 @@ export const SEM_FLAG = {
   "S1.owner.decision": "SEM-047",
   "S1.preview": "SEM-044",
   "S1.run.state": "SEM-048",
+  "S1.studio.ai": "SEM-054",
+  "S1.studio.data": "SEM-053",
+  "S1.studio.run": "SEM-055",
+  "S1.verdict.halt": "SEM-051",
+  "S1.verdict.na": "SEM-056",
+  "S1.verdict.ok": "SEM-049",
+  "S1.verdict.partial": "SEM-050",
+  "S1.verdict.unknown": "SEM-052",
   "Session.demo_step": "SEM-033",
   "Session.focus": "SEM-034",
   "Session.mode_presentation": "SEM-036",
@@ -283,8 +307,10 @@ export const SEM_BY_PRIMITIVE: Readonly<Record<string, readonly SemId[]>> = {
   "RunRhythm": ["SEM-048"],
   "SpaceCell": ["SEM-004", "SEM-005", "SEM-006", "SEM-007", "SEM-008", "SEM-009", "SEM-031"],
   "SpaceHeader": ["SEM-001", "SEM-002", "SEM-003"],
+  "StudioMark": ["SEM-053", "SEM-054", "SEM-055"],
   "TerminationSeal": ["SEM-029"],
   "UndefinedSlot": ["SEM-022"],
+  "Verdict": ["SEM-049", "SEM-050", "SEM-051", "SEM-052", "SEM-056"],
 };
 
 export type VClass = "V0" | "V1" | "V2" | "V3" | "VX";
@@ -337,6 +363,14 @@ export const VITALITY: Readonly<Record<SemId, VClass | Readonly<Record<string, V
   "SEM-046": "VX",
   "SEM-047": "VX",
   "SEM-048": "VX",
+  "SEM-049": "VX",
+  "SEM-050": "VX",
+  "SEM-051": "VX",
+  "SEM-052": "V0",
+  "SEM-053": "VX",
+  "SEM-054": "VX",
+  "SEM-055": "VX",
+  "SEM-056": "V0",
 };
 
 export const VITAL_CHANNELS: Readonly<Record<SemId, readonly string[]>> = {
@@ -388,6 +422,14 @@ export const VITAL_CHANNELS: Readonly<Record<SemId, readonly string[]>> = {
   "SEM-046": [],
   "SEM-047": [],
   "SEM-048": [],
+  "SEM-049": [],
+  "SEM-050": [],
+  "SEM-051": [],
+  "SEM-052": [],
+  "SEM-053": [],
+  "SEM-054": [],
+  "SEM-055": [],
+  "SEM-056": [],
 };
 
 export const COUPLING_VITALITY: Readonly<Record<string, VClass>> = {EFFECTIVE: "V2", POSSIBLE: "V1", UNKNOWN_OPEN: "V0"};

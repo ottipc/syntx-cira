@@ -180,6 +180,9 @@ describe("[S1.2-180s] the three studios against the real backend", () => {
     await p.screenshot({ path: join(app, "test-results", "studio-run.png") });
     await p.locator('[data-part="comparison"]').evaluate((e) => e.closest("section")?.scrollIntoView({ block: "start" }));
     await p.screenshot({ path: join(app, "test-results", "studio-compare.png") });
+    await p.locator('[data-part="comparison"] tr[data-metric="M07"]').first().evaluate((e) => e.scrollIntoView({ block: "start" }));
+    await p.locator('[data-part="comparison"] tr[data-metric="M08"] .s1-chain summary').first().click();
+    await p.screenshot({ path: join(app, "test-results", "studio-compare-gaps.png") });
     const seconds = (Date.now() - t0) / 1000;
     expect(errors).toEqual([]);
     expect(blocked).toEqual([]);

@@ -1,5 +1,5 @@
 // Shared parts of the three studios. Values, counts and states come from the server as they are (INV-24).
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Rational, Recovery, S1Error } from "../../access";
 import { useT, type TermKey } from "../../language";
 import { IdText } from "../../semiontics";
@@ -78,4 +78,27 @@ export function KV({ k, children }: { k: TermKey; children: ReactNode }) {
 /** A state dot without a word: the server's own state word stands next to it (readiness, probe, plan check). */
 export function StateDot({ rhythm }: { rhythm: "calm" | "active" | "beacon" | "halt" | "still" }) {
   return <span className="s1-run" data-rhythm={rhythm}><span className="s1-run-dot" aria-hidden="true" /></span>;
+}
+
+const HASH = /^sha256:([0-9a-f]{64})$/;
+/** Short form of a content hash for option labels and coordinates (the full value stays in the URL and the DOM). */
+export function shortRef(v: string): string {
+  const m = HASH.exec(v);
+  return m ? `${m[1]!.slice(0, 6)}…${m[1]!.slice(-4)}` : v;
+}
+
+/** A content reference, reduced to its fingerprint; one click shows (and selects) the full reference. */
+export function HashRef({ value, kind }: { value: string; kind?: TermKey }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  if (!HASH.test(value)) return <IdText>{value}</IdText>;
+  return (
+    <span className="s1-ref" data-ref={value} data-open={open ? "" : undefined}>
+      {kind ? <span className="s1-ref-kind" data-term={kind}>{t(kind)}</span> : null}
+      <button type="button" className="s1-ref-hash" aria-expanded={open} title={open ? t("s1.ref.hide") : value}
+        aria-label={`${t(open ? "s1.ref.hide" : "s1.ref.show")} ${value}`} onClick={() => setOpen(!open)}>
+        <span className="s1-ref-algo" aria-hidden="true">#</span>{open ? value : shortRef(value)}
+      </button>
+    </span>
+  );
 }

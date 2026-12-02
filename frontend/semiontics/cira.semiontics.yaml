@@ -385,6 +385,16 @@ decorative:
   where: view 00 only (living field overview), layer L0
   form: static Gray-Scott texture generated once at build time from a fixed seed (< 120 KiB); breathes only by transform with the master period
   meaning: none — never encodes data (ADR-0009, DQ-12)
+- id: DEC-10
+  name: studio accent
+  where: S₁ studios (/studio/…)
+  form: edges, focus and the primary action in the subject colour of the studio (SEM-053…055) at low alpha; the brand light on the run studio's edges
+  meaning: none of its own — repeats the studio subject; never a state, value or verdict (those are SEM-041…052)
+- id: DEC-11
+  name: studio chain
+  where: S₁ studios, zone A
+  form: three studio nodes joined by thin connectors (data → AI → run)
+  meaning: only the fixed working order of the studios; every studio stays reachable at any time
 signified_enums:
 - StateSpace
 - Applicability
@@ -1376,10 +1386,10 @@ sems:
 - id: SEM-041
   name: Dispatch uncertain
   channels:
-    shape: ring dashed double-pulse
+    shape: pill with dashed double ring
     color: space.observed
     glyph: '?'
-    pattern: dashed.ring
+    pattern: dashed.double.ring
   binds:
   - flag: S1.dispatch.SENT_UNKNOWN
   views: [20]
@@ -1391,16 +1401,16 @@ sems:
 - id: SEM-042
   name: Configuration maturity
   channels:
-    shape: contour ring
+    shape: contour pill with a state node
     color: ink.secondary
     glyph: null
-    pattern: null
+    pattern: dashed (DRAFT, REVIEW, STALE_BASE) · solid (VALID) · double with a diamond node (FROZEN) · struck through (RETIRED); node in the evaluation colours (VALID coherent, REVIEW and STALE_BASE partial, INVALID violation)
   binds:
   - flag: S1.definition.status
   views: [20]
   primitive: MaturityRing
   term: s1.sem.maturity
-  exclusion: configuration time only (T_cfg); never a run status (S₁.3 SEM-S1-02)
+  exclusion: configuration time only (T_cfg); never a run status (S₁.3 SEM-S1-02); FROZEN in ink, never in the brand light
   vitality: VX
   vital_channels: []
 - id: SEM-043
@@ -1408,8 +1418,8 @@ sems:
   channels:
     shape: seal badge
     color: ink.secondary
-    glyph: ◇
-    pattern: null
+    glyph: '◇'
+    pattern: hatched swatch (SYNTHETIC, the S₀ fixture stripe) · double contour (CUSTOMER)
   binds:
   - flag: S1.dataset.origin
   views: [20]
@@ -1421,25 +1431,25 @@ sems:
 - id: SEM-044
   name: Preview frame
   channels:
-    shape: dotted frame
+    shape: dotted frame with a label strip
     color: ink.muted
     glyph: null
-    pattern: dotted
+    pattern: dotted contour · open-information hatch on the label strip (S₀ open hatch)
   binds:
   - flag: S1.preview
   views: [20]
   primitive: PreviewFrame
   term: s1.sem.preview
-  exclusion: a preview is never a permit and never a stored measurement (S₁.3 SEM-S1-04, v1.1 14.1)
+  exclusion: a preview is never a permit and never a result; names the limits it was computed under (S₁.3 SEM-S1-04)
   vitality: VX
   vital_channels: []
 - id: SEM-045
   name: Not evaluable
   channels:
-    shape: empty value slot
+    shape: empty value slot on void
     color: open.absent
     glyph: ∅
-    pattern: null
+    pattern: dashed contour
   binds:
   - flag: S1.numeric.not_evaluable
   views: [20]
@@ -1454,7 +1464,7 @@ sems:
     shape: check mark
     color: eval.coherent
     glyph: ✓
-    pattern: null
+    pattern: coherent when eligible, muted ink otherwise; compact (mark only, word as its name) inside the comparison
   binds:
   - flag: S1.m10.eligibility
   views: [20]
@@ -1481,10 +1491,10 @@ sems:
 - id: SEM-048
   name: Run state rhythm
   channels:
-    shape: rhythm pill
+    shape: pill with a rhythm node
     color: ink.primary
     glyph: null
-    pattern: null
+    pattern: node COMPLETED coherent · PARTIAL split coherent|partial · FAILED and BLOCKED violation · RUNNING and QUEUED ink pulse · SENT_UNKNOWN dashed observed · INTERRUPTED hollow partial · CANCELLED muted · NOT_APPLICABLE hollow absent
   binds:
   - flag: S1.run.state
   views: [20]
@@ -1492,6 +1502,126 @@ sems:
   term: s1.sem.run
   exclusion: seven states with seven rhythms in the studios; COMPLETED and PARTIAL never share a rhythm (S₁.3 05, COR-14)
   vitality: VX
+  vital_channels: []
+- id: SEM-049
+  name: Verdict holds
+  channels:
+    shape: verdict node, filled disc
+    color: eval.coherent
+    glyph: null
+    pattern: solid
+  binds:
+  - flag: S1.verdict.ok
+  views: [20]
+  primitive: Verdict
+  term: s1.sem.verdict_ok
+  exclusion: a server judgement that holds (ready, controlled, comparable, evaluable, valid, active); never a ranking
+  vitality: VX
+  vital_channels: []
+- id: SEM-050
+  name: Verdict needs a look
+  channels:
+    shape: verdict node, half-filled disc
+    color: eval.partial
+    glyph: null
+    pattern: half
+  binds:
+  - flag: S1.verdict.partial
+  views: [20]
+  primitive: Verdict
+  term: s1.sem.verdict_partial
+  exclusion: a judgement that holds only in part (reported only, descriptive only, unverified, context incomplete); never a failure
+  vitality: VX
+  vital_channels: []
+- id: SEM-051
+  name: Verdict does not hold
+  channels:
+    shape: verdict node, disc in a double ring
+    color: eval.violation
+    glyph: null
+    pattern: double.ring
+  binds:
+  - flag: S1.verdict.halt
+  views: [20]
+  primitive: Verdict
+  term: s1.sem.verdict_halt
+  exclusion: a judgement that does not hold (not ready, mismatch, not comparable, invalid, revoked); the double ring as for a violated rule in S₀; never unknown (SEM-052), not evaluable (SEM-045) or not applicable (SEM-056)
+  vitality: VX
+  vital_channels: []
+- id: SEM-052
+  name: Verdict unknown
+  channels:
+    shape: verdict node, thin ring filled with the open hatch
+    color: open.epistemic
+    glyph: null
+    pattern: open.hatch
+  binds:
+  - flag: S1.verdict.unknown
+  views: [20]
+  primitive: Verdict
+  term: s1.sem.verdict_unknown
+  exclusion: "not (yet) known — unknown, unverified, not evaluated; distinct from not evaluable (SEM-045), not comparable (SEM-051) and not applicable; never a zero and never a failure"
+  vitality: V0
+  vital_channels: []
+- id: SEM-053
+  name: Studio subject · data
+  channels:
+    shape: square
+    color: space.actual
+    glyph: null
+    pattern: solid
+  binds:
+  - flag: S1.studio.data
+  views: [20]
+  primitive: StudioMark
+  term: s1.sem.studio_data
+  exclusion: the data studio works on the defined world (reference space Ω_A silhouette); never a value of a space
+  vitality: VX
+  vital_channels: []
+- id: SEM-054
+  name: Studio subject · AI
+  channels:
+    shape: inset square
+    color: space.reconstructed
+    glyph: null
+    pattern: inset
+  binds:
+  - flag: S1.studio.ai
+  views: [20]
+  primitive: StudioMark
+  term: s1.sem.studio_ai
+  exclusion: the AI studio sets up the reconstruction (Ω_R silhouette); never a reconstructed value
+  vitality: VX
+  vital_channels: []
+- id: SEM-055
+  name: Studio subject · run
+  channels:
+    shape: ring
+    color: ink.primary
+    glyph: null
+    pattern: solid
+  binds:
+  - flag: S1.studio.run
+  views: [20]
+  primitive: StudioMark
+  term: s1.sem.studio_run
+  exclusion: the run studio closes the loop (plan, approval, run, comparison); never a run state
+  vitality: VX
+  vital_channels: []
+- id: SEM-056
+  name: Verdict not applicable
+  channels:
+    shape: verdict node, empty square dotted (compact form of SEM-008)
+    color: open.absent
+    glyph: N/A
+    pattern: dotted
+  binds:
+  - flag: S1.verdict.na
+  views: [20]
+  primitive: Verdict
+  term: s1.sem.verdict_na
+  exclusion: "the question does not arise (no target, not applicable) — the S₀ not-applicable silhouette; never unknown, never not evaluable, never a failure"
+  vitality: V0
   vital_channels: []
 unsigned_values:
   ContentAvailability:

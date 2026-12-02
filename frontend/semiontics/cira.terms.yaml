@@ -4456,6 +4456,462 @@ terms:
   en: Note
   de: Notiz
   meaning: field
+# S₁.2 register sync: verdict and studio signs, server values in the studios
+- key: s1.sem.verdict_ok
+  internal: ui
+  en: Holds
+  de: Trifft zu
+  meaning: SEM-049
+- key: s1.sem.verdict_partial
+  internal: ui
+  en: Holds in part
+  de: Trifft teilweise zu
+  meaning: SEM-050
+- key: s1.sem.verdict_halt
+  internal: ui
+  en: Does not hold
+  de: Trifft nicht zu
+  meaning: SEM-051
+- key: s1.sem.verdict_unknown
+  internal: ui
+  en: Unknown
+  de: Unbekannt
+  meaning: SEM-052
+- key: s1.sem.verdict_na
+  internal: ui
+  en: Not applicable
+  de: Nicht zutreffend
+  meaning: SEM-056
+- key: s1.sem.studio_data
+  internal: ui
+  en: Data studio
+  de: Daten-Studio
+  meaning: SEM-053
+- key: s1.sem.studio_ai
+  internal: ui
+  en: AI studio
+  de: KI-Studio
+  meaning: SEM-054
+- key: s1.sem.studio_run
+  internal: ui
+  en: Run studio
+  de: Lauf-Studio
+  meaning: SEM-055
+- key: s1.ref.show
+  internal: ui
+  en: Show full reference
+  de: Vollständige Referenz zeigen
+  meaning: hash toggle
+- key: s1.ref.hide
+  internal: ui
+  en: Shorten reference
+  de: Referenz kürzen
+  meaning: hash toggle
+- key: s1.cmp.legend
+  internal: ui
+  en: Reading the signs
+  de: Die Zeichen lesen
+  meaning: comparison legend title
+- key: s1.cmp.key
+  internal: ui
+  en: Measurement key
+  de: Messschlüssel
+  meaning: planned ticks, hypothesis policy and selection rule of the compared metric
+- key: s1.cmp.values
+  internal: ui
+  en: Left · right
+  de: Links · rechts
+  meaning: comparison column
+- key: s1.cmp.verdicts
+  internal: ui
+  en: Controlled · identity · state · number
+  de: Kontrolliert · Identität · Zustand · Zahl
+  meaning: comparison column
+- key: s1.e.ready.ready
+  internal: READY
+  en: Ready
+  de: Bereit
+  meaning: server value ready.READY in the studios
+- key: s1.e.ready.not_ready
+  internal: NOT_READY
+  en: Not ready
+  de: Nicht bereit
+  meaning: server value ready.NOT_READY in the studios
+- key: s1.e.ready.not_evaluated
+  internal: NOT_EVALUATED
+  en: Not evaluated
+  de: Nicht ausgewertet
+  meaning: server value ready.NOT_EVALUATED in the studios
+- key: s1.e.ready.unknown
+  internal: UNKNOWN
+  en: Unknown
+  de: Unbekannt
+  meaning: server value ready.UNKNOWN in the studios
+- key: s1.e.controlled.match
+  internal: MATCH
+  en: Controlled
+  de: Kontrolliert
+  meaning: server value controlled.MATCH in the studios
+- key: s1.e.controlled.mismatch
+  internal: MISMATCH
+  en: Not controlled
+  de: Nicht kontrolliert
+  meaning: server value controlled.MISMATCH in the studios
+- key: s1.e.controlled.unverified
+  internal: UNVERIFIED
+  en: Control unverified
+  de: Kontrolle ungeprüft
+  meaning: server value controlled.UNVERIFIED in the studios
+- key: s1.e.identity.sufficient
+  internal: SUFFICIENT
+  en: Identity sufficient
+  de: Identität ausreichend
+  meaning: server value identity.SUFFICIENT in the studios
+- key: s1.e.identity.reported_only
+  internal: REPORTED_ONLY
+  en: Identity reported only
+  de: Identität nur gemeldet
+  meaning: server value identity.REPORTED_ONLY in the studios
+- key: s1.e.identity.mismatch
+  internal: MISMATCH
+  en: Identity differs
+  de: Identität abweichend
+  meaning: server value identity.MISMATCH in the studios
+- key: s1.e.identity.unknown
+  internal: UNKNOWN
+  en: Identity unknown
+  de: Identität unbekannt
+  meaning: server value identity.UNKNOWN in the studios
+- key: s1.e.scmp.comparable
+  internal: COMPARABLE
+  en: States comparable
+  de: Zustände vergleichbar
+  meaning: server value scmp.COMPARABLE in the studios
+- key: s1.e.scmp.descriptive_only
+  internal: DESCRIPTIVE_ONLY
+  en: Descriptive only
+  de: Nur beschreibend
+  meaning: server value scmp.DESCRIPTIVE_ONLY in the studios
+- key: s1.e.scmp.not_comparable
+  internal: NOT_COMPARABLE
+  en: Not comparable
+  de: Nicht vergleichbar
+  meaning: server value scmp.NOT_COMPARABLE in the studios
+- key: s1.e.scmp.unverified
+  internal: UNVERIFIED
+  en: Unverified
+  de: Ungeprüft
+  meaning: server value scmp.UNVERIFIED in the studios
+- key: s1.e.ncmp.evaluable
+  internal: EVALUABLE
+  en: Difference evaluable
+  de: Differenz auswertbar
+  meaning: server value ncmp.EVALUABLE in the studios
+- key: s1.e.ncmp.descriptive_only
+  internal: DESCRIPTIVE_ONLY
+  en: Descriptive only
+  de: Nur beschreibend
+  meaning: server value ncmp.DESCRIPTIVE_ONLY in the studios
+- key: s1.e.ncmp.not_comparable
+  internal: NOT_COMPARABLE
+  en: Not comparable
+  de: Nicht vergleichbar
+  meaning: server value ncmp.NOT_COMPARABLE in the studios
+- key: s1.e.ncmp.not_evaluable
+  internal: NOT_EVALUABLE
+  en: Not evaluable
+  de: Nicht auswertbar
+  meaning: server value ncmp.NOT_EVALUABLE in the studios
+- key: s1.e.ncmp.unverified
+  internal: UNVERIFIED
+  en: Unverified
+  de: Ungeprüft
+  meaning: server value ncmp.UNVERIFIED in the studios
+- key: s1.e.bound.comparable
+  internal: COMPARABLE
+  en: At most comparable
+  de: Höchstens vergleichbar
+  meaning: server value bound.COMPARABLE in the studios
+- key: s1.e.bound.descriptive_only
+  internal: DESCRIPTIVE_ONLY
+  en: At most descriptive
+  de: Höchstens beschreibend
+  meaning: server value bound.DESCRIPTIVE_ONLY in the studios
+- key: s1.e.realization.unverified
+  internal: UNVERIFIED
+  en: Realization not yet verified
+  de: Ausführung noch nicht geprüft
+  meaning: server value realization.UNVERIFIED in the studios
+- key: s1.e.validity.valid
+  internal: VALID
+  en: Valid
+  de: Gültig
+  meaning: server value validity.VALID in the studios
+- key: s1.e.validity.invalid
+  internal: INVALID
+  en: Invalid
+  de: Ungültig
+  meaning: server value validity.INVALID in the studios
+- key: s1.e.validity.not_applicable
+  internal: NOT_APPLICABLE
+  en: No target
+  de: Kein Zielbild
+  meaning: server value validity.NOT_APPLICABLE in the studios
+- key: s1.e.bundle.available
+  internal: AVAILABLE
+  en: Context complete
+  de: Kontext vollständig
+  meaning: server value bundle.AVAILABLE in the studios
+- key: s1.e.bundle.context_incomplete
+  internal: CONTEXT_INCOMPLETE
+  en: Context incomplete
+  de: Kontext unvollständig
+  meaning: server value bundle.CONTEXT_INCOMPLETE in the studios
+- key: s1.e.cred.active
+  internal: ACTIVE
+  en: Active
+  de: Aktiv
+  meaning: server value cred.ACTIVE in the studios
+- key: s1.e.cred.pending
+  internal: PENDING
+  en: Pending
+  de: Ausstehend
+  meaning: server value cred.PENDING in the studios
+- key: s1.e.cred.revoked
+  internal: REVOKED
+  en: Revoked
+  de: Widerrufen
+  meaning: server value cred.REVOKED in the studios
+- key: s1.e.call.prepared
+  internal: PREPARED
+  en: Prepared
+  de: Vorbereitet
+  meaning: server value call.PREPARED in the studios
+- key: s1.e.call.dispatch_intent
+  internal: DISPATCH_INTENT
+  en: About to send
+  de: Wird gesendet
+  meaning: server value call.DISPATCH_INTENT in the studios
+- key: s1.e.call.sent_confirmed
+  internal: SENT_CONFIRMED
+  en: Sent
+  de: Gesendet
+  meaning: server value call.SENT_CONFIRMED in the studios
+- key: s1.e.call.response_captured
+  internal: RESPONSE_CAPTURED
+  en: Answer received
+  de: Antwort erhalten
+  meaning: server value call.RESPONSE_CAPTURED in the studios
+- key: s1.e.call.not_sent_confirmed
+  internal: NOT_SENT_CONFIRMED
+  en: Not sent
+  de: Nicht gesendet
+  meaning: server value call.NOT_SENT_CONFIRMED in the studios
+- key: s1.e.call.not_sent_guard
+  internal: NOT_SENT_GUARD
+  en: Held back by a guard
+  de: Von einer Schranke zurückgehalten
+  meaning: server value call.NOT_SENT_GUARD in the studios
+- key: s1.e.call.sent_unknown
+  internal: SENT_UNKNOWN
+  en: Sent? unknown
+  de: Gesendet? unbekannt
+  meaning: server value call.SENT_UNKNOWN in the studios
+- key: s1.e.call.terminal_error
+  internal: TERMINAL_ERROR
+  en: Error
+  de: Fehler
+  meaning: server value call.TERMINAL_ERROR in the studios
+- key: s1.e.intake.created
+  internal: CREATED
+  en: Created
+  de: Angelegt
+  meaning: server value intake.CREATED in the studios
+- key: s1.e.intake.uploaded
+  internal: UPLOADED
+  en: Uploaded
+  de: Hochgeladen
+  meaning: server value intake.UPLOADED in the studios
+- key: s1.e.intake.parsed
+  internal: PARSED
+  en: Read
+  de: Gelesen
+  meaning: server value intake.PARSED in the studios
+- key: s1.e.intake.mapped
+  internal: MAPPED
+  en: Mapped
+  de: Zugeordnet
+  meaning: server value intake.MAPPED in the studios
+- key: s1.e.intake.validated
+  internal: VALIDATED
+  en: Validated
+  de: Geprüft
+  meaning: server value intake.VALIDATED in the studios
+- key: s1.e.intake.definitions_created
+  internal: DEFINITIONS_CREATED
+  en: Definitions created
+  de: Definitionen angelegt
+  meaning: server value intake.DEFINITIONS_CREATED in the studios
+- key: s1.e.intake.cancelled
+  internal: CANCELLED
+  en: Cancelled
+  de: Abgebrochen
+  meaning: server value intake.CANCELLED in the studios
+- key: s1.e.intake.failed
+  internal: FAILED
+  en: Failed
+  de: Fehlgeschlagen
+  meaning: server value intake.FAILED in the studios
+- key: s1.e.disposition.mapped
+  internal: MAPPED
+  en: Mapped
+  de: Zugeordnet
+  meaning: server value disposition.MAPPED in the studios
+- key: s1.e.disposition.lossy_declared
+  internal: LOSSY_DECLARED
+  en: Mapped, declared lossy
+  de: Zugeordnet, verlustbehaftet erklärt
+  meaning: server value disposition.LOSSY_DECLARED in the studios
+- key: s1.e.disposition.ambiguous
+  internal: AMBIGUOUS
+  en: Ambiguous
+  de: Mehrdeutig
+  meaning: server value disposition.AMBIGUOUS in the studios
+- key: s1.e.disposition.context_incomplete
+  internal: CONTEXT_INCOMPLETE
+  en: Context incomplete
+  de: Kontext unvollständig
+  meaning: server value disposition.CONTEXT_INCOMPLETE in the studios
+- key: s1.e.disposition.unmapped
+  internal: UNMAPPED
+  en: Not mapped
+  de: Nicht zugeordnet
+  meaning: server value disposition.UNMAPPED in the studios
+- key: s1.e.disposition.input_missing
+  internal: INPUT_MISSING
+  en: Input missing
+  de: Eingabe fehlt
+  meaning: server value disposition.INPUT_MISSING in the studios
+- key: s1.e.disposition.excluded
+  internal: EXCLUDED
+  en: Excluded
+  de: Ausgeschlossen
+  meaning: server value disposition.EXCLUDED in the studios
+- key: s1.e.axis.model
+  internal: MODEL
+  en: Model
+  de: Modell
+  meaning: server value axis.MODEL in the studios
+- key: s1.e.axis.profile
+  internal: PROFILE
+  en: Profile
+  de: Profil
+  meaning: server value axis.PROFILE in the studios
+- key: s1.e.axis.theta
+  internal: THETA
+  en: Observation
+  de: Beobachtung
+  meaning: server value axis.THETA in the studios
+- key: s1.e.axis.replicate
+  internal: REPLICATE
+  en: Repeat
+  de: Wiederholung
+  meaning: server value axis.REPLICATE in the studios
+- key: s1.e.kind.topology
+  internal: TOPOLOGY
+  en: Topology
+  de: Topologie
+  meaning: server value kind.TOPOLOGY in the studios
+- key: s1.e.kind.governance
+  internal: GOVERNANCE
+  en: Rules & roles
+  de: Regeln & Rollen
+  meaning: server value kind.GOVERNANCE in the studios
+- key: s1.e.kind.scenario
+  internal: SCENARIO
+  en: Scenario
+  de: Szenario
+  meaning: server value kind.SCENARIO in the studios
+- key: s1.e.kind.annotations
+  internal: ANNOTATIONS
+  en: Annotations
+  de: Annotationen
+  meaning: server value kind.ANNOTATIONS in the studios
+- key: s1.e.kind.observation_config
+  internal: OBSERVATION_CONFIG
+  en: Observation setup
+  de: Beobachtungseinstellung
+  meaning: server value kind.OBSERVATION_CONFIG in the studios
+- key: s1.e.kind.target
+  internal: TARGET
+  en: Target
+  de: Zielbild
+  meaning: server value kind.TARGET in the studios
+- key: s1.e.kind.weight_set
+  internal: WEIGHT_SET
+  en: Weights
+  de: Gewichte
+  meaning: server value kind.WEIGHT_SET in the studios
+- key: s1.e.derivation.authored
+  internal: AUTHORED
+  en: Own content
+  de: Eigener Inhalt
+  meaning: server value derivation.AUTHORED in the studios
+- key: s1.e.derivation.from_fixture
+  internal: FROM_FIXTURE
+  en: From fixture
+  de: Aus Vorlage
+  meaning: server value derivation.FROM_FIXTURE in the studios
+- key: s1.e.derivation.from_mapping
+  internal: FROM_MAPPING
+  en: From mapping
+  de: Aus Zuordnung
+  meaning: server value derivation.FROM_MAPPING in the studios
+- key: s1.e.derivation.from_revision
+  internal: FROM_REVISION
+  en: From revision
+  de: Aus Revision
+  meaning: server value derivation.FROM_REVISION in the studios
+- key: s1.e.derivation.from_snapshot
+  internal: FROM_SNAPSHOT
+  en: From dataset
+  de: Aus Datensatz
+  meaning: server value derivation.FROM_SNAPSHOT in the studios
+- key: s1.e.binding.ref
+  internal: REF
+  en: refers to
+  de: verweist auf
+  meaning: server value binding.REF in the studios
+- key: s1.e.binding.val
+  internal: VAL
+  en: checked against
+  de: geprüft gegen
+  meaning: server value binding.VAL in the studios
+- key: s1.e.pinning.pinned
+  internal: PINNED
+  en: Pinned
+  de: Festgelegt
+  meaning: server value pinning.PINNED in the studios
+- key: s1.e.pinning.alias
+  internal: ALIAS
+  en: Alias
+  de: Alias
+  meaning: server value pinning.ALIAS in the studios
+- key: s1.e.pinning.unknown
+  internal: UNKNOWN
+  en: Not stated
+  de: Nicht angegeben
+  meaning: server value pinning.UNKNOWN in the studios
+- key: s1.e.policy.omit_optional_display_labels
+  internal: OMIT_OPTIONAL_DISPLAY_LABELS
+  en: Without display labels
+  de: Ohne Anzeigenamen
+  meaning: server value policy.OMIT_OPTIONAL_DISPLAY_LABELS in the studios
+- key: s1.e.policy.full_public_declaration
+  internal: FULL_PUBLIC_DECLARATION
+  en: Full declaration
+  de: Vollständige Angabe
+  meaning: server value policy.FULL_PUBLIC_DECLARATION in the studios
 enum_terms:
   StateSpace:
     A: space.a

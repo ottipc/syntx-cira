@@ -6,7 +6,8 @@ import { useS1, useS1Command, type Binding, type BindingReadiness, type Credenti
 import { useT, type TermKey } from "../../language";
 import { IdText, OwnerSeal, PreviewFrame } from "../../semiontics";
 import { studioUrl, useSession, type StudioKey } from "../../session";
-import { Btn, ErrorNote, KV, Section, StateDot } from "./parts";
+import { Btn, ErrorNote, HashRef, KV, Section } from "./parts";
+import { Word } from "./words";
 import { SchemaForm, type Draft, type RefOption } from "./SchemaForm";
 
 type Tab = "providers" | "credentials" | "models" | "parameters" | "profiles";
@@ -77,7 +78,7 @@ function ProvidersTab() {
       </table>
       {probe.result ? (
         <PreviewFrame>
-          <div className="row"><StateDot rhythm={probe.result.state === "READY" ? "calm" : "halt"} /><span className="mono-value">{probe.result.state}</span>
+          <div className="row"><Word g="ready" v={probe.result.state} />
             <span>{probe.result.reasons.join(" · ")}</span><span className="secondary">{(probe.result.models ?? []).length ? t("s1.ai.models_listed", { n: (probe.result.models ?? []).length }) : null}</span></div>
         </PreviewFrame>
       ) : null}
@@ -109,7 +110,7 @@ function CredentialsTab() {
           {(creds.data ?? []).flatMap((c) => c.versions.slice(-1).map((v) => (
             <tr key={c.id} data-credential={c.id}>
               <td>{v.alias}</td><td><IdText>{c.id}</IdText></td><td><IdText>{v.provider}</IdText></td>
-              <td className="mono-value">{`v${v.secret_version}`}</td><td data-status={v.status}>{v.status}</td>
+              <td className="mono-value">{`v${v.secret_version}`}</td><td data-status={v.status}><Word g="cred" v={v.status} /></td>
               <td><input type="password" autoComplete="off" aria-label={t("s1.ai.new_secret")} value={rotate[c.id] ?? ""}
                 onChange={(e) => setRotate({ ...rotate, [c.id]: e.target.value })} /></td>
               <td><button type="button" className="chip" data-term="s1.ai.rotate" onClick={async () => {
@@ -139,7 +140,7 @@ function ModelsTab() {
       <table className="data s1-list"><tbody>
         {(models.data ?? []).map((m) => (
           <tr key={m.id} data-model={m.id}><td>{m.latest.label}</td><td className="mono-value">{m.latest.model_id}</td>
-            <td>{m.latest.pinning}</td><td><IdText>{vidLabel(m.latest.id, m.latest.provider.id)}</IdText></td></tr>
+            <td><Word g="pinning" v={m.latest.pinning} /></td><td><IdText>{vidLabel(m.latest.id, m.latest.provider.id)}</IdText></td></tr>
         ))}
       </tbody></table>
     </div>
@@ -185,7 +186,7 @@ function ProfilesTab() {
       <ErrorNote error={cmd.error} />
       <table className="data s1-list"><tbody>
         {(profiles.data ?? []).map((p) => (
-          <tr key={p.id} data-profile={p.id}><td>{p.latest.purpose}</td><td>{p.latest.text_policy}</td><td><IdText>{p.id}</IdText></td></tr>
+          <tr key={p.id} data-profile={p.id}><td>{p.latest.purpose}</td><td><Word g="policy" v={p.latest.text_policy} /></td><td><IdText>{p.id}</IdText></td></tr>
         ))}
       </tbody></table>
     </div>
@@ -194,9 +195,6 @@ function ProfilesTab() {
 
 const LEVEL_TERM: Readonly<Record<string, TermKey>> = {
   R0: "s1.ai.r0", R1: "s1.ai.r1", R2: "s1.ai.r2", R3: "s1.ai.r3", R4: "s1.ai.r4",
-};
-const LEVEL_RHYTHM: Readonly<Record<string, "calm" | "halt" | "still" | "beacon">> = {
-  READY: "calm", NOT_READY: "halt", NOT_EVALUATED: "still", UNKNOWN: "beacon",
 };
 
 /** Readiness ladder R0–R4 of a sealed binding — a preview, never a permit. */
@@ -208,8 +206,9 @@ export function ReadinessLadder({ hash }: { hash: string }) {
       <ol className="s1-ladder" data-binding={hash}>
         {(r.data?.levels ?? []).map((l) => (
           <li key={l.level} data-level={l.level} data-state={l.state}>
+            <Word g="ready" v={l.state} compact />
             <span className="mono-value">{l.level}</span><span data-term={LEVEL_TERM[l.level]}>{t(LEVEL_TERM[l.level] ?? "s1.ai.r0")}</span>
-            <span className="row"><StateDot rhythm={LEVEL_RHYTHM[l.state] ?? "still"} /><span className="mono-value">{l.state}</span></span>
+            <Word g="ready" v={l.state} />
             <span className="secondary">{(l.reasons ?? []).join(" · ")}</span>
           </li>
         ))}
@@ -251,7 +250,7 @@ function BindingSealer({ k }: { k: StudioKey }) {
       <ErrorNote error={cmd.error} />
       {k.bindings.map((h) => (
         <div key={h} className="stack s1-binding" data-binding-hash={h}>
-          <div className="row"><OwnerSeal><span data-term="s1.ai.sealed">{t("s1.ai.sealed")}</span></OwnerSeal><IdText>{h}</IdText>
+          <div className="row"><OwnerSeal><span data-term="s1.ai.sealed">{t("s1.ai.sealed")}</span></OwnerSeal><HashRef value={h} />
             <button type="button" className="chip" data-term="s1.remove"
               onClick={() => goUrl(studioUrl({ ...k, bindings: k.bindings.filter((b) => b !== h) }))}>{t("s1.remove")}</button></div>
           <ReadinessLadder hash={h} />

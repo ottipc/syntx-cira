@@ -874,7 +874,98 @@ export type TermKey =
   | "s1.f.max_calls"
   | "s1.f.max_output_tokens_total"
   | "s1.f.rationale"
-  | "s1.f.note";
+  | "s1.f.note"
+  | "s1.sem.verdict_ok"
+  | "s1.sem.verdict_partial"
+  | "s1.sem.verdict_halt"
+  | "s1.sem.verdict_unknown"
+  | "s1.sem.verdict_na"
+  | "s1.sem.studio_data"
+  | "s1.sem.studio_ai"
+  | "s1.sem.studio_run"
+  | "s1.ref.show"
+  | "s1.ref.hide"
+  | "s1.cmp.legend"
+  | "s1.cmp.key"
+  | "s1.cmp.values"
+  | "s1.cmp.verdicts"
+  | "s1.e.ready.ready"
+  | "s1.e.ready.not_ready"
+  | "s1.e.ready.not_evaluated"
+  | "s1.e.ready.unknown"
+  | "s1.e.controlled.match"
+  | "s1.e.controlled.mismatch"
+  | "s1.e.controlled.unverified"
+  | "s1.e.identity.sufficient"
+  | "s1.e.identity.reported_only"
+  | "s1.e.identity.mismatch"
+  | "s1.e.identity.unknown"
+  | "s1.e.scmp.comparable"
+  | "s1.e.scmp.descriptive_only"
+  | "s1.e.scmp.not_comparable"
+  | "s1.e.scmp.unverified"
+  | "s1.e.ncmp.evaluable"
+  | "s1.e.ncmp.descriptive_only"
+  | "s1.e.ncmp.not_comparable"
+  | "s1.e.ncmp.not_evaluable"
+  | "s1.e.ncmp.unverified"
+  | "s1.e.bound.comparable"
+  | "s1.e.bound.descriptive_only"
+  | "s1.e.realization.unverified"
+  | "s1.e.validity.valid"
+  | "s1.e.validity.invalid"
+  | "s1.e.validity.not_applicable"
+  | "s1.e.bundle.available"
+  | "s1.e.bundle.context_incomplete"
+  | "s1.e.cred.active"
+  | "s1.e.cred.pending"
+  | "s1.e.cred.revoked"
+  | "s1.e.call.prepared"
+  | "s1.e.call.dispatch_intent"
+  | "s1.e.call.sent_confirmed"
+  | "s1.e.call.response_captured"
+  | "s1.e.call.not_sent_confirmed"
+  | "s1.e.call.not_sent_guard"
+  | "s1.e.call.sent_unknown"
+  | "s1.e.call.terminal_error"
+  | "s1.e.intake.created"
+  | "s1.e.intake.uploaded"
+  | "s1.e.intake.parsed"
+  | "s1.e.intake.mapped"
+  | "s1.e.intake.validated"
+  | "s1.e.intake.definitions_created"
+  | "s1.e.intake.cancelled"
+  | "s1.e.intake.failed"
+  | "s1.e.disposition.mapped"
+  | "s1.e.disposition.lossy_declared"
+  | "s1.e.disposition.ambiguous"
+  | "s1.e.disposition.context_incomplete"
+  | "s1.e.disposition.unmapped"
+  | "s1.e.disposition.input_missing"
+  | "s1.e.disposition.excluded"
+  | "s1.e.axis.model"
+  | "s1.e.axis.profile"
+  | "s1.e.axis.theta"
+  | "s1.e.axis.replicate"
+  | "s1.e.kind.topology"
+  | "s1.e.kind.governance"
+  | "s1.e.kind.scenario"
+  | "s1.e.kind.annotations"
+  | "s1.e.kind.observation_config"
+  | "s1.e.kind.target"
+  | "s1.e.kind.weight_set"
+  | "s1.e.derivation.authored"
+  | "s1.e.derivation.from_fixture"
+  | "s1.e.derivation.from_mapping"
+  | "s1.e.derivation.from_revision"
+  | "s1.e.derivation.from_snapshot"
+  | "s1.e.binding.ref"
+  | "s1.e.binding.val"
+  | "s1.e.pinning.pinned"
+  | "s1.e.pinning.alias"
+  | "s1.e.pinning.unknown"
+  | "s1.e.policy.omit_optional_display_labels"
+  | "s1.e.policy.full_public_declaration";
 
 export type Lang = "en" | "de";
 export interface TermEntry { en: string; de: string; params: readonly string[] }
@@ -1753,6 +1844,97 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "s1.f.max_output_tokens_total": { en: "Max. output tokens total", de: "Max. Ausgabe-Token gesamt", params: [] },
   "s1.f.rationale": { en: "Rationale", de: "Begründung", params: [] },
   "s1.f.note": { en: "Note", de: "Notiz", params: [] },
+  "s1.sem.verdict_ok": { en: "Holds", de: "Trifft zu", params: [] },
+  "s1.sem.verdict_partial": { en: "Holds in part", de: "Trifft teilweise zu", params: [] },
+  "s1.sem.verdict_halt": { en: "Does not hold", de: "Trifft nicht zu", params: [] },
+  "s1.sem.verdict_unknown": { en: "Unknown", de: "Unbekannt", params: [] },
+  "s1.sem.verdict_na": { en: "Not applicable", de: "Nicht zutreffend", params: [] },
+  "s1.sem.studio_data": { en: "Data studio", de: "Daten-Studio", params: [] },
+  "s1.sem.studio_ai": { en: "AI studio", de: "KI-Studio", params: [] },
+  "s1.sem.studio_run": { en: "Run studio", de: "Lauf-Studio", params: [] },
+  "s1.ref.show": { en: "Show full reference", de: "Vollständige Referenz zeigen", params: [] },
+  "s1.ref.hide": { en: "Shorten reference", de: "Referenz kürzen", params: [] },
+  "s1.cmp.legend": { en: "Reading the signs", de: "Die Zeichen lesen", params: [] },
+  "s1.cmp.key": { en: "Measurement key", de: "Messschlüssel", params: [] },
+  "s1.cmp.values": { en: "Left · right", de: "Links · rechts", params: [] },
+  "s1.cmp.verdicts": { en: "Controlled · identity · state · number", de: "Kontrolliert · Identität · Zustand · Zahl", params: [] },
+  "s1.e.ready.ready": { en: "Ready", de: "Bereit", params: [] },
+  "s1.e.ready.not_ready": { en: "Not ready", de: "Nicht bereit", params: [] },
+  "s1.e.ready.not_evaluated": { en: "Not evaluated", de: "Nicht ausgewertet", params: [] },
+  "s1.e.ready.unknown": { en: "Unknown", de: "Unbekannt", params: [] },
+  "s1.e.controlled.match": { en: "Controlled", de: "Kontrolliert", params: [] },
+  "s1.e.controlled.mismatch": { en: "Not controlled", de: "Nicht kontrolliert", params: [] },
+  "s1.e.controlled.unverified": { en: "Control unverified", de: "Kontrolle ungeprüft", params: [] },
+  "s1.e.identity.sufficient": { en: "Identity sufficient", de: "Identität ausreichend", params: [] },
+  "s1.e.identity.reported_only": { en: "Identity reported only", de: "Identität nur gemeldet", params: [] },
+  "s1.e.identity.mismatch": { en: "Identity differs", de: "Identität abweichend", params: [] },
+  "s1.e.identity.unknown": { en: "Identity unknown", de: "Identität unbekannt", params: [] },
+  "s1.e.scmp.comparable": { en: "States comparable", de: "Zustände vergleichbar", params: [] },
+  "s1.e.scmp.descriptive_only": { en: "Descriptive only", de: "Nur beschreibend", params: [] },
+  "s1.e.scmp.not_comparable": { en: "Not comparable", de: "Nicht vergleichbar", params: [] },
+  "s1.e.scmp.unverified": { en: "Unverified", de: "Ungeprüft", params: [] },
+  "s1.e.ncmp.evaluable": { en: "Difference evaluable", de: "Differenz auswertbar", params: [] },
+  "s1.e.ncmp.descriptive_only": { en: "Descriptive only", de: "Nur beschreibend", params: [] },
+  "s1.e.ncmp.not_comparable": { en: "Not comparable", de: "Nicht vergleichbar", params: [] },
+  "s1.e.ncmp.not_evaluable": { en: "Not evaluable", de: "Nicht auswertbar", params: [] },
+  "s1.e.ncmp.unverified": { en: "Unverified", de: "Ungeprüft", params: [] },
+  "s1.e.bound.comparable": { en: "At most comparable", de: "Höchstens vergleichbar", params: [] },
+  "s1.e.bound.descriptive_only": { en: "At most descriptive", de: "Höchstens beschreibend", params: [] },
+  "s1.e.realization.unverified": { en: "Realization not yet verified", de: "Ausführung noch nicht geprüft", params: [] },
+  "s1.e.validity.valid": { en: "Valid", de: "Gültig", params: [] },
+  "s1.e.validity.invalid": { en: "Invalid", de: "Ungültig", params: [] },
+  "s1.e.validity.not_applicable": { en: "No target", de: "Kein Zielbild", params: [] },
+  "s1.e.bundle.available": { en: "Context complete", de: "Kontext vollständig", params: [] },
+  "s1.e.bundle.context_incomplete": { en: "Context incomplete", de: "Kontext unvollständig", params: [] },
+  "s1.e.cred.active": { en: "Active", de: "Aktiv", params: [] },
+  "s1.e.cred.pending": { en: "Pending", de: "Ausstehend", params: [] },
+  "s1.e.cred.revoked": { en: "Revoked", de: "Widerrufen", params: [] },
+  "s1.e.call.prepared": { en: "Prepared", de: "Vorbereitet", params: [] },
+  "s1.e.call.dispatch_intent": { en: "About to send", de: "Wird gesendet", params: [] },
+  "s1.e.call.sent_confirmed": { en: "Sent", de: "Gesendet", params: [] },
+  "s1.e.call.response_captured": { en: "Answer received", de: "Antwort erhalten", params: [] },
+  "s1.e.call.not_sent_confirmed": { en: "Not sent", de: "Nicht gesendet", params: [] },
+  "s1.e.call.not_sent_guard": { en: "Held back by a guard", de: "Von einer Schranke zurückgehalten", params: [] },
+  "s1.e.call.sent_unknown": { en: "Sent? unknown", de: "Gesendet? unbekannt", params: [] },
+  "s1.e.call.terminal_error": { en: "Error", de: "Fehler", params: [] },
+  "s1.e.intake.created": { en: "Created", de: "Angelegt", params: [] },
+  "s1.e.intake.uploaded": { en: "Uploaded", de: "Hochgeladen", params: [] },
+  "s1.e.intake.parsed": { en: "Read", de: "Gelesen", params: [] },
+  "s1.e.intake.mapped": { en: "Mapped", de: "Zugeordnet", params: [] },
+  "s1.e.intake.validated": { en: "Validated", de: "Geprüft", params: [] },
+  "s1.e.intake.definitions_created": { en: "Definitions created", de: "Definitionen angelegt", params: [] },
+  "s1.e.intake.cancelled": { en: "Cancelled", de: "Abgebrochen", params: [] },
+  "s1.e.intake.failed": { en: "Failed", de: "Fehlgeschlagen", params: [] },
+  "s1.e.disposition.mapped": { en: "Mapped", de: "Zugeordnet", params: [] },
+  "s1.e.disposition.lossy_declared": { en: "Mapped, declared lossy", de: "Zugeordnet, verlustbehaftet erklärt", params: [] },
+  "s1.e.disposition.ambiguous": { en: "Ambiguous", de: "Mehrdeutig", params: [] },
+  "s1.e.disposition.context_incomplete": { en: "Context incomplete", de: "Kontext unvollständig", params: [] },
+  "s1.e.disposition.unmapped": { en: "Not mapped", de: "Nicht zugeordnet", params: [] },
+  "s1.e.disposition.input_missing": { en: "Input missing", de: "Eingabe fehlt", params: [] },
+  "s1.e.disposition.excluded": { en: "Excluded", de: "Ausgeschlossen", params: [] },
+  "s1.e.axis.model": { en: "Model", de: "Modell", params: [] },
+  "s1.e.axis.profile": { en: "Profile", de: "Profil", params: [] },
+  "s1.e.axis.theta": { en: "Observation", de: "Beobachtung", params: [] },
+  "s1.e.axis.replicate": { en: "Repeat", de: "Wiederholung", params: [] },
+  "s1.e.kind.topology": { en: "Topology", de: "Topologie", params: [] },
+  "s1.e.kind.governance": { en: "Rules & roles", de: "Regeln & Rollen", params: [] },
+  "s1.e.kind.scenario": { en: "Scenario", de: "Szenario", params: [] },
+  "s1.e.kind.annotations": { en: "Annotations", de: "Annotationen", params: [] },
+  "s1.e.kind.observation_config": { en: "Observation setup", de: "Beobachtungseinstellung", params: [] },
+  "s1.e.kind.target": { en: "Target", de: "Zielbild", params: [] },
+  "s1.e.kind.weight_set": { en: "Weights", de: "Gewichte", params: [] },
+  "s1.e.derivation.authored": { en: "Own content", de: "Eigener Inhalt", params: [] },
+  "s1.e.derivation.from_fixture": { en: "From fixture", de: "Aus Vorlage", params: [] },
+  "s1.e.derivation.from_mapping": { en: "From mapping", de: "Aus Zuordnung", params: [] },
+  "s1.e.derivation.from_revision": { en: "From revision", de: "Aus Revision", params: [] },
+  "s1.e.derivation.from_snapshot": { en: "From dataset", de: "Aus Datensatz", params: [] },
+  "s1.e.binding.ref": { en: "refers to", de: "verweist auf", params: [] },
+  "s1.e.binding.val": { en: "checked against", de: "geprüft gegen", params: [] },
+  "s1.e.pinning.pinned": { en: "Pinned", de: "Festgelegt", params: [] },
+  "s1.e.pinning.alias": { en: "Alias", de: "Alias", params: [] },
+  "s1.e.pinning.unknown": { en: "Not stated", de: "Nicht angegeben", params: [] },
+  "s1.e.policy.omit_optional_display_labels": { en: "Without display labels", de: "Ohne Anzeigenamen", params: [] },
+  "s1.e.policy.full_public_declaration": { en: "Full declaration", de: "Vollständige Angabe", params: [] },
 };
 
 export const TERM_StateSpace = {

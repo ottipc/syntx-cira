@@ -6,7 +6,8 @@ import { awaitJob, fileToBase64, useS1, useS1Command, useS1Invalidate, useS1Job,
 import { useT } from "../../language";
 import { IdText, MaturityRing, OriginSeal, OwnerSeal, PreviewFrame, RunRhythm } from "../../semiontics";
 import { studioUrl, useSession, type StudioKey } from "../../session";
-import { Btn, ErrorNote, KV, Pending, RationalText, Section } from "./parts";
+import { Btn, ErrorNote, HashRef, KV, Pending, RationalText, Section } from "./parts";
+import { Word } from "./words";
 import { SchemaForm, type Draft, type RefOption } from "./SchemaForm";
 
 type Selection = Readonly<Record<string, VersionedId>>;
@@ -89,14 +90,14 @@ function MappingWork({ sources }: { sources: readonly SourceAnswer[] }) {
       {preview.result ? (
         <PreviewFrame>
           <table className="data s1-dispositions"><tbody>
-            {preview.result.dispositions.map(([path, d]) => <tr key={path} data-disposition={d}><td className="mono-value">{path}</td><td>{d}</td></tr>)}
+            {preview.result.dispositions.map(([path, d]) => <tr key={path} data-disposition={d}><td className="mono-value">{path}</td><td><Word g="disposition" v={d} /></td></tr>)}
           </tbody></table>
           <pre className="mono-value s1-json-view">{JSON.stringify(preview.result.canonical, null, 2)}</pre>
         </PreviewFrame>
       ) : null}
       {intakeId ? (
         <div className="row" data-part="intake-events"><IdText>{intakeId}</IdText>
-          {(events.data?.events ?? []).map((e, i) => <span key={`${e.status}-${i}`} className="chip" data-intake-status={e.status}>{e.status}</span>)}</div>
+          {(events.data?.events ?? []).map((e, i) => <span key={`${e.status}-${i}`} className="s1-intake-step" data-intake-status={e.status}><Word g="intake" v={e.status} /></span>)}</div>
       ) : null}
     </div>
   );
@@ -112,8 +113,10 @@ function KindCard({ kind, rows, sel, onSelect }: { kind: DefinitionKindInfo; row
   for (const d of kind.depends_on) { const b = sel[d.kind]; if (b) bases[d.kind] = b; }
   return (
     <div className="s1-kind" data-kind={kind.kind}>
-      <header className="row"><span className="mono-value">{kind.kind}</span>
-        <span className="secondary">{kind.depends_on.map((d) => `${d.kind}·${d.binding}`).join(" ")}</span></header>
+      <header className="row"><span className="s1-kind-name"><Word g="kind" v={kind.kind} /></span>
+        {kind.depends_on.map((d) => (
+          <span key={d.kind} className="s1-dep secondary" data-binding={d.binding}><Word g="binding" v={d.binding} /> <Word g="kind" v={d.kind} /></span>
+        ))}</header>
       <table className="data s1-list"><tbody>
         {rows.flatMap((d) => d.revisions.map((r) => {
           const v: VersionedId = { id: d.id, revision: r.revision };
@@ -121,7 +124,7 @@ function KindCard({ kind, rows, sel, onSelect }: { kind: DefinitionKindInfo; row
           return (
             <tr key={`${d.id}-${r.revision}`} data-definition={d.id} data-revision={r.revision} aria-selected={chosen}>
               <td><IdText>{`${d.id} r${r.revision}`}</IdText></td><td><MaturityRing status={r.status} /></td>
-              <td><OriginSeal origin={r.origin} /></td><td className="secondary">{r.derivation}</td>
+              <td><OriginSeal origin={r.origin} /></td><td className="secondary"><Word g="derivation" v={r.derivation} /></td>
               <td className="row">
                 <button type="button" className="chip" aria-pressed={chosen} data-term="s1.data.choose" onClick={() => onSelect(kind.kind, v)}>{t("s1.data.choose")}</button>
                 <button type="button" className="chip" data-term="s1.data.validate" disabled={validate.pending}
@@ -176,14 +179,14 @@ function Theta({ sel }: { sel: Selection }) {
         <PreviewFrame limits={r.limits ? t("s1.data.limits", { nodes: r.limits.max_nodes, ticks: r.limits.max_ticks }) : null}>
           <div className="row"><KV k="s1.data.visible_nodes"><span className="mono-value">{r.visible_nodes.length}</span></KV>
             <KV k="s1.data.observable_attributes"><span className="mono-value">{r.observable_attributes}</span></KV>
-            <KV k="s1.data.target_validity"><span className="mono-value" data-validity={r.target_validity}>{r.target_validity}</span></KV></div>
+            <KV k="s1.data.target_validity"><span data-validity={r.target_validity}><Word g="validity" v={r.target_validity} /></span></KV></div>
           <table className="data s1-theta"><thead><tr>
             <th data-term="s1.data.tick">{t("s1.data.tick")}</th><th data-term="s1.data.known">{t("s1.data.known")}</th>
             <th data-term="s1.data.unknown">{t("s1.data.unknown")}</th><th data-term="s1.data.na">{t("s1.data.na")}</th>
             <th data-term="s1.data.bundle">{t("s1.data.bundle")}</th><th data-term="s1.data.m06">{t("s1.data.m06")}</th></tr></thead>
             <tbody>{r.ticks.map((x) => (
               <tr key={x.tick} data-tick={x.tick}><td className="mono-value">{x.tick}</td><td className="mono-value">{x.known}</td>
-                <td className="mono-value">{x.unknown}</td><td className="mono-value">{x.not_applicable}</td><td>{x.bundle}</td>
+                <td className="mono-value">{x.unknown}</td><td className="mono-value">{x.not_applicable}</td><td><Word g="bundle" v={x.bundle} /></td>
                 <td>{x.m06_projection_n !== null && x.m06_projection_d !== null ? <RationalText r={{ n: x.m06_projection_n, d: x.m06_projection_d }} /> : null}</td></tr>
             ))}</tbody></table>
         </PreviewFrame>
@@ -215,7 +218,7 @@ function Snapshot({ k, sel }: { k: StudioKey; sel: Selection }) {
       {k.snapshot ? (
         <div className="stack s1-snapshot" data-snapshot={k.snapshot}>
           <div className="row"><OwnerSeal><span data-term="s1.data.snapshot_frozen">{t("s1.data.snapshot_frozen")}</span></OwnerSeal>
-            <IdText>{k.snapshot}</IdText>{snap.data ? <OriginSeal origin={snap.data.use_view.origin} /> : null}</div>
+            <HashRef value={k.snapshot} />{snap.data ? <OriginSeal origin={snap.data.use_view.origin} /> : null}</div>
           <a className="btn s1-primary" href={studioUrl({ ...k, studio: "run" })} data-action="to-run" data-term="s1.to_run">{t("s1.to_run")}</a>
         </div>
       ) : null}
@@ -231,7 +234,7 @@ export function DataStudio({ k }: { k: StudioKey }) {
       <div className="stack">
         <Section title="s1.data.way_a"><SourceUpload onSource={(s) => setSources([...sources, s])} /><MappingWork sources={sources} /></Section>
         <Section title="s1.data.selection">
-          <ul className="plain s1-selection">{Object.entries(sel).map(([kind, v]) => <li key={kind} data-selected-kind={kind}><span className="mono-value">{kind}</span> <IdText>{`${v.id} r${v.revision}`}</IdText></li>)}</ul>
+          <ul className="plain s1-selection">{Object.entries(sel).map(([kind, v]) => <li key={kind} data-selected-kind={kind}><Word g="kind" v={kind} /> <IdText>{`${v.id} r${v.revision}`}</IdText></li>)}</ul>
           <Theta sel={sel} />
           <Snapshot k={k} sel={sel} />
         </Section>

@@ -2,13 +2,14 @@
 // estimate (calls and tokens only) → owner approval → start → monitor (slots, calls, reconcile, cancel, resume) →
 // comparison matrix (controlled / identity / state / numeric apart, no ranking). Every value comes from the server.
 import { useEffect, useState } from "react";
-import { useS1, useS1Command, type ApprovalAnswer, type CallRow, type ComparisonGroup, type DefinitionRow, type Preflight,
+import { useS1, useS1Command, type ApprovalAnswer, type CallRow, type ComparisonGroup, type DefinitionRow, type PairEvidence, type Preflight,
   type RunEstimate, type SeriesAnswer, type SeriesComparison, type SeriesView, type StartAnswer, type SubjectStatus,
   type VersionedId } from "../../access";
 import { useT, type TermKey } from "../../language";
-import { DispatchMark, EligibilityMark, IdText, NotEvaluable, OriginSeal, OwnerSeal, PreviewFrame, RunRhythm } from "../../semiontics";
+import { EligibilityMark, IdText, NotEvaluable, OriginSeal, OwnerSeal, PreviewFrame, RunRhythm, Verdict } from "../../semiontics";
 import { studioUrl, useSession, type StudioKey } from "../../session";
-import { Btn, ErrorNote, KV, Pending, RationalText, S0Links, Section, SignedRational, StateDot } from "./parts";
+import { Btn, ErrorNote, HashRef, KV, Pending, RationalText, S0Links, Section, shortRef, SignedRational, StateDot } from "./parts";
+import { S0Word, Word } from "./words";
 
 const TERMINAL = new Set(["COMPLETED", "PARTIAL", "FAILED", "BLOCKED", "CANCELLED", "INTERRUPTED"]);
 const live = (s: string | undefined | null) => s !== undefined && s !== null && !TERMINAL.has(s);
@@ -32,7 +33,7 @@ function ConfigStep({ k }: { k: StudioKey }) {
     sweep_ticks: parsedTicks, stability_tick: stability.trim() ? Number(stability) : "DISABLED" };
   return (
     <div className="stack" data-part="config">
-      <KV k="s1.run.snapshot">{k.snapshot ? <span className="row"><IdText>{k.snapshot}</IdText>
+      <KV k="s1.run.snapshot">{k.snapshot ? <span className="row"><HashRef value={k.snapshot} />
         {snap.data ? <OriginSeal origin={snap.data.use_view.origin} /> : null}</span>
         : <a href={studioUrl({ ...k, studio: "data" })} data-term="s1.run.need_snapshot">{t("s1.run.need_snapshot")}</a>}</KV>
       <label className="s1-field"><span className="s1-field-label" data-term="s1.f.label">{t("s1.f.label")}</span>
@@ -40,7 +41,7 @@ function ConfigStep({ k }: { k: StudioKey }) {
       <label className="s1-field"><span className="s1-field-label" data-term="s1.f.binding">{t("s1.f.binding")}</span>
         <select value={binding} onChange={(e) => setBinding(e.target.value)}>
           <option value="">{t("s1.run.no_binding")}</option>
-          {k.bindings.map((b) => <option key={b} value={b}>{b}</option>)}
+          {k.bindings.map((b) => <option key={b} value={b}>{shortRef(b)}</option>)}
         </select></label>
       {!k.bindings.length ? <a href={studioUrl({ ...k, studio: "ai" })} data-term="s1.run.need_binding">{t("s1.run.need_binding")}</a> : null}
       <label className="s1-field"><span className="s1-field-label" data-term="s1.f.sweep_ticks">{t("s1.f.sweep_ticks")}</span>
@@ -50,7 +51,7 @@ function ConfigStep({ k }: { k: StudioKey }) {
       <div className="row"><Btn term="s1.run.save_config" primary disabled={!k.snapshot || !label || cmd.pending} onClick={async () => {
         const r = await cmd.run("/s1/experiments/configs", body);
         if (r) goUrl(studioUrl({ ...k, config: r.config.config_hash }));
-      }} />{k.config ? <IdText>{k.config}</IdText> : null}</div>
+      }} />{k.config ? <HashRef value={k.config} /> : null}</div>
       <ErrorNote error={cmd.error} />
     </div>
   );
@@ -77,7 +78,7 @@ function SeriesStep({ k }: { k: StudioKey }) {
   };
   const isOn = (axis: string, v: unknown) => (chosen[axis] ?? []).some((x) => JSON.stringify(x) === JSON.stringify(v));
   const valuesOf = (axis: string): { v: unknown; label: string }[] =>
-    axis === "MODEL" || axis === "PROFILE" ? k.bindings.map((b) => ({ v: b, label: b }))
+    axis === "MODEL" || axis === "PROFILE" ? k.bindings.map((b) => ({ v: b, label: shortRef(b) }))
     : axis === "THETA" ? thetas.map((x) => ({ v: x, label: `${x.id} r${x.revision}` }))
     : [];
   return (
@@ -86,7 +87,7 @@ function SeriesStep({ k }: { k: StudioKey }) {
         <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
       {(axes.data ?? []).map((a) => (
         <fieldset key={a.axis} className="s1-axis" data-axis={a.axis}>
-          <legend><span className="mono-value">{a.axis}</span> <span className="secondary">{a.varied_path}</span></legend>
+          <legend><Word g="axis" v={a.axis} /> <span className="secondary mono-value">{a.varied_path}</span></legend>
           {a.axis === "REPLICATE" ? (
             <div className="row">{REPLICATES.map((r) => (
               <button key={r.length} type="button" className="chip" aria-pressed={JSON.stringify(chosen["REPLICATE"]) === JSON.stringify(r)}
@@ -163,11 +164,11 @@ function ApproveStart({ k, seriesVid }: { k: StudioKey; seriesVid: VersionedId |
         <PreviewFrame>
           <div className="row"><StateDot rhythm={pre.result.valid ? "calm" : "halt"} />
             <span className="mono-value">{t("s1.run.cells", { n: pre.result.cells })}</span>
-            <span className="secondary">{pre.result.realization}</span></div>
+            <Word g="realization" v={pre.result.realization} /></div>
           <table className="data s1-groups"><tbody>
             {pre.result.groups.map((g) => (
-              <tr key={g.group_id} data-group={g.group_id}><td className="mono-value">{g.axis}</td><td>{g.cells.length}</td>
-                <td data-ok={String(g.fixed_paths_equal)}>{g.fixed_paths_equal ? "=" : "≠"}</td><td>{g.identity_upper_bound}</td>
+              <tr key={g.group_id} data-group={g.group_id}><td><Word g="axis" v={g.axis} /></td><td className="mono-value">{t("s1.run.cells", { n: g.cells.length })}</td>
+                <td data-ok={String(g.fixed_paths_equal)}><Word g="controlled" v={g.fixed_paths_equal ? "MATCH" : "MISMATCH"} /></td><td><Word g="bound" v={g.identity_upper_bound} /></td>
                 <td className="secondary">{g.problems.join(" · ")}</td></tr>
             ))}
           </tbody></table>
@@ -226,8 +227,8 @@ function Calls({ exp, poll }: { exp: string; poll: number | false }) {
       <table className="data s1-calls"><tbody>
         {(calls.data ?? []).map((c) => (
           <tr key={c.call_event_id} data-call={c.call_event_id} data-call-state={c.state}>
-            <td className="mono-value">{`t${c.call_key.tick} ${c.call_key.direction} a${c.call_key.attempt}·${c.call_key.transport_try}`}</td>
-            <td>{c.state === "SENT_UNKNOWN" ? <DispatchMark /> : <span className="mono-value">{c.state}</span>}</td>
+            <td><span className="mono-value">{`t${c.call_key.tick}`}</span> <S0Word g="dir" v={c.call_key.direction} /> <span className="mono-value secondary">{`a${c.call_key.attempt}·${c.call_key.transport_try}`}</span></td>
+            <td><Word g="call" v={c.state} /></td>
             <td className="secondary">{c.events.at(-1)?.reason ?? ""}</td>
             <td>{c.state === "SENT_UNKNOWN" ? (
               <span className="row">
@@ -262,7 +263,8 @@ function ExperimentMonitor({ exp, lang }: { exp: string; lang: "en" | "de" }) {
       {s ? (
         <ul className="plain s1-slots">{s.slots.map((x) => (
           <li key={`${x.slot.stage}-${x.slot.tick ?? "n"}-${x.slot.direction}-${String(x.slot.attempt)}`} data-slot={x.slot.stage} data-slot-status={x.status}>
-            <span className="mono-value">{x.slot.stage}{x.slot.tick !== null ? ` t${x.slot.tick}` : ""}{x.slot.direction !== "NOT_APPLICABLE" ? ` ${x.slot.direction}` : ""}</span>
+            <span className="s1-slot-name"><S0Word g="stage" v={x.slot.stage} />{x.slot.tick !== null ? <span className="mono-value">{` t${x.slot.tick}`}</span> : null}
+              {x.slot.direction !== "NOT_APPLICABLE" && x.slot.direction !== x.slot.stage ? <span className="secondary"> <S0Word g="dir" v={x.slot.direction} /></span> : null}</span>
             <RunRhythm state={x.status} />{x.error ? <span className="secondary">{x.error.code}</span> : null}
           </li>
         ))}</ul>
@@ -286,13 +288,13 @@ function SeriesMonitor({ k, view }: { k: StudioKey; view: SeriesView }) {
   return (
     <div className="stack" data-part="series-monitor" data-series-status={view.status}>
       <div className="row"><RunRhythm state={view.status} />
-        {Object.entries(view.counts).map(([s, n]) => <span key={s} className="chip" data-count={s}>{`${s} ${n}`}</span>)}
+        {Object.entries(view.counts).map(([s, n]) => <span key={s} className="s1-count" data-count={s}><RunRhythm state={s} /><span className="mono-value">{n}</span></span>)}
         {live(view.status) ? <Btn term="s1.run.cancel" disabled={cmd.pending} onClick={() => void cmd.run(`/s1/experiments/${view.series.id.id}/cancel`, {})} /> : null}</div>
       <ErrorNote error={cmd.error} />
       <table className="data s1-cells"><tbody>
         {view.cells.map((c) => (
           <tr key={c.cell_key} data-cell={c.cell_key} data-cell-state={c.state}>
-            <td>{c.coordinates.map(([a, v]) => <span key={a} className="s1-coord"><span className="mono-value">{a}</span> <IdText>{v}</IdText></span>)}</td>
+            <td>{c.coordinates.map(([a, v]) => <span key={a} className="s1-coord"><Word g="axis" v={a} /> <HashRef value={v} /></span>)}</td>
             <td><RunRhythm state={c.state} /></td>
             <td>{c.experiment_id ? (
               <button type="button" className="chip" aria-expanded={open === c.experiment_id} data-term="s1.run.open_cell"
@@ -306,44 +308,112 @@ function SeriesMonitor({ k, view }: { k: StudioKey; view: SeriesView }) {
 }
 
 // ---- 5 comparison -------------------------------------------------------------------------------------------------
-function Matrix({ g }: { g: ComparisonGroup }) {
+type Cells = Readonly<Record<string, readonly [string, string][]>>;
+
+/** The coordinate of a cell on the group's axis (e.g. repeat r0); the full cell key stays its tooltip. */
+function CellName({ cells, cell, axis }: { cells: Cells; cell: string; axis: string }) {
+  const v = (cells[cell] ?? []).find(([a]) => a === axis)?.[1];
+  return <span className="s1-cell-name" title={cell} data-cell-key={cell}>{v ? <HashRef value={v} /> : <IdText>{cell}</IdText>}</span>;
+}
+
+/** A metric point as delivered: exact value, or the kind of absence (not evaluable ≠ not applicable). */
+function PointValue({ p }: { p: PairEvidence["left_point"] }) {
+  if (p.value) return <RationalText r={p.value} />;
+  if (p.state === "ABSENT") return <Verdict tone="na" term="s1.absent.not_planned" compact />;
+  return <NotEvaluable reason={p.state} compact />;
+}
+
+/** Controlled → identity → state → number as one chain of compact signs; the disclosure gives every word and reason. */
+function VerdictChain({ e }: { e: PairEvidence }) {
   const t = useT();
   return (
+    <details className="s1-chain">
+      <summary>
+        <Word g="controlled" v={e.controlled} compact /><span className="s1-chain-link" aria-hidden="true" />
+        <Word g="identity" v={e.identity} compact /><span className="s1-chain-link" aria-hidden="true" />
+        <Word g="scmp" v={e.state_comparison} compact /><span className="s1-chain-link" aria-hidden="true" />
+        <Word g="ncmp" v={e.numeric_comparison} compact />
+      </summary>
+      <dl className="s1-chain-detail">
+        <dt data-term="s1.cmp.controlled">{t("s1.cmp.controlled")}</dt><dd><Word g="controlled" v={e.controlled} /></dd>
+        <dt data-term="s1.cmp.identity">{t("s1.cmp.identity")}</dt><dd><Word g="identity" v={e.identity} /></dd>
+        <dt data-term="s1.cmp.state">{t("s1.cmp.state")}</dt><dd><Word g="scmp" v={e.state_comparison} /></dd>
+        <dt data-term="s1.cmp.numeric">{t("s1.cmp.numeric")}</dt><dd><Word g="ncmp" v={e.numeric_comparison} /></dd>
+        <dt data-term="s1.cmp.key">{t("s1.cmp.key")}</dt>
+        <dd className="mono-value">{`${e.left_point.metric_key.planned_ticks} · ${e.left_point.metric_key.hypothesis_policy} · ${e.left_point.metric_key.selection_rule}`}</dd>
+        {e.reasons.map((r) => <dd key={r} className="secondary s1-reason">{r}</dd>)}
+      </dl>
+    </details>
+  );
+}
+
+function Legend() {
+  const t = useT();
+  return (
+    <aside className="s1-legend" aria-label={t("s1.cmp.legend")}>
+      <span className="s1-field-label" data-term="s1.cmp.legend">{t("s1.cmp.legend")}</span>
+      <Verdict tone="ok" term="s1.sem.verdict_ok" /><Verdict tone="partial" term="s1.sem.verdict_partial" />
+      <Verdict tone="halt" term="s1.sem.verdict_halt" /><Verdict tone="unknown" term="s1.sem.verdict_unknown" />
+      <NotEvaluable reason="NOT_EVALUABLE" term="s1.e.ncmp.not_evaluable" /><Verdict tone="na" term="s1.sem.verdict_na" />
+      <EligibilityMark eligibility="ELIGIBLE" />
+    </aside>
+  );
+}
+
+function Matrix({ g, cells }: { g: ComparisonGroup; cells: Cells }) {
+  const t = useT();
+  const blocks: { metric: string; rows: PairEvidence[] }[] = [];
+  for (const e of g.evidence) {
+    const last = blocks.at(-1);
+    if (last && last.metric === e.left_point.metric_key.metric_id) last.rows.push(e);
+    else blocks.push({ metric: e.left_point.metric_key.metric_id, rows: [e] });
+  }
+  return (
     <div className="s1-matrix" data-group={g.group_id} data-axis={g.axis}>
-      <header className="row"><span className="mono-value">{g.axis}</span><span className="secondary">{t("s1.run.cells", { n: g.cells.length })}</span></header>
+      <header className="row"><Word g="axis" v={g.axis} /><span className="secondary">{t("s1.run.cells", { n: g.cells.length })}</span></header>
       <table className="data"><thead><tr>
         <th data-term="s1.cmp.metric">{t("s1.cmp.metric")}</th><th data-term="s1.cmp.pair">{t("s1.cmp.pair")}</th>
-        <th data-term="s1.cmp.controlled">{t("s1.cmp.controlled")}</th><th data-term="s1.cmp.identity">{t("s1.cmp.identity")}</th>
+        <th data-term="s1.cmp.verdicts">{t("s1.cmp.verdicts")}</th>
         <th data-term="s1.cmp.left">{t("s1.cmp.left")}</th><th data-term="s1.cmp.right">{t("s1.cmp.right")}</th>
-        <th data-term="s1.cmp.state">{t("s1.cmp.state")}</th><th data-term="s1.cmp.numeric">{t("s1.cmp.numeric")}</th>
-      </tr></thead><tbody>
-        {g.evidence.map((e, i) => (
-          <tr key={`${e.left}-${e.right}-${e.left_point.metric_key.metric_id}-${e.left_point.metric_key.aggregation}-${i}`}
-            data-metric={e.left_point.metric_key.metric_id} data-state-cmp={e.state_comparison} data-numeric-cmp={e.numeric_comparison}>
-            <td className="mono-value">{`${e.left_point.metric_key.metric_id} · ${e.left_point.metric_key.aggregation}`}</td>
-            <td><IdText>{e.left}</IdText> <IdText>{e.right}</IdText></td>
-            <td className="mono-value">{e.controlled}</td><td className="mono-value">{e.identity}</td>
-            <td>{e.left_point.value ? <RationalText r={e.left_point.value} /> : <NotEvaluable reason={e.left_point.state} />}<EligibilityMark eligibility={e.left_point.eligibility} /></td>
-            <td>{e.right_point.value ? <RationalText r={e.right_point.value} /> : <NotEvaluable reason={e.right_point.state} />}<EligibilityMark eligibility={e.right_point.eligibility} /></td>
-            <td className="mono-value">{e.state_comparison}</td>
-            <td>{e.difference ? <SignedRational sign={e.difference.sign} magnitude={e.difference.magnitude} />
-              : <NotEvaluable reason={e.reasons[0] ?? e.numeric_comparison} />}</td>
-          </tr>
-        ))}
-      </tbody></table>
+        <th data-term="s1.cmp.numeric">{t("s1.cmp.numeric")}</th>
+      </tr></thead>
+      {blocks.map((b, bi) => (
+        <tbody key={`${b.metric}-${bi}`} className="s1-metric-block">
+          <tr className="s1-metric-row"><th colSpan={6} scope="rowgroup"><span className="mono-value">{b.metric}</span> <S0Word g="metric" v={b.metric} /></th></tr>
+          {b.rows.map((e, i) => (
+            <tr key={`${e.left}-${e.right}-${e.left_point.metric_key.series_key}-${e.left_point.metric_key.aggregation}-${i}`}
+              data-metric={e.left_point.metric_key.metric_id} data-state-cmp={e.state_comparison} data-numeric-cmp={e.numeric_comparison}>
+              <td className="s1-series"><S0Word g="relation" v={e.left_point.metric_key.relation} />
+                {e.left_point.metric_key.subset ? <S0Word g="subset" v={e.left_point.metric_key.subset} /> : null}
+                <S0Word g="agg" v={e.left_point.metric_key.aggregation} />
+                <span className="mono-value s1-series-key">{e.left_point.metric_key.series_key}</span></td>
+              <td className="s1-pair"><CellName cells={cells} cell={e.left} axis={g.axis} /><span className="s1-pair-link" aria-hidden="true" />
+                <CellName cells={cells} cell={e.right} axis={g.axis} /></td>
+              <td><VerdictChain e={e} /></td>
+              <td><PointValue p={e.left_point} /><EligibilityMark eligibility={e.left_point.eligibility} compact /></td>
+              <td><PointValue p={e.right_point} /><EligibilityMark eligibility={e.right_point.eligibility} compact /></td>
+              <td>{e.difference ? <SignedRational sign={e.difference.sign} magnitude={e.difference.magnitude} />
+                : <Word g="ncmp" v={e.numeric_comparison} />}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+      </table>
     </div>
   );
 }
 
-function Comparison({ series }: { series: string }) {
+function Comparison({ series, view }: { series: string; view: SeriesView }) {
   const t = useT();
   const c = useS1<SeriesComparison>(`/s1/experiments/series/${series}/comparison`);
+  const cells: Cells = Object.fromEntries(view.cells.map((x) => [x.cell_key, x.coordinates]));
   if (c.pending) return <Pending label="s1.loading" />;
   return (
     <div className="stack" data-part="comparison">
       <p className="secondary" data-term="s1.cmp.no_ranking">{t("s1.cmp.no_ranking")}</p>
+      <Legend />
       <ErrorNote error={c.error} />
-      {(c.data?.groups ?? []).map((g) => <Matrix key={g.group_id} g={g} />)}
+      {(c.data?.groups ?? []).map((g) => <Matrix key={g.group_id} g={g} cells={cells} />)}
     </div>
   );
 }
@@ -367,7 +437,7 @@ export function RunStudio({ k }: { k: StudioKey }) {
         </div>
       </div>
       {/* the comparison spans the whole room: pairs side by side need the width */}
-      {v && !live(v.status) && v.status !== "NOT_STARTED" ? <Section title="s1.run.step_compare"><Comparison series={v.series.id.id} /></Section> : null}
+      {v && !live(v.status) && v.status !== "NOT_STARTED" ? <Section title="s1.run.step_compare"><Comparison series={v.series.id.id} view={v} /></Section> : null}
     </div>
   );
 }

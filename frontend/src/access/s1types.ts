@@ -78,7 +78,9 @@ export interface CallEventRow { state: string; reason?: string | null }
 export interface CallRow { call_event_id: string; call_key: { tick: number; direction: string; attempt: number; transport_try: number };
   state: string; events: CallEventRow[] }
 
-export interface MetricPoint { metric_key: { metric_id: string; aggregation: string }; state: string; value: Rational | null; eligibility: string }
+export interface MetricKey { metric_id: string; relation: string; subset: string; series_key: string; aggregation: string; planned_ticks: string;
+  hypothesis_policy: string; selection_rule: string }
+export interface MetricPoint { metric_key: MetricKey; state: string; value: Rational | null; eligibility: string }
 export interface PairEvidence { group_id: string; left: string; right: string; controlled: string; identity: string;
   left_point: MetricPoint; right_point: MetricPoint; state_comparison: string; numeric_comparison: string;
   difference: { sign: number; magnitude: Rational } | null; reasons: string[] }

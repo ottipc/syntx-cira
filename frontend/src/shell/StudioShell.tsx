@@ -4,7 +4,7 @@
 import { useState, type ComponentType } from "react";
 import { useHealth, useOwnerToken, useReadiness } from "../access";
 import { LanguageSwitch, useT, type TermKey } from "../language";
-import { OwnerSeal } from "../semiontics";
+import { OwnerSeal, StudioMark, Verdict } from "../semiontics";
 import { STUDIO_IDS, sessionUrl, DEFAULT_SESSION, studioUrl, useSession, type StudioId, type StudioKey } from "../session";
 import { AmbientField } from "./AmbientField";
 import { Wordmark } from "./Wordmark";
@@ -44,12 +44,11 @@ function StatusBar() {
   const ready = r.data?.status === "ready";
   return (
     <div className="s1-status" role="status" data-health={h.data?.status ?? "unknown"} data-readiness={r.data?.status ?? "unknown"}>
-      <span className="s1-pill" data-tone={h.data?.status === "ok" ? "ok" : "unknown"}><span className="s1-pill-dot" aria-hidden="true" />
-        <span data-term="s1.status.service">{t("s1.status.service")}</span>
+      <span className="s1-pill" data-tone={h.data?.status === "ok" ? "ok" : "unknown"}>
+        <Verdict tone={h.data?.status === "ok" ? "ok" : "unknown"} term="s1.status.service" />
         <span className="mono-value">{h.data?.service_version ?? "—"}</span></span>
-      <span className="s1-pill" data-tone={ready ? "ok" : "halt"}><span className="s1-pill-dot" aria-hidden="true" />
-        <span data-term={ready ? "s1.status.ready" : "s1.status.not_ready"}>{t(ready ? "s1.status.ready" : "s1.status.not_ready")}</span></span>
-      {r.data && !r.data.checks.vault_available ? <span className="s1-pill" data-tone="halt" data-term="s1.status.no_vault">{t("s1.status.no_vault")}</span> : null}
+      <span className="s1-pill" data-tone={ready ? "ok" : "halt"}><Verdict tone={ready ? "ok" : "halt"} term={ready ? "s1.status.ready" : "s1.status.not_ready"} /></span>
+      {r.data && !r.data.checks.vault_available ? <span className="s1-pill" data-tone="halt"><Verdict tone="halt" term="s1.status.no_vault" /></span> : null}
       {r.data && r.data.checks.jobs_interrupted_on_start > 0 ? (
         <span className="s1-pill" data-tone="paused" data-term="s1.status.interrupted">{t("s1.status.interrupted", { n: r.data.checks.jobs_interrupted_on_start })}</span>) : null}
     </div>
@@ -75,7 +74,7 @@ export function StudioShell({ k, studios }: { k: StudioKey; studios: Readonly<Re
               {i > 0 ? <span className="s1-nav-link" aria-hidden="true" /> : null}
               <a href={studioUrl({ ...k, studio: s })} aria-current={s === k.studio ? "page" : undefined} data-studio-link={s}
                 onClick={(e) => { e.preventDefault(); goUrl(studioUrl({ ...k, studio: s })); }}>
-                <span className="s1-nav-node" aria-hidden="true" /><span className="mono-value">{i + 1}</span> <span data-term={STUDIO_TERM[s]}>{t(STUDIO_TERM[s])}</span>
+                <StudioMark studio={s} /><span className="mono-value">{i + 1}</span> <span data-term={STUDIO_TERM[s]}>{t(STUDIO_TERM[s])}</span>
               </a>
             </span>
           ))}
@@ -91,7 +90,7 @@ export function StudioShell({ k, studios }: { k: StudioKey; studios: Readonly<Re
         <AmbientField />
         <div className="zone-c-content s1-content">
           <header className="s1-studio-head">
-            <span className="s1-studio-mark" aria-hidden="true" />
+            <StudioMark studio={k.studio} size="head" />
             <h1 className="view-title" data-term={STUDIO_TERM[k.studio]}>{t(STUDIO_TERM[k.studio])}</h1>
             <p className="s1-step secondary" data-term={STEP[k.studio]}>{t(STEP[k.studio])}</p>
           </header>

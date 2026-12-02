@@ -147,7 +147,7 @@ describe("[S1.3] readiness, comparison, signs", () => {
   it("keeps the server's pair order, shows exact values and the gaps, no ranking", async () => {
     setToken("t", false);
     const root = await at(`/studio/run?series=series:s1&snapshot=${SNAP}`);
-    const rows = [...root.querySelectorAll('[data-group="grp:r"] tbody tr')];
+    const rows = [...root.querySelectorAll('[data-group="grp:r"] tbody tr[data-metric]')];
     expect(rows.map((r) => r.getAttribute("data-metric"))).toEqual(["M02", "M01"]);
     expect(rows[0]!.querySelector('[data-sem="SEM-045"]')).not.toBeNull();
     expect(rows[0]!.textContent).toContain("3/7");
@@ -175,5 +175,48 @@ describe("[S1.2-01] entry from the analysis", () => {
     await act(async () => { fireEvent.click(a); await new Promise((res) => setTimeout(res, 5)); });
     expect(window.location.pathname).toBe("/studio/data");
     expect(r.root.querySelector("[data-studio-shell]")).not.toBeNull();
+  });
+});
+
+describe("[S1.3] register sync", () => {
+  it("every server value the studios name has a term, and the kinds of 'no answer' never share a sign", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { TONE, termOf } = await import("../../src/views/s1-studios/words");
+    for (const [g, vals] of Object.entries(TONE)) for (const v of Object.keys(vals)) expect(termOf(g as never, v), `${g}.${v}`).not.toBeNull();
+    // the S₁ contract enums behind the comparison and the readiness ladder are covered completely
+    const dir = join(__dirname, "..", "..", "..", "contracts", "schemas_s1");
+    const enumOf = (file: string, prop: string): string[] => {
+      const found: string[][] = [];
+      const walk = (x: unknown): void => {
+        if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) { if (k === prop && v && typeof v === "object" && "enum" in v) found.push((v as { enum: string[] }).enum); walk(v); }
+      };
+      walk(JSON.parse(readFileSync(join(dir, file), "utf-8")));
+      return found[0] ?? [];
+    };
+    for (const [g, prop] of [["controlled", "controlled"], ["identity", "identity"], ["scmp", "state_comparison"], ["ncmp", "numeric_comparison"]] as const) {
+      const values = enumOf("series_comparison_report.schema.json", prop);
+      expect(values.length, prop).toBeGreaterThan(0);
+      for (const v of values) expect(Object.keys(TONE[g]), `${g}.${v}`).toContain(v);
+    }
+    // unknown ≠ not evaluable ≠ not comparable ≠ not applicable
+    expect(TONE.ncmp.UNVERIFIED).toBe("unknown");
+    expect(TONE.ncmp.NOT_EVALUABLE).toBe("absent");
+    expect(TONE.ncmp.NOT_COMPARABLE).toBe("halt");
+    expect(TONE.validity.NOT_APPLICABLE).toBe("na");
+    const sems = new Set(["SEM-052", "SEM-045", "SEM-051", "SEM-056"]);
+    for (const id of sems) expect(CASES[id]?.views).toContain(20);
+  });
+
+  it("the comparison chain discloses every word and reason in plain text", async () => {
+    setToken("t", false);
+    const root = await at(`/studio/run?series=series:s1&snapshot=${SNAP}`);
+    const row = root.querySelector('[data-group="grp:r"] tr[data-metric="M02"]')!;
+    const chain = row.querySelectorAll(".s1-chain summary [data-compact]");
+    expect([...chain].map((x) => x.getAttribute("aria-label"))).toEqual([
+      TERMS["s1.e.controlled.match"].en, TERMS["s1.e.identity.sufficient"].en, TERMS["s1.e.scmp.comparable"].en, TERMS["s1.e.ncmp.not_evaluable"].en]);
+    expect(row.querySelector(".s1-chain-detail")!.textContent).toContain("left ZERO_DENOMINATOR");
+    expect(row.querySelector(".s1-pair")!.textContent).toContain("r0");
+    expect(root.querySelector('[data-part="comparison"] .s1-legend')).not.toBeNull();
   });
 });
