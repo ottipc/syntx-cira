@@ -211,3 +211,17 @@ Ende — bereit zur Übergabe an Claude für die Implementierung von S₁.2 und 
 
 Hinweis Integration: Die neurovisuelle Oberfläche (LivingBench, Organismus) liegt auf `review/lnsfe-organism`
 (Pin O); die S₁-Oberfläche baut auf der Zusammenführung von Pin O mit dem S₁.1-Backend auf (Branch `s1/ui`).
+
+## Nachtrag v1.0.2 · Umsetzungsentscheidungen F-P0…F-P3 (2026-12-02)
+
+1. **Einstieg:** die Studios liegen unter `/studio/data`, `/studio/ai`, `/studio/run` (außerhalb `VIEW_IDS`, wie die
+   Bench). Ein Link in der S₀-Kontextleiste ändert die S₀-Bildreferenzen (TX29, 11 Ansichten); er ist deshalb nicht
+   gesetzt. Die Studio-Navigation führt zurück in die Analyse. Ein Einstieg aus S₀ heraus braucht eine
+   Baseline-Aktualisierung und ist als Eigentümerentscheidung offen.
+2. **Freigabe-Gegenstand:** wird beim „Plan prüfen“ festgehalten (Reihe oder Konfiguration). Ist eine Reihe in der URL,
+   wartet die Prüfung, bis sie gelesen ist — sie wird nie stillschweigend durch ihre Konfiguration ersetzt. Freigabe
+   und Start verwenden genau diesen Gegenstand.
+3. **Zustandszeichen:** Bereitschaft R0–R4, Probe und Planprüfung zeigen das Zustandswort des Servers mit einem
+   Punkt; der Laufrhythmus (SEM-048) bleibt Laufzuständen vorbehalten (Teilnehmer, Slots, Jobs).
+4. **SEM-043** (Herkunftssiegel) trägt `ink.secondary`: `brand.core` ist dekorativ und für Zeichen gesperrt (TX22).
+5. **Lauf ohne KI:** in der Konfiguration wählbar (Adapter FIXTURE: gespeicherte Ergebnisse, keine Modellaufrufe); mit Bindung LIVE.

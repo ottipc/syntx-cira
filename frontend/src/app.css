@@ -1249,7 +1249,7 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
 .s1-run[data-rhythm="active"] .s1-run-dot { background: var(--col-space-observed); animation: s1-breathe calc(var(--motion-brand-breath) / 2) ease-in-out infinite; }
 .s1-run[data-rhythm="beacon"] .s1-run-dot { background: var(--col-space-observed); animation: s1-beacon calc(var(--motion-brand-breath) / 7) ease-in-out infinite; }
 .s1-run[data-rhythm="paused"] .s1-run-dot { background: transparent; border: var(--border-width-emphasis) solid var(--col-eval-partial); }
-.s1-run[data-rhythm="decayed"] .s1-run-dot { background: var(--col-ink-muted); }
+.s1-run[data-rhythm="decayed"] .s1-run-dot { background: var(--ink-3); }
 .s1-run[data-rhythm="halt"] .s1-run-dot { background: var(--col-eval-violation); animation: s1-halt calc(var(--motion-brand-breath) / 8) steps(2, jump-none) 2; }
 .s1-run[data-rhythm="still"] .s1-run-dot { background: var(--col-open-absent); }
 @keyframes s1-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
