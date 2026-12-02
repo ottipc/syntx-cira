@@ -96,6 +96,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--max-calls", type=int, default=2)
     ap.add_argument("--max-output-tokens", type=int, default=8000)
     ap.add_argument("--export-recordings", default=None, metavar="DIR")
+    ap.add_argument("--new-key", action="store_true",
+                    help="replace the stored API key (rotation) instead of reusing it")
     a = ap.parse_args(argv[1:])
 
     data = Path(os.environ.get("CIRA_DATA", "experiments-live")).resolve()
@@ -120,10 +122,12 @@ def main(argv: list[str]) -> int:
     from app.identity import owner_token
     token = os.environ.get("CIRA_OWNER_TOKEN")
     if token is None:
-        if owner_token.configured(data):
-            print("an owner token exists for this CIRA_DATA; export CIRA_OWNER_TOKEN", file=sys.stderr)
-            return 2
+        # local experiment data only (/data is refused above): a repeat run rotates the owner token of this
+        # directory instead of stopping; the previous token of this CIRA_DATA is no longer valid afterwards
+        rotated = owner_token.configured(data)
         token = owner_token.create_or_rotate(data)
+        if rotated:
+            print("owner token of this local CIRA_DATA rotated (set CIRA_OWNER_TOKEN to keep one)")
     app = create_app(data, background=False)
     api = Api(TestClient(app), token)
     print(f"data: {data}")
@@ -143,18 +147,25 @@ def main(argv: list[str]) -> int:
     prof = api.post("/s1/ai/profiles", PROFILE)
     creds = [c for c in api.get("/s1/ai/credentials")
              if c["versions"][-1]["provider"] == prov["id"]["id"] and c["versions"][-1]["status"] == "ACTIVE"]
-    if creds:
+    if creds and not a.new_key:
         cred = creds[0]["id"]
-        print(f"credential: {cred} (existing, from the vault)")
+        print(f"credential: {cred} (existing, from the vault; --new-key replaces it)")
     else:
+        source = "from OPENAI_API_KEY" if os.environ.get("OPENAI_API_KEY") else "entered"
         secret = os.environ.get("OPENAI_API_KEY") or getpass.getpass("OpenAI API key (input hidden): ")
         if not secret.strip():
             print("no key given", file=sys.stderr)
             return 2
-        cred = api.post("/s1/ai/credentials", {"provider": prov["id"]["id"], "alias": "openai-live",
-                                               "secret": secret.strip()})["id"]
+        if creds:  # --new-key: rotate the stored credential; the old version is no longer usable
+            cred = creds[0]["id"]
+            api.post(f"/s1/ai/credentials/{cred}/rotate", {"secret": secret.strip()})
+            action = "rotated in the vault"
+        else:
+            cred = api.post("/s1/ai/credentials", {"provider": prov["id"]["id"], "alias": "openai-live",
+                                                   "secret": secret.strip()})["id"]
+            action = "stored in the vault"
         del secret
-        print(f"credential: {cred} (stored in the vault)")
+        print(f"credential: {cred} ({action}, key {source})")
     b = api.post("/s1/ai/bindings", {"provider": prov["id"], "model": mdl["id"], "parameters": params["id"],
                                      "profile": prof["id"], "credential": cred})
     bh = b["binding_hash"]
@@ -192,8 +203,9 @@ def main(argv: list[str]) -> int:
     status = api.get(f"/s1/experiments/{exp}/status")
     for s in status["slots"]:
         if s["slot"]["stage"] in ("FORWARD", "INVERSE"):
-            err = (s.get("error") or {}).get("code", "")
-            print(f"  slot {s['slot']['stage']:<7} t{s['slot']['tick']} {s['status']} {err}")
+            err = s.get("error") or {}
+            print(f"  slot {s['slot']['stage']:<7} t{s['slot']['tick']} {s['status']} {err.get('code', '')} "
+                  f"{err.get('message', '')}".rstrip())
     usage = api.post(f"/s1/experiments/approvals/{appr}/revoke", {})["usage"]
     print(f"usage: {json.dumps(usage)} (approval revoked after the run)")
     if a.export_recordings:

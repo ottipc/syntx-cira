@@ -111,7 +111,7 @@ class OpenAICompatible:
             with urllib.request.urlopen(req, timeout=timeout_s) as r:  # noqa: S310 — host checked by the caller
                 body = json.loads(r.read(1_048_576).decode("utf-8"))
         except urllib.error.HTTPError as e:
-            reason = "credential rejected" if e.code in (401, 403) else f"HTTP {e.code}"
+            reason = f"credential rejected (HTTP {e.code})" if e.code in (401, 403) else f"HTTP {e.code}"
             return ProbeResult(state=LevelState.NOT_READY, reasons=(reason,))
         except (urllib.error.URLError, TimeoutError, OSError):
             return ProbeResult(state=LevelState.NOT_READY, reasons=("endpoint unreachable",))

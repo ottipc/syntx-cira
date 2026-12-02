@@ -61,3 +61,6 @@
   Byte-Level-BPE-Schranke für die Kontextprüfung, familienspezifische Ausgabegrenze, Attest-Schalter für datierte
   Snapshots, Aufzeichnen/Abspielen echter Läufe, Werkzeug `tools/cira_live.py`. `make verify` grün: Backend 363 + 1
   manuell übersprungen, Frontend 483. Präzisierungen ADR-S1-07; Bericht `docs/s1/reports/P5.md`.
+- P5 erster echter Lauf bei OB (2026-12-02): Durchstich bis OpenAI bestätigt, Antwort 429 `credit_balance_exhausted`
+  (kein Guthaben), Verbrauch 0. Nachtrag P5.1: Einordnung „kein Guthaben“ über `error.type`/`code`, Backoff ohne
+  Retry-After, Probe mit HTTP-Code, `cira_live.py --new-key`, Wiederholungslauf im selben lokalen Ordner.

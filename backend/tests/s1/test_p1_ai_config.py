@@ -257,7 +257,7 @@ def test_probe_metadata_only(api: Api) -> None:
         assert _Models.seen[-1]["path"] == "/v1/models", "metadata endpoint only"
         api.post(f"/s1/ai/credentials/{cred['id']}/rotate", {"secret": "wrong"})
         r = api.post(f"/s1/ai/providers/{pid}/probe", {"credential": cred["id"]})
-        assert r.json()["state"] == "NOT_READY" and r.json()["reasons"] == ["credential rejected"]
+        assert r.json()["state"] == "NOT_READY" and r.json()["reasons"] == ["credential rejected (HTTP 401)"]
         fake = provider(api, family_id="fake", auth_scheme="NONE")
         assert api.post(f"/s1/ai/providers/{fake['id']['id']}/probe", {}).json()["state"] == "READY"
     finally:

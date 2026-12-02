@@ -35,6 +35,7 @@ from .ratelimit import RateLimiter
 from .transport import HttpTransport
 from .vault import Vault, VaultUnavailable
 
+RETRY_BACKOFF_S = 1.0  # first retry without Retry-After waits 1 s, then 2 s
 RAW_HEADERS = frozenset({"content-type", "content-length", "retry-after", "x-request-id", "openai-processing-ms",
                          "openai-model"})
 RECOVERY = {ErrorCodeC.NOT_APPROVED: RecoveryAction.APPROVE_RUN, ErrorCodeC.LIMIT_REACHED: RecoveryAction.APPROVE_RUN,
@@ -337,8 +338,10 @@ class ExecutionService:
         if isinstance(parsed, ProviderError):
             if parsed.retryable_unprocessed and retry_ok:
                 ra = next((v for k, v in res.headers if k.lower() == "retry-after"), None)
-                if ra is not None and ra.strip().isdigit():
-                    self.sleep(min(float(ra), float(appr.limits.timeout_s)))
+                # Retry-After when given; otherwise exponential backoff, so the retries do not run into the same
+                # limit within milliseconds
+                wait = float(ra) if ra is not None and ra.strip().isdigit() else RETRY_BACKOFF_S * 2 ** sends
+                self.sleep(min(wait, float(appr.limits.timeout_s)))
                 return InvocationEvidenceView(response_kind="NO_RESPONSE", semantic_error=_error(
                     code, t, parsed.message or code.value)), True
             return InvocationEvidenceView(response_kind="NO_RESPONSE", semantic_error=_error(

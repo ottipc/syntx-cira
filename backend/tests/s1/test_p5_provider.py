@@ -28,7 +28,7 @@ from app.plugins.providers.fake import echo_document
 from app.plugins.providers.openai_compatible import OpenAICompatible
 
 from .test_p2_data_config import Api
-from .test_p3_live_execution import calls, entries, payload, snapshot, state, sweeps
+from .test_p3_live_execution import calls, entries, live_run, payload, snapshot, state, sweeps
 from .test_p4_experiments import approve_series, series
 
 S1 = pytest.mark.s1t
@@ -43,6 +43,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
     seen: list[dict[str, Any]] = []
     rate_limit_first: set[str] = set()
     report_suffix = ""
+    no_credit = False
 
     def log_message(self, *a: Any) -> None:
         pass
@@ -71,6 +72,10 @@ class Stub(http.server.BaseHTTPRequestHandler):
             return
         eip = json.loads(next(m["content"] for m in body["messages"] if m["role"] == "user"))
         key = json.dumps([eip["direction"], eip["up_to_tick"]])
+        if Stub.no_credit:  # body as observed live from api.openai.com (P5 first run, 2026-12-02)
+            self._json(429, {"error": {"message": "You have no credits remaining.", "type": "insufficient_quota",
+                                       "param": None, "code": "credit_balance_exhausted"}})
+            return
         if key in Stub.rate_limit_first:
             Stub.rate_limit_first.discard(key)
             self._json(429, {"error": {"code": "rate_limit_exceeded"}}, {"Retry-After": "0"})
@@ -84,7 +89,7 @@ class Stub(http.server.BaseHTTPRequestHandler):
 
 @pytest.fixture
 def stub() -> Iterator[str]:
-    Stub.seen, Stub.rate_limit_first, Stub.report_suffix = [], set(), ""
+    Stub.seen, Stub.rate_limit_first, Stub.report_suffix, Stub.no_credit = [], set(), "", False
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
@@ -384,5 +389,44 @@ def test_live_tool_against_a_test_endpoint(tmp_path: Path, monkeypatch: pytest.M
     assert out.count("RESPONSE_CAPTURED") == 2 and "(CLAIM_REPORTED)" in out, "dated id, owner attestation off"
     assert "recordings: 2 written" in out
     assert len([x for x in Stub.seen if x["path"] == "/v1/chat/completions"]) == 2
+    # repeat run in the same local directory: owner token rotated, stored key replaced on request
+    Stub.seen.clear()
+    monkeypatch.setenv("OPENAI_API_KEY", SECRET + "-new")
+    assert mod.main(["cira_live.py", "openai", "--endpoint", stub, "--new-key"]) == 0
+    out = capsys.readouterr().out
+    assert "owner token of this local CIRA_DATA rotated" in out
+    assert "rotated in the vault, key from OPENAI_API_KEY" in out and SECRET not in out
+    assert {x["auth"] for x in Stub.seen if x["path"] == "/v1/chat/completions"} == {f"Bearer {SECRET}-new"}
+    # out of credit: reported as quota with OpenAI's message, sent once per slot (no retry)
+    Stub.seen.clear()
+    Stub.no_credit = True
+    assert mod.main(["cira_live.py", "openai", "--endpoint", stub]) == 0
+    out = capsys.readouterr().out
+    assert "credential: " in out and "(existing, from the vault; --new-key replaces it)" in out
+    assert out.count("PROVIDER_QUOTA_EXHAUSTED") >= 2 and "credit_balance_exhausted" in out
+    assert len([x for x in Stub.seen if x["path"] == "/v1/chat/completions"]) == 2
     monkeypatch.setenv("CIRA_DATA", "/data")
     assert mod.main(["cira_live.py", "openai"]) == 2, "never against the production data path"
+
+
+def test_429_classification_and_backoff(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Out of credit is not a rate limit (no retry); a 429 without Retry-After backs off exponentially."""
+    from app.plugins.base import WireResponse
+    from app.plugins.providers._chat import parse_chat
+
+    def r429(err: dict[str, Any]) -> Any:
+        body = json.dumps({"error": err}).encode()
+        return parse_chat(WireResponse(429, (("content-type", "application/json"),), body))
+    for err in ({"type": "insufficient_quota", "code": "credit_balance_exhausted"},
+                {"type": "insufficient_quota", "code": None}, {"code": "insufficient_quota"}):
+        e = r429(err)
+        assert e.kind == "QUOTA_EXHAUSTED" and not e.retryable_unprocessed, err
+    e = r429({"type": "requests", "code": "rate_limit_exceeded"})
+    assert e.kind == "RATE_LIMITED" and e.retryable_unprocessed and e.message == "HTTP 429 rate_limit_exceeded"
+
+    api = make_api(tmp_path, monkeypatch)
+    waits: list[float] = []
+    state(api).execution.sleep = waits.append
+    snap = snapshot(api)
+    live_run(api, "rate_limited_once", ticks=(0,), snap=snap)
+    assert waits and waits[0] == 1.0, f"first retry after a 429 without Retry-After waits 1 s: {waits}"

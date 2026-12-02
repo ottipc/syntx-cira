@@ -31,18 +31,24 @@ def _header(resp: WireResponse, name: str) -> str | None:
     return next((v for k, v in resp.headers if k.lower() == name), None)
 
 
+QUOTA_MARKERS = frozenset({"insufficient_quota", "credit_balance_exhausted", "billing_hard_limit_reached"})
+
+
 def parse_chat(resp: WireResponse) -> ProviderResponse | ProviderError:
     """Classify a complete HTTP response. No repair: a malformed success body is a provider error."""
     if resp.status in (401, 403):
         return ProviderError("AUTH_FAILED", False, f"HTTP {resp.status}")
     if resp.status == 429:
         try:
-            code = str(json.loads(resp.body.decode("utf-8")).get("error", {}).get("code", ""))
+            err = json.loads(resp.body.decode("utf-8")).get("error", {})
+            code, kind = str(err.get("code") or ""), str(err.get("type") or "")
         except (ValueError, AttributeError, UnicodeDecodeError):
-            code = ""
-        if code == "insufficient_quota":
-            return ProviderError("QUOTA_EXHAUSTED", False, "HTTP 429 insufficient_quota")
-        return ProviderError("RATE_LIMITED", True, "HTTP 429")
+            code, kind = "", ""
+        if kind in QUOTA_MARKERS or code in QUOTA_MARKERS:
+            # out of credit is not a rate limit: retrying cannot help (seen live: type insufficient_quota,
+            # code credit_balance_exhausted)
+            return ProviderError("QUOTA_EXHAUSTED", False, f"HTTP 429 {code or kind}")
+        return ProviderError("RATE_LIMITED", True, f"HTTP 429 {code}".rstrip())
     if resp.status == 503 and _header(resp, "retry-after") is not None:
         return ProviderError("PROVIDER_ERROR", True, "HTTP 503 with Retry-After")
     if resp.status != 200:
