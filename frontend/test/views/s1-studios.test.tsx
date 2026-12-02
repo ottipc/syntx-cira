@@ -163,3 +163,17 @@ describe("[S1.3] readiness, comparison, signs", () => {
     for (const [k, v] of s1) expect(v.en && v.de, k).toBeTruthy();
   });
 });
+
+describe("[S1.2-01] entry from the analysis", () => {
+  it("the view rail leads into the studios and keeps the language", async () => {
+    const { renderAt } = await import("../helpers/render");
+    const { EXP } = await import("../helpers/snapshots");
+    const r = await renderAt(`/exp/${EXP.baseline}/SYSTEM_FIELD_OVERVIEW?tick=2&lang=de`);
+    const a = r.root.querySelector<HTMLAnchorElement>('[data-zone="B"] [data-action="to-studios"]')!;
+    expect(a.getAttribute("href")).toBe("/studio/data?lang=de");
+    expect(a.textContent).toContain(TERMS["s1.nav.studios"].de);
+    await act(async () => { fireEvent.click(a); await new Promise((res) => setTimeout(res, 5)); });
+    expect(window.location.pathname).toBe("/studio/data");
+    expect(r.root.querySelector("[data-studio-shell]")).not.toBeNull();
+  });
+});

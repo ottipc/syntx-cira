@@ -178,7 +178,11 @@ export function useReadiness(): S1Read<Readiness> {
     let live = true;
     // 503 carries the same body: it is a state to show, not an error to throw
     void fetch(apiBase() + "/readiness", { headers: { Accept: "application/json" } })
-      .then(async (x) => ({ ok: true, body: (await x.json()) as Readiness }))
+      .then(async (x) => {
+        const body = (await x.json().catch(() => null)) as Readiness | null;
+        // 200 and 503 carry the readiness record; anything else (an older backend, a proxy page) is no readiness
+        return { ok: (x.status === 200 || x.status === 503) && body !== null && typeof body.checks === "object" && body.checks !== null, body: body as Readiness };
+      })
       .catch((e) => ({ ok: false, body: null as unknown as Readiness, e }))
       .then((x) => { if (live) setR({ data: x.ok ? x.body : null, error: x.ok ? null : new S1Error(0, null), pending: false, refetch: () => setTick((n) => n + 1) }); });
     const id = setInterval(() => setTick((n) => n + 1), 15_000);

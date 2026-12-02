@@ -1,5 +1,5 @@
 import { useT, type TermKey } from "../language";
-import { useSession, VIEW_IDS, sessionUrl, type ViewKey } from "../session";
+import { useSession, VIEW_IDS, sessionUrl, studioUrl, type ViewKey } from "../session";
 
 export const VIEW_TERM: Record<ViewKey, TermKey> = {
   SYSTEM_FIELD_OVERVIEW: "view.01", TOPOLOGY_GRAPH: "view.02", TEMPORAL_STATE_EXPLORER: "view.03", OBSERVATION_INSPECTOR: "view.04",
@@ -29,6 +29,13 @@ export function ViewRail() {
             </li>
           );
         })}
+        {/* S₁.2: entry into the studios (data · AI · run & series); the studios lead back here */}
+        <li className="rail-studios">
+          <a href={studioUrl({ studio: "data", lang: session.lang })} data-action="to-studios" data-term="s1.nav.studios"
+            onClick={(e) => { e.preventDefault(); goUrl(studioUrl({ studio: "data", lang: session.lang })); }}>
+            <span className="num">▸</span><span>{t("s1.nav.studios")}</span>
+          </a>
+        </li>
       </ul>
     </nav>
   );

@@ -1280,3 +1280,5 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
 .s1-preview { max-width: 100%; box-sizing: border-box; }
 .s1-axis .chip, .s1-list .chip { display: inline-flex; gap: var(--space-4); align-items: center; }
 .s1-axis legend { padding: 0 var(--space-4); }
+/* S₁.2 entry into the studios at the end of the view rail, set apart by a hairline */
+.rail .rail-studios { margin-top: var(--space-8); border-top: var(--border-width-base) solid var(--border-block); padding-top: var(--space-8); }
