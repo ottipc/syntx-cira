@@ -60,7 +60,8 @@ def idempotent(req: Request, body: Any, status: int, fn: Callable[[], Any]) -> J
 # ---- #59 readiness (operations) -------------------------------------------------------------------------
 @router_s1.get("/readiness")
 def readiness(req: Request) -> JSONResponse:
-    """#59 — store writable, owner configured, job workers alive. Not a permit for anything (v1.1 14.1)."""
+    """#59 — operational readiness per v1.1 14.2: store, vault, workers (the owner token is reported, not
+    required: it is created after start). Not a permit for anything (14.1). `/health` stays the liveness probe."""
     st = req.app.state
     data = st.settings.data
     checks = {
@@ -70,7 +71,8 @@ def readiness(req: Request) -> JSONResponse:
         "job_workers": st.jobs.workers_alive() if st.control.background else 0,
         "jobs_interrupted_on_start": len(st.jobs_interrupted),
     }
-    ready = bool(checks["store"])
+    ready = bool(checks["store"]) and bool(checks["vault_available"]) and \
+        (not st.control.background or int(checks["job_workers"]) > 0)
     return JSONResponse({"status": "ready" if ready else "not_ready", "checks": checks},
                         status_code=200 if ready else 503)
 

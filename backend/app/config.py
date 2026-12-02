@@ -19,6 +19,10 @@ def _bool(name: str, default: bool) -> bool:
     return default if v is None else v.strip().lower() in {"1", "true", "yes", "on"}
 
 
+PREVIEW_MAX_TICKS = 50
+PREVIEW_MAX_NODES = 1000
+
+
 @dataclass(frozen=True)
 class Settings:
     data: Path
@@ -47,7 +51,9 @@ class Settings:
             job_workers=_int("CIRA_JOB_WORKERS", 2),
             cors_origins=tuple(o.strip() for o in cors.split(",") if o.strip()) if cors else DEFAULT_CORS,
             public_read=_bool("CIRA_PUBLIC_READ", True),
-            preview_max_ticks=_int("CIRA_PREVIEW_MAX_TICKS", 200),
-            preview_max_nodes=_int("CIRA_PREVIEW_MAX_NODES", 5000),
+            # T-5 (measured 2026-12-02, ADR-S1-09): the preview cost grows ~ nodes × ticks² (S₀ bundle byte
+            # accounting per tick); 1000 × 50 keeps the synchronous preview near 10 s. Raise via environment.
+            preview_max_ticks=_int("CIRA_PREVIEW_MAX_TICKS", PREVIEW_MAX_TICKS),
+            preview_max_nodes=_int("CIRA_PREVIEW_MAX_NODES", PREVIEW_MAX_NODES),
             source_max_bytes=_int("CIRA_SOURCE_MAX_BYTES", 10 * 1024 * 1024),
         )

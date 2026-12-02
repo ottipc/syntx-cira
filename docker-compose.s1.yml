@@ -1,0 +1,20 @@
+# S₁.1 additions (v1.1 19.1/19.2) on top of docker-compose.yml — the S₀ file stays unchanged:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.s1.yml up --build --wait
+#   docker compose -f docker-compose.yml -f docker-compose.s1.yml exec backend python /cira/tools/cira_admin.py init
+#
+# Vault key: a separate file on the host (python3 tools/cira_admin.py vault-key ~/.cira/vault.key), mounted as the
+# secret /run/secrets/cira_vault_key (the backend default). The vault itself lives in the data volume
+# (CIRA_DATA/_vault); back up the volume and the key separately.
+# Egress: empty allowlist = no provider call leaves the container (send guard 08.3 (5)); set CIRA_EGRESS_ALLOWLIST,
+# e.g. api.openai.com, for a release environment. Never point this at the production system without OB's release.
+services:
+  backend:
+    environment:
+      CIRA_EGRESS_ALLOWLIST: ${CIRA_EGRESS_ALLOWLIST:-}
+      CIRA_MAX_INFLIGHT: ${CIRA_MAX_INFLIGHT:-4}
+      CIRA_JOB_WORKERS: ${CIRA_JOB_WORKERS:-2}
+    secrets: [cira_vault_key]
+secrets:
+  cira_vault_key:
+    file: ${CIRA_VAULT_KEY_HOST_FILE:-${HOME}/.cira/vault.key}

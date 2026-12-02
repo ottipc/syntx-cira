@@ -9,6 +9,8 @@ RUN python -c "import tomllib;print('\n'.join(tomllib.load(open('backend/pyproje
 COPY contracts contracts
 COPY synthetic_fixtures synthetic_fixtures
 COPY backend/app backend/app
+# S₁ owner administration runs inside the container (v1.1 05.3): owner token init/rotate, vault-key
+COPY tools/cira_admin.py tools/cira_admin.py
 WORKDIR /cira/backend
 VOLUME ["/data"]
 EXPOSE 8000

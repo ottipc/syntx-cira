@@ -435,7 +435,20 @@ def acc_03(c: Client, customer_snapshot: str | None) -> dict[str, Any]:
         need(calls and reasons == {"CUSTOMER_DATA_NOT_ALLOWED"}, f"customer data blocked: {reasons}")
         need(not any(e["state"] == "DISPATCH_INTENT" for x in calls for e in x["events"]),
              "nothing was dispatched")
+        # 11.1: the subject status aggregates every planned slot. Local stages (emulation, observation) run, so a run
+        # whose model slots are all blocked is PARTIAL by contract — the slots say what was blocked.
+        slots = {f"{s['slot']['stage']}" + (f"/t{s['slot']['tick']}" if s["slot"]["tick"] is not None else ""):
+                 (s["status"], (s.get("error") or {}).get("code")) for s in cst["slots"]}
+        model = {k: v for k, v in slots.items() if k.split("/")[0] in ("FORWARD", "INVERSE", "STABILITY")}
+        need(model and all(v == ("BLOCKED", "CUSTOMER_DATA_NOT_ALLOWED") for v in model.values()),
+             f"every model slot BLOCKED (CUSTOMER_DATA_NOT_ALLOWED): {model}")
+        need(slots.get("EMULATION", ("",))[0] == "COMPLETED" and slots.get("OBSERVATION", ("",))[0] == "COMPLETED",
+             f"local stages ran: {slots}")
+        need(cst["status"] == "PARTIAL", f"subject status by 11.1 (local stages done, model slots blocked): {cst}")
         out["customer_block"] = {"experiment": cs["experiment_id"], "status": cst["status"],
+                                 "status_reason": "11.1: local stages COMPLETED, every model slot BLOCKED",
+                                 "model_slots": {k: v[0] for k, v in sorted(model.items())},
+                                 "local_slots": {k: v[0] for k, v in sorted(slots.items()) if k not in model},
                                  "reasons": sorted(r for r in reasons if r), "dispatched": 0}
     return out
 
