@@ -64,3 +64,6 @@
 - P5 erster echter Lauf bei OB (2026-12-02): Durchstich bis OpenAI bestätigt, Antwort 429 `credit_balance_exhausted`
   (kein Guthaben), Verbrauch 0. Nachtrag P5.1: Einordnung „kein Guthaben“ über `error.type`/`code`, Backoff ohne
   Retry-After, Probe mit HTTP-Code, `cira_live.py --new-key`, Wiederholungslauf im selben lokalen Ordner.
+- Erster erfolgreicher OpenAI-Lauf (2026-12-02 08:50): 2 Aufrufe erfasst, 8 754 / 1 789 Tokens, INVERSE COMPLETED,
+  FORWARD OUTPUT_INVALID (`reference_status` außerhalb der Wertemenge). Nachtrag P5.2: Ausgabevertrag mit allen
+  Objektformen und Wertemengen, aus dem Schema generiert.

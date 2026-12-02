@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..contracts.f05 import SweepDirection
-from ..contracts.f05_live import CompilerBindingView, EngineProfile, MessagePart, ModelRequest
+from ..contracts.f05_live import CompilerBindingView, DirectionResultDocument, EngineProfile, MessagePart, ModelRequest
 from ..core.canon_s1 import domain_hash
 from ..core.canonical_json import canonical_str
 
@@ -27,6 +27,37 @@ OUTPUT_CONTRACT = """Output contract (cira.direction_result/1.0.0). Answer with 
 Laws: refer only to identifiers present in the engine input or to step_ids of your own trace. A value with
 epistemic_class SOURCE_OBSERVATION equals the observed value it is derived from. DETERMINED needs a value and an
 epistemic class other than OPEN_REFERENCE; whatever is not determinable stays UNDETERMINED. No extra keys."""
+
+
+def _schema_reference() -> str:
+    """Object shapes and closed value sets, generated from DirectionResultDocument (P5.1: the first live run showed a
+    value outside a set the contract text did not spell out). Generated, so contract text and schema cannot drift."""
+    defs = DirectionResultDocument.model_json_schema()["$defs"]
+    enums = {n: d["enum"] for n, d in defs.items() if "enum" in d}
+    # TRUNCATED and CANCELLED are set by CIRA, not reported by a model
+    enums["TerminationReason"] = [v for v in enums["TerminationReason"] if v not in ("TRUNCATED", "CANCELLED")]
+
+    def kind(prop: dict[str, Any]) -> str:
+        for cand in (prop, prop.get("items", {}), *prop.get("anyOf", [])):
+            ref = cand.get("$ref") or cand.get("items", {}).get("$ref", "")
+            name = ref.rsplit("/", 1)[-1]
+            if name:
+                return f": {name}" + ("[]" if "items" in cand or cand.get("type") == "array" else "")
+        return ""
+
+    shapes = []
+    for name, d in sorted(defs.items()):
+        if d.get("type") != "object":
+            continue
+        req = set(d.get("required", []))
+        fields = ", ".join(f"{k}{'' if k in req else '?'}{kind(v)}" for k, v in d["properties"].items())
+        shapes.append(f"  {name} {{{fields}}}")
+    values = [f"  {n} = {'|'.join(map(str, v))}" for n, v in sorted(enums.items())]
+    return ("Shapes (field? = optional, X[] = list of X):\n" + "\n".join(shapes) +
+            "\noperator_ref is one of the *OperatorRef shapes. Closed value sets (use exactly these strings):\n" + "\n".join(values))
+
+
+OUTPUT_CONTRACT = OUTPUT_CONTRACT + "\n" + _schema_reference()
 
 
 def request_hash(req: ModelRequest) -> str:

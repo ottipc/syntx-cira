@@ -430,3 +430,20 @@ def test_429_classification_and_backoff(tmp_path: Path, monkeypatch: pytest.Monk
     snap = snapshot(api)
     live_run(api, "rate_limited_once", ticks=(0,), snap=snap)
     assert waits and waits[0] == 1.0, f"first retry after a 429 without Retry-After waits 1 s: {waits}"
+
+
+def test_output_contract_names_every_closed_value_set() -> None:
+    """P5.1: the first live run (FORWARD, gpt-4o-mini) put a value outside ReferenceStatus — a set the contract text
+    did not spell out. Every enum of the direction document and every object shape is now in the instruction text,
+    generated from the schema; the transducer still repairs nothing."""
+    from app.contracts.f05_live import DirectionResultDocument
+    from app.syntx_adapter.compiler import OUTPUT_CONTRACT
+    defs = DirectionResultDocument.model_json_schema()["$defs"]
+    for name, d in defs.items():
+        if "enum" in d:
+            allowed = [v for v in d["enum"] if not (name == "TerminationReason" and v in ("TRUNCATED", "CANCELLED"))]
+            assert f"  {name} = {'|'.join(allowed)}" in OUTPUT_CONTRACT, name
+        elif d.get("type") == "object":
+            assert f"  {name} {{" in OUTPUT_CONTRACT, name
+            for field in d["properties"]:
+                assert field in OUTPUT_CONTRACT, (name, field)
