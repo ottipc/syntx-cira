@@ -481,6 +481,159 @@ export type TermKey =
   | "view_status.ready"
   | "view_status.unavailable"
   | "focus"
+  | "organism.coresp"
+  | "organism.seal"
+  | "organism.motion"
+  | "organism.pause"
+  | "organism.level.vl0"
+  | "organism.level.vl1"
+  | "organism.level.vl2"
+  | "organism.level.vl3"
+  | "organism.shell"
+  | "organism.shell.align"
+  | "organism.shell.orbit"
+  | "organism.shell.cell"
+  | "organism.shell.hyper"
+  | "bench.living"
+  | "bench.field"
+  | "bench.pipeline"
+  | "bench.hitl"
+  | "bench.hitl.text"
+  | "bench.approve"
+  | "bench.reject"
+  | "bench.hitl.equal"
+  | "bench.legend"
+  | "bench.v3"
+  | "bench.v2"
+  | "bench.v1"
+  | "bench.v0"
+  | "bench.vx"
+  | "bench.focus"
+  | "bench.focus.none"
+  | "bench.focus.sub"
+  | "bench.resonance"
+  | "bench.resonance.text"
+  | "bench.organism"
+  | "bench.phases"
+  | "bench.amp"
+  | "bench.portals"
+  | "bench.escape"
+  | "bench.time"
+  | "bench.process"
+  | "bench.window"
+  | "bench.barrier"
+  | "bench.barrier.sub"
+  | "bench.violated"
+  | "bench.slot"
+  | "bench.bridge"
+  | "bench.bridge.bracket"
+  | "bench.periphery"
+  | "bench.periphery.pending"
+  | "bench.periphery.r2"
+  | "bench.periphery.r4"
+  | "bench.heart"
+  | "bench.lens"
+  | "bench.lens.amp"
+  | "bench.lens.alpha"
+  | "bench.lens.lum"
+  | "bench.lens.ring"
+  | "bench.lens.export"
+  | "bench.manifest"
+  | "bench.m1"
+  | "bench.m2"
+  | "bench.m3"
+  | "bench.m4"
+  | "bench.m5"
+  | "bench.deferred"
+  | "bench.level"
+  | "bench.clock.run"
+  | "bench.clock.still"
+  | "bench.field.f01"
+  | "bench.field.f02"
+  | "bench.field.f03"
+  | "bench.field.f04"
+  | "bench.field.f05"
+  | "bench.field.f06"
+  | "bench.field.f07"
+  | "bench.demo"
+  | "bench.demo.pause"
+  | "bench.demo.resume"
+  | "bench.demo.stop"
+  | "bench.demo.1"
+  | "bench.demo.2"
+  | "bench.demo.3"
+  | "bench.demo.4"
+  | "bench.demo.5"
+  | "bench.demo.6"
+  | "bench.demo.7"
+  | "bench.demo.8"
+  | "bench.lens.og"
+  | "bench.lens.og.heart"
+  | "bench.lens.og.aura"
+  | "bench.lens.og.impulse"
+  | "bench.lens.og.rotation"
+  | "bench.lens.og.cells"
+  | "bench.lens.og.depth"
+  | "bench.demo.stream"
+  | "bench.coherence"
+  | "bench.coherence.rest"
+  | "bench.coherence.locked"
+  | "bench.lens.preset.studio"
+  | "bench.lens.preset.screen"
+  | "bench.lens.preset.calm"
+  | "bench.demo.phase.1"
+  | "bench.demo.phase.2"
+  | "bench.demo.phase.3"
+  | "bench.demo.phase.4"
+  | "bench.demo.phase.5"
+  | "bench.demo.phase.6"
+  | "bench.demo.phase.7"
+  | "bench.demo.phase.8"
+  | "bench.demo.watch.1"
+  | "bench.demo.watch.2"
+  | "bench.demo.watch.3"
+  | "bench.demo.watch.4"
+  | "bench.demo.watch.5"
+  | "bench.demo.watch.6"
+  | "bench.demo.watch.7"
+  | "bench.demo.watch.8"
+  | "bench.read"
+  | "bench.read.1"
+  | "bench.read.2"
+  | "bench.read.3"
+  | "bench.read.4"
+  | "bench.read.5"
+  | "bench.read.6"
+  | "bench.return"
+  | "bench.field.title.f01"
+  | "bench.field.title.f02"
+  | "bench.field.title.f03"
+  | "bench.field.title.f04"
+  | "bench.field.title.f05"
+  | "bench.field.title.f06"
+  | "bench.field.title.f07"
+  | "bench.time.sub"
+  | "bench.process.sub"
+  | "bench.bridge.sub"
+  | "bench.periphery.sub"
+  | "bench.status"
+  | "bench.rule.broken"
+  | "bench.organ.a.sub"
+  | "bench.organ.o.sub"
+  | "bench.organ.r.sub"
+  | "bench.stage.definitions"
+  | "bench.stage.emulation"
+  | "bench.stage.observation"
+  | "bench.stage.forward"
+  | "bench.stage.inverse"
+  | "bench.stage.merge"
+  | "bench.stage.stability"
+  | "bench.stage.evaluation"
+  | "bench.stage.export"
+  | "focus.linked"
+  | "focus.absent"
+  | "metric.bar"
+  | "metric.complement"
   | "delta"
   | "exec"
   | "epi"
@@ -986,6 +1139,159 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "view_status.ready": { en: "Ready", de: "Bereit", params: [] },
   "view_status.unavailable": { en: "Data could not be verified", de: "Daten nicht verifiziert", params: [] },
   "focus": { en: "Focus", de: "Fokus", params: [] },
+  "organism.coresp": { en: "Breathes with its declared coupling", de: "Atmet mit seiner deklarierten Kopplung", params: [] },
+  "organism.seal": { en: "Decision seal", de: "Entscheidungssiegel", params: [] },
+  "organism.motion": { en: "Motion", de: "Bewegung", params: [] },
+  "organism.pause": { en: "Pause motion", de: "Bewegung anhalten", params: [] },
+  "organism.level.vl0": { en: "Static", de: "Statisch", params: [] },
+  "organism.level.vl1": { en: "Events only", de: "Nur Ereignisse", params: [] },
+  "organism.level.vl2": { en: "Breathing ground", de: "Atmender Grund", params: [] },
+  "organism.level.vl3": { en: "Full organism (experimental)", de: "Voller Organismus (experimentell)", params: [] },
+  "organism.shell": { en: "Topology form", de: "Topologieform", params: [] },
+  "organism.shell.align": { en: "Aligned", de: "Ausgerichtet", params: [] },
+  "organism.shell.orbit": { en: "Orbit", de: "Orbit", params: [] },
+  "organism.shell.cell": { en: "Tissue", de: "Gewebe", params: [] },
+  "organism.shell.hyper": { en: "Focus disc", de: "Fokusscheibe", params: [] },
+  "bench.living": { en: "Living field (test bench)", de: "Lebendes Feld (Prüfstand)", params: [] },
+  "bench.field": { en: "Experiment field", de: "Experimentfeld", params: [] },
+  "bench.pipeline": { en: "Pipeline · cascade", de: "Pipeline · Kaskade", params: [] },
+  "bench.hitl": { en: "Human in the loop", de: "Mensch in der Schleife", params: [] },
+  "bench.hitl.text": { en: "The engine marks hypotheses; you approve or reject; a new round starts. It stops when nothing more is reconstructable.", de: "Die Engine markiert Hypothesen; du gibst frei oder lehnst ab; eine neue Runde beginnt. Sie endet, wenn nichts mehr rekonstruierbar ist.", params: [] },
+  "bench.approve": { en: "Approve", de: "Freigeben", params: [] },
+  "bench.reject": { en: "Reject", de: "Ablehnen", params: [] },
+  "bench.hitl.equal": { en: "Equal salience · nothing pre-selected", de: "Gleiche Salienz · nichts vorausgewählt", params: [] },
+  "bench.legend": { en: "Living signs · one ring per certainty", de: "Lebende Zeichen · ein Ring je Bestimmtheit", params: [] },
+  "bench.v3": { en: "sourced · determined", de: "belegt · bestimmt", params: [] },
+  "bench.v2": { en: "derived · delayed", de: "abgeleitet · verzögert", params: [] },
+  "bench.v1": { en: "hypothesis · open", de: "Hypothese · offen", params: [] },
+  "bench.v0": { en: "silence · unknown", de: "Stille · unbekannt", params: [] },
+  "bench.vx": { en: "fixed · barrier, seal", de: "fix · Barriere, Siegel", params: [] },
+  "bench.focus": { en: "Focus", de: "Fokus", params: [] },
+  "bench.focus.none": { en: "Select a cell — one attribute, three spaces.", de: "Wähle eine Zelle — ein Attribut, drei Räume.", params: [] },
+  "bench.focus.sub": { en: "One attribute, three spaces — declared partners.", de: "Ein Attribut, drei Räume — deklarierte Partner.", params: [] },
+  "bench.resonance": { en: "Resonance", de: "Resonanz", params: [] },
+  "bench.resonance.text": { en: "Partners lock onto the focus breath in about 0.8 s — only the declared ones.", de: "Partner rasten in etwa 0,8 s auf den Atem des Fokus ein — nur die deklarierten.", params: [] },
+  "bench.organism": { en: "Organism", de: "Organismus", params: [] },
+  "bench.phases": { en: "Breath phases", de: "Atemphasen", params: [] },
+  "bench.amp": { en: "Breath amplitude (profile)", de: "Atemamplitude (Profil)", params: [] },
+  "bench.portals": { en: "Portals · object constancy", de: "Portale · Objektkonstanz", params: [] },
+  "bench.escape": { en: "Escape returns everything to rest. Values never move; only halos breathe.", de: "Escape bringt alles zur Ruhe. Werte bewegen sich nie; nur Halos atmen.", params: [] },
+  "bench.time": { en: "Time", de: "Zeit", params: [] },
+  "bench.process": { en: "Process", de: "Prozess", params: [] },
+  "bench.window": { en: "Observation · the only window", de: "Beobachtung · das einzige Fenster", params: [] },
+  "bench.barrier": { en: "Information barrier", de: "Informationsbarriere", params: [] },
+  "bench.barrier.sub": { en: "the engine never sees the truth Ω_A", de: "die Engine sieht die Wahrheit Ω_A nie", params: [] },
+  "bench.violated": { en: "violated", de: "verletzt", params: [] },
+  "bench.slot": { en: "Z1 slot · opened by focus", de: "Z1-Slot · durch Fokus geöffnet", params: [] },
+  "bench.bridge": { en: "Evaluation", de: "Auswertung", params: [] },
+  "bench.bridge.bracket": { en: "distance & accuracy: one base · coverage separate", de: "Abstand & Genauigkeit: eine Basis · Abdeckung getrennt", params: [] },
+  "bench.periphery": { en: "Human decision", de: "Entscheidung", params: [] },
+  "bench.periphery.pending": { en: "Open decisions: {n}", de: "Offene Entscheidungen: {n}", params: ["n"] },
+  "bench.periphery.r2": { en: "Approve and Reject weigh the same", de: "Freigabe und Ablehnung wiegen gleich", params: [] },
+  "bench.periphery.r4": { en: "boundary sign: nothing left to reconstruct", de: "Grenzzeichen: nichts mehr zu rekonstruieren", params: [] },
+  "bench.heart": { en: "CIRA · step {t} of {n}", de: "CIRA · Schritt {t} von {n}", params: ["t", "n"] },
+  "bench.lens": { en: "Calibration lens", de: "Kalibrier-Lupe", params: [] },
+  "bench.lens.amp": { en: "Breath amplitude", de: "Atemamplitude", params: [] },
+  "bench.lens.alpha": { en: "Ring opacity", de: "Ring-Deckkraft", params: [] },
+  "bench.lens.lum": { en: "Luminance swing", de: "Helligkeitshub", params: [] },
+  "bench.lens.ring": { en: "Ring width", de: "Ringbreite", params: [] },
+  "bench.lens.export": { en: "Export calibration", de: "Kalibrierung exportieren", params: [] },
+  "bench.manifest": { en: "Manifestation", de: "Manifestation", params: [] },
+  "bench.m1": { en: "Calyx", de: "Kelch", params: [] },
+  "bench.m2": { en: "Stream", de: "Strom", params: [] },
+  "bench.m3": { en: "Tissue", de: "Gewebe", params: [] },
+  "bench.m4": { en: "Focus disc", de: "Fokusscheibe", params: [] },
+  "bench.m5": { en: "Spiral", de: "Spirale", params: [] },
+  "bench.deferred": { en: "deferred (M2–M5 stay in scope)", de: "zurückgestellt (M2–M5 bleiben im Umfang)", params: [] },
+  "bench.level": { en: "Motion level", de: "Bewegungsstufe", params: [] },
+  "bench.clock.run": { en: "breathing", de: "atmet", params: [] },
+  "bench.clock.still": { en: "at rest", de: "ruht", params: [] },
+  "bench.field.f01": { en: "what connects", de: "was verbunden ist", params: [] },
+  "bench.field.f02": { en: "what must hold", de: "was gelten muss", params: [] },
+  "bench.field.f03": { en: "synthetic truth", de: "erzeugt Wahrheit", params: [] },
+  "bench.field.f04": { en: "the only window", de: "einziges Fenster", params: [] },
+  "bench.field.f05": { en: "from observations", de: "aus Beobachtungen", params: [] },
+  "bench.field.f06": { en: "never decides", de: "entscheidet nie", params: [] },
+  "bench.field.f07": { en: "you see & decide", de: "sehen & entscheiden", params: [] },
+  "bench.demo": { en: "Demo · 80 sec", de: "Demo · 80 Sek.", params: [] },
+  "bench.demo.pause": { en: "Pause demo", de: "Demo anhalten", params: [] },
+  "bench.demo.resume": { en: "Resume demo", de: "Demo fortsetzen", params: [] },
+  "bench.demo.stop": { en: "Stop demo", de: "Demo beenden", params: [] },
+  "bench.demo.1": { en: "One heart sets the beat. Information flows only along declared paths.", de: "Ein Herz gibt den Takt. Information fließt nur auf deklarierten Wegen.", params: [] },
+  "bench.demo.2": { en: "Select an information packet: its partners in all three spaces resonate.", de: "Ein Informationspaket auswählen: Seine Partner in allen drei Räumen schwingen mit.", params: [] },
+  "bench.demo.3": { en: "Every time step is a heartbeat. States change; values never move.", de: "Jeder Zeitschritt ist ein Herzschlag. Zustände ändern sich, Werte bewegen sich nie.", params: [] },
+  "bench.demo.4": { en: "The engine only proposes. A human decides and opens the analytic view.", de: "Die Engine schlägt nur vor. Ein Mensch entscheidet und öffnet die analytische Sicht.", params: [] },
+  "bench.demo.5": { en: "Exact fractions with numerator and denominator. No overall score.", de: "Exakte Brüche mit Zähler und Nenner. Kein Gesamtscore.", params: [] },
+  "bench.demo.6": { en: "Topology: where a node sits and which relations carry it.", de: "Topologie: wo ein Knoten sitzt und welche Relationen ihn tragen.", params: [] },
+  "bench.demo.7": { en: "One attribute, three spaces: reference, observed, reconstructed.", de: "Ein Attribut, drei Räume: Referenz, Beobachtung, Rekonstruktion.", params: [] },
+  "bench.demo.8": { en: "Back to the living organism: same experiment, same moment.", de: "Zurück zum lebenden Organismus: dasselbe Experiment, derselbe Moment.", params: [] },
+  "bench.lens.og": { en: "Organism intensity", de: "Organismus-Intensität", params: [] },
+  "bench.lens.og.heart": { en: "Heart", de: "Herz", params: [] },
+  "bench.lens.og.aura": { en: "Auras", de: "Auren", params: [] },
+  "bench.lens.og.impulse": { en: "Impulses", de: "Impulse", params: [] },
+  "bench.lens.og.rotation": { en: "Rotation", de: "Rotation", params: [] },
+  "bench.lens.og.cells": { en: "Cells", de: "Zellen", params: [] },
+  "bench.lens.og.depth": { en: "Depth", de: "Tiefe", params: [] },
+  "bench.demo.stream": { en: "Demo time stream", de: "Zeitstrom der Demo", params: [] },
+  "bench.coherence": { en: "Coherence r", de: "Kohärenz r", params: [] },
+  "bench.coherence.rest": { en: "at rest", de: "in Ruhe", params: [] },
+  "bench.coherence.locked": { en: "locked", de: "eingerastet", params: [] },
+  "bench.lens.preset.studio": { en: "Studio", de: "Studio", params: [] },
+  "bench.lens.preset.screen": { en: "Screen", de: "Leinwand", params: [] },
+  "bench.lens.preset.calm": { en: "Calm", de: "Ruhig", params: [] },
+  "bench.demo.phase.1": { en: "Organism", de: "Organismus", params: [] },
+  "bench.demo.phase.2": { en: "Resonance", de: "Resonanz", params: [] },
+  "bench.demo.phase.3": { en: "Time", de: "Zeit", params: [] },
+  "bench.demo.phase.4": { en: "Decision", de: "Entscheidung", params: [] },
+  "bench.demo.phase.5": { en: "Metrics", de: "Metriken", params: [] },
+  "bench.demo.phase.6": { en: "Topology", de: "Topologie", params: [] },
+  "bench.demo.phase.7": { en: "Relations", de: "Relationen", params: [] },
+  "bench.demo.phase.8": { en: "Return", de: "Rückkehr", params: [] },
+  "bench.demo.watch.1": { en: "Watch: the heartbeat, the ring of light, impulses on the lanes.", de: "Achte auf: den Herzschlag, den Lichtring, die Impulse auf den Bahnen.", params: [] },
+  "bench.demo.watch.2": { en: "Watch: the pointer selects node five, then node eight; lines run to the heart and the partners.", de: "Achte auf: Der Zeiger wählt Knoten fünf, dann Knoten acht; Linien laufen zum Herz und zu den Partnern.", params: [] },
+  "bench.demo.watch.3": { en: "Watch: the time spiral; every step sends a wave through the organism.", de: "Achte auf: die Zeitspirale; jeder Schritt schickt eine Welle durch den Organismus.", params: [] },
+  "bench.demo.watch.4": { en: "Watch: the pointer on Approve; the analytic view opens.", de: "Achte auf: den Zeiger auf Freigeben; die analytische Sicht öffnet sich.", params: [] },
+  "bench.demo.watch.5": { en: "Watch: distance and accuracy share one denominator.", de: "Achte auf: Distanz und Genauigkeit teilen einen Nenner.", params: [] },
+  "bench.demo.watch.6": { en: "Watch: node eight and its relations light up.", de: "Achte auf: Knoten acht und seine Relationen leuchten auf.", params: [] },
+  "bench.demo.watch.7": { en: "Watch: the row of node eight across the three spaces.", de: "Achte auf: die Zeile von Knoten acht über die drei Räume.", params: [] },
+  "bench.demo.watch.8": { en: "Watch: the pointer on Living organism; back to the heart.", de: "Achte auf: den Zeiger auf Organismus; zurück zum Herz.", params: [] },
+  "bench.read": { en: "Reading the motion", de: "Bewegung lesen", params: [] },
+  "bench.read.1": { en: "Heartbeat — the system clock", de: "Herzschlag — der Systemtakt", params: [] },
+  "bench.read.2": { en: "Light impulse — information flows", de: "Lichtimpuls — Information fließt", params: [] },
+  "bench.read.3": { en: "Turning rings — reconstruction forward and inverse", de: "Drehende Ringe — Rekonstruktion vorwärts und invers", params: [] },
+  "bench.read.4": { en: "Dark, slow breath — not observed", de: "Dunkler, langsamer Atem — nicht beobachtet", params: [] },
+  "bench.read.5": { en: "Red double rings — a rule is violated", de: "Rote Doppelringe — eine Regel ist verletzt", params: [] },
+  "bench.read.6": { en: "Red line — barrier; only the window lets light through", de: "Rote Linie — Barriere; nur das Fenster lässt Licht durch", params: [] },
+  "bench.return": { en: "Living organism", de: "Organismus", params: [] },
+  "bench.field.title.f01": { en: "STRUCTURE", de: "STRUKTUR", params: [] },
+  "bench.field.title.f02": { en: "RULES", de: "REGELN", params: [] },
+  "bench.field.title.f03": { en: "SIMULATE", de: "SIMULATION", params: [] },
+  "bench.field.title.f04": { en: "OBSERVE", de: "BEOBACHTEN", params: [] },
+  "bench.field.title.f05": { en: "RECONSTRUCT", de: "REKON-STRUKTION", params: [] },
+  "bench.field.title.f06": { en: "EVALUATE", de: "AUSWERTEN", params: [] },
+  "bench.field.title.f07": { en: "INTERFACE", de: "SCHNITT-STELLE", params: [] },
+  "bench.time.sub": { en: " · one step, one heartbeat", de: " · ein Schritt, ein Herzschlag", params: [] },
+  "bench.process.sub": { en: " · one run, in order", de: " · ein Lauf, in Folge", params: [] },
+  "bench.bridge.sub": { en: " · truth vs. reconstruction", de: " · Wahrheit gegen Rekonstruktion", params: [] },
+  "bench.periphery.sub": { en: " · the engine proposes, you decide", de: " · die Engine schlägt nur vor", params: [] },
+  "bench.status": { en: "rules broken: {v} · open decisions: {d}", de: "Regelbrüche: {v} · offen: {d}", params: ["v", "d"] },
+  "bench.rule.broken": { en: "Rule broken: {r}", de: "Regel verletzt: {r}", params: ["r"] },
+  "bench.organ.a.sub": { en: "the hidden truth — the engine never sees it", de: "die verborgene Wahrheit — die Engine sieht sie nie", params: [] },
+  "bench.organ.o.sub": { en: "what the window lets through", de: "was das Fenster durchlässt", params: [] },
+  "bench.organ.r.sub": { en: "what the engine infers from observations", de: "was die Engine aus Beobachtungen erschließt", params: [] },
+  "bench.stage.definitions": { en: "Definitions", de: "Definitionen", params: [] },
+  "bench.stage.emulation": { en: "Emulation", de: "Emulation", params: [] },
+  "bench.stage.observation": { en: "Observation", de: "Beobachtung", params: [] },
+  "bench.stage.forward": { en: "Forward", de: "Vorwärts", params: [] },
+  "bench.stage.inverse": { en: "Inverse", de: "Invers", params: [] },
+  "bench.stage.merge": { en: "Merge", de: "Abgleich", params: [] },
+  "bench.stage.stability": { en: "Stability", de: "Stabilität", params: [] },
+  "bench.stage.evaluation": { en: "Evaluation", de: "Evaluation", params: [] },
+  "bench.stage.export": { en: "Export", de: "Export", params: [] },
+  "focus.linked": { en: "Linked to selection", de: "Mit Auswahl verknüpft", params: [] },
+  "focus.absent": { en: "Selected item is not shown in this view", de: "Ausgewähltes Element ist in dieser Ansicht nicht enthalten", params: [] },
+  "metric.bar": { en: "{v} on a scale from 0 to 1", de: "{v} auf einer Skala von 0 bis 1", params: ["v"] },
+  "metric.complement": { en: "Accuracy is the complement of distance on the same determined subset", de: "Genauigkeit ist das Komplement der Distanz auf derselben bestimmten Teilmenge", params: [] },
   "delta": { en: "Change", de: "Änderung", params: [] },
   "exec": { en: "Execution status", de: "Ausführungsstatus", params: [] },
   "epi": { en: "Knowledge class", de: "Wissensklasse", params: [] },

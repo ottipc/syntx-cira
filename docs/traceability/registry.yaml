@@ -1347,3 +1347,15 @@ adr:
   title: Marke und Dekor im Arbeitsbereich
   class: F2
   state: ACCEPTED
+- id: ADR-0008
+  title: Neurovisuelle GUI-Generation (Architektur v2.0.3)
+  class: F2
+  state: ACCEPTED
+- id: ADR-0009
+  title: Organismische GUI (Living NSFE v1.2.0)
+  class: F2
+  state: ACCEPTED
+- id: ADR-0010
+  title: Organismische Bewegungsgrammatik (Living NSFE Addendum v1.3)
+  class: F2
+  state: ACCEPTED

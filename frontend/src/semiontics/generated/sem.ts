@@ -37,7 +37,10 @@ export type SemId =
   | "SEM-034"
   | "SEM-035"
   | "SEM-036"
-  | "SEM-037";
+  | "SEM-037"
+  | "SEM-038"
+  | "SEM-039"
+  | "SEM-040";
 
 export interface SemEntry { id: SemId; name: string; shape: string; color: string; glyph: string | null;
   pattern: string | null; views: readonly number[]; primitive: string; term: string; exclusion: string }
@@ -79,6 +82,9 @@ export const SEM: Readonly<Record<SemId, SemEntry>> = {
   "SEM-035": { id: "SEM-035", name: "Deviation seam", shape: "seam", color: "eval.violation", glyph: "┆", pattern: null, views: [2, 3], primitive: "DeviationSeam", term: "dev.mismatch", exclusion: "never computed on the client" },
   "SEM-036": { id: "SEM-036", name: "Presentation frame", shape: "frame", color: "border.strong", glyph: null, pattern: null, views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], primitive: "PresentationFrame", term: "mode.presentation", exclusion: "no change of meaning" },
   "SEM-037": { id: "SEM-037", name: "Coupling line", shape: "line", color: "space.reconstructed", glyph: null, pattern: null, views: [2, 5, 6, 8], primitive: "RelationEdgePath", term: "cpl", exclusion: "coupling status, separate from topology relation type (GK-04, ADR-0005)" },
+  "SEM-038": { id: "SEM-038", name: "Linked to selection", shape: "outline-offset-solid", color: "ink.secondary", glyph: null, pattern: null, views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], primitive: "ResonanceMark", term: "focus.linked", exclusion: "never a similarity, never a value agreement; only documented relations of the focused item (04.4)" },
+  "SEM-039": { id: "SEM-039", name: "Co-respiration", shape: "co-phase", color: "ink.secondary", glyph: null, pattern: null, views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], primitive: "Halo", term: "organism.coresp", exclusion: "never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18)" },
+  "SEM-040": { id: "SEM-040", name: "Decision seal", shape: "seal square solid", color: "ink.primary", glyph: null, pattern: null, views: [8], primitive: "DecisionSeal", term: "organism.seal", exclusion: "never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2)" },
 };
 
 export const SEM_StateSpace = {
@@ -202,7 +208,10 @@ export const SEM_ViewStatus = {
 
 export const SEM_FLAG = {
   "AttributeMembership.delta": "SEM-035",
+  "AuthorityRecord.decision": "SEM-040",
+  "Focus.resonant": "SEM-038",
   "Node.outside_theta": "SEM-031",
+  "Organism.co_respiration": "SEM-039",
   "ProjectedValue.stale": "SEM-005",
   "Session.demo_step": "SEM-033",
   "Session.focus": "SEM-034",
@@ -222,6 +231,7 @@ export const SEM_BY_PRIMITIVE: Readonly<Record<string, readonly SemId[]>> = {
   "BarrierLine": ["SEM-019"],
   "ConflictBracket": ["SEM-026"],
   "ContinuityBand": ["SEM-030"],
+  "DecisionSeal": ["SEM-040"],
   "DeltaMark": ["SEM-023"],
   "DeviationSeam": ["SEM-035"],
   "EngineToken": ["SEM-027"],
@@ -229,6 +239,7 @@ export const SEM_BY_PRIMITIVE: Readonly<Record<string, readonly SemId[]>> = {
   "ExecPill": ["SEM-032"],
   "FocusRing": ["SEM-034"],
   "GapMark": ["SEM-024", "SEM-025"],
+  "Halo": ["SEM-039"],
   "NarrationCard": ["SEM-033"],
   "OriginBadge": ["SEM-013", "SEM-014", "SEM-015", "SEM-016", "SEM-017"],
   "PresentationFrame": ["SEM-036"],
@@ -236,11 +247,101 @@ export const SEM_BY_PRIMITIVE: Readonly<Record<string, readonly SemId[]>> = {
   "RationalMetric": ["SEM-021"],
   "RecoveryGateLine": ["SEM-020"],
   "RelationEdgePath": ["SEM-037"],
+  "ResonanceMark": ["SEM-038"],
   "RuleDiamond": ["SEM-010", "SEM-011", "SEM-012"],
   "SpaceCell": ["SEM-004", "SEM-005", "SEM-006", "SEM-007", "SEM-008", "SEM-009", "SEM-031"],
   "SpaceHeader": ["SEM-001", "SEM-002", "SEM-003"],
   "TerminationSeal": ["SEM-029"],
   "UndefinedSlot": ["SEM-022"],
 };
+
+export type VClass = "V0" | "V1" | "V2" | "V3" | "VX";
+export const VITALITY: Readonly<Record<SemId, VClass | Readonly<Record<string, VClass>>>> = {
+  "SEM-001": "V3",
+  "SEM-002": "V3",
+  "SEM-003": "V3",
+  "SEM-004": "V3",
+  "SEM-005": "V2",
+  "SEM-006": "V0",
+  "SEM-007": "V0",
+  "SEM-008": "V0",
+  "SEM-009": "V0",
+  "SEM-010": "V3",
+  "SEM-011": "V3",
+  "SEM-012": "V0",
+  "SEM-013": "VX",
+  "SEM-014": "VX",
+  "SEM-015": "VX",
+  "SEM-016": "VX",
+  "SEM-017": "VX",
+  "SEM-018": { SOURCE_OBSERVATION: "V3", SOURCE_STATEMENT: "V3", STRUCTURAL_DERIVATION: "V2", HYPOTHESIS: "V1", OPEN_REFERENCE: "V0" },
+  "SEM-019": "VX",
+  "SEM-020": "VX",
+  "SEM-021": "V3",
+  "SEM-022": "V0",
+  "SEM-023": "VX",
+  "SEM-024": "V0",
+  "SEM-025": "V2",
+  "SEM-026": "V1",
+  "SEM-027": "VX",
+  "SEM-028": "VX",
+  "SEM-029": "VX",
+  "SEM-030": "V3",
+  "SEM-031": "V0",
+  "SEM-032": "VX",
+  "SEM-033": "VX",
+  "SEM-034": "VX",
+  "SEM-035": "VX",
+  "SEM-036": "VX",
+  "SEM-037": "VX",
+  "SEM-038": "VX",
+  "SEM-039": "VX",
+  "SEM-040": "VX",
+};
+
+export const VITAL_CHANNELS: Readonly<Record<SemId, readonly string[]>> = {
+  "SEM-001": ["halo_luminance"],
+  "SEM-002": ["halo_luminance"],
+  "SEM-003": ["halo_luminance"],
+  "SEM-004": ["halo_scale", "halo_luminance"],
+  "SEM-005": ["halo_scale", "halo_luminance"],
+  "SEM-006": [],
+  "SEM-007": [],
+  "SEM-008": [],
+  "SEM-009": [],
+  "SEM-010": ["halo_scale", "halo_luminance"],
+  "SEM-011": ["halo_scale", "halo_luminance"],
+  "SEM-012": [],
+  "SEM-013": [],
+  "SEM-014": [],
+  "SEM-015": [],
+  "SEM-016": [],
+  "SEM-017": [],
+  "SEM-018": ["halo_scale", "halo_luminance"],
+  "SEM-019": [],
+  "SEM-020": [],
+  "SEM-021": ["halo_scale", "halo_luminance"],
+  "SEM-022": [],
+  "SEM-023": [],
+  "SEM-024": [],
+  "SEM-025": ["halo_scale", "halo_luminance"],
+  "SEM-026": ["halo_scale", "halo_luminance"],
+  "SEM-027": [],
+  "SEM-028": [],
+  "SEM-029": [],
+  "SEM-030": ["halo_luminance"],
+  "SEM-031": [],
+  "SEM-032": [],
+  "SEM-033": [],
+  "SEM-034": [],
+  "SEM-035": [],
+  "SEM-036": [],
+  "SEM-037": [],
+  "SEM-038": [],
+  "SEM-039": [],
+  "SEM-040": [],
+};
+
+export const COUPLING_VITALITY: Readonly<Record<string, VClass>> = {EFFECTIVE: "V2", POSSIBLE: "V1", UNKNOWN_OPEN: "V0"};
 
 export const CANONICAL_GLYPH_TEST = "><≈→↔⊕⊖⊗⊘∆∇∑∂Σ";

@@ -2,44 +2,55 @@
 @import "tailwindcss/preflight";
 @import "./semiontics/generated/tokens.css";
 @import "./semiontics/generated/tailwind.theme.css";
+/* ---- role variables (architecture v2.0.3 04.3, U05) -------------------------------------------------------------
+   Primitives and views read roles, never raw ink/surface tokens; a focus scope remaps roles on attenuated items and the
+   exempt set pins them back. At rest every role equals its canonical token, so this section changes no pixel (CP1). */
+:root, [data-attn="exempt"] {
+  --ink-1: var(--col-ink-primary); --ink-2: var(--col-ink-secondary); --ink-3: var(--col-ink-muted);
+  --surface-block: var(--col-surface-panel); --border-block: var(--col-border-hairline);
+  --tint-a: var(--col-space-actual-tint); --tint-o: var(--col-space-observed-tint); --tint-r: var(--col-space-reconstructed-tint);
+  /* canonical focus signs (never remapped: SEM-034 geometry, SEM-038, attention axis) and the attenuated ink steps */
+  --sign-focus: var(--col-ink-primary); --sign-linked: var(--col-ink-secondary); --sign-axis: var(--col-border-hairline);
+  --attn-ink-1: var(--col-ink-secondary); --attn-ink-2: var(--col-ink-muted);
+}
 
 html, body, #root { height: 100%; }
 body {
-  margin: 0; background: var(--col-surface-void); color: var(--col-ink-primary);
+  margin: 0; background: var(--col-surface-void); color: var(--ink-1);
   font-family: var(--type-body-family); font-size: var(--type-body-size); line-height: var(--type-body-line);
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: var(--border-width-emphasis) solid var(--col-ink-primary); outline-offset: var(--space-unit); }
+:focus-visible { outline: var(--border-width-emphasis) solid var(--ink-1); outline-offset: var(--space-unit); }
 
 .mono-id { font-family: var(--type-mono-id-family); font-size: var(--type-mono-id-size); line-height: var(--type-mono-id-line);
-  font-variant-numeric: tabular-nums; color: var(--col-ink-secondary); }
+  font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .mono-value { font-family: var(--type-mono-value-family); font-size: var(--type-mono-value-size); line-height: var(--type-mono-value-line);
   font-weight: var(--type-mono-value-weight); font-variant-numeric: tabular-nums; }
 .mono-operator { font-family: var(--type-mono-operator-family); font-size: var(--type-mono-operator-size);
   line-height: var(--type-mono-operator-line); font-weight: var(--type-mono-operator-weight); }
 .section-title { font-size: var(--type-section-size); line-height: var(--type-section-line); font-weight: var(--type-section-weight);
-  text-transform: var(--type-section-transform); letter-spacing: var(--type-section-tracking); color: var(--col-ink-secondary);
+  text-transform: var(--type-section-transform); letter-spacing: var(--type-section-tracking); color: var(--ink-2);
   margin: 0 0 var(--space-8) 0; }
 .view-title { font-size: var(--type-display-size); line-height: var(--type-display-line); font-weight: var(--type-display-weight); margin: 0; }
 .micro { font-size: var(--type-micro-size); line-height: var(--type-micro-line); font-weight: var(--type-micro-weight);
   text-transform: var(--type-micro-transform); letter-spacing: var(--type-micro-tracking); }
-.muted { color: var(--col-ink-muted); }
-.secondary { color: var(--col-ink-secondary); }
+.muted { color: var(--ink-3); }
+.secondary { color: var(--ink-2); }
 [aria-hidden="true"] { font-family: var(--font-mono); }
 
 /* ---- shell (G03.10) ------------------------------------------------------------------------------------------- */
 .shell { display: grid; height: 100%; grid-template-rows: var(--zone-a-height) 1fr var(--zone-d-height);
   grid-template-columns: var(--zone-b-width) 1fr auto; grid-template-areas: "a a a" "b c e" "d d d"; }
 .zone-a { grid-area: a; display: flex; align-items: center; gap: var(--space-12); padding: 0 var(--space-16);
-  background: var(--col-surface-panel); border-bottom: var(--border-width-base) solid var(--col-border-hairline); z-index: var(--z-chrome); min-width: 0; }
-.zone-b { grid-area: b; background: var(--col-surface-field); border-right: var(--border-width-base) solid var(--col-border-hairline);
+  background: var(--surface-block); border-bottom: var(--border-width-base) solid var(--border-block); z-index: var(--z-chrome); min-width: 0; }
+.zone-b { grid-area: b; background: var(--col-surface-field); border-right: var(--border-width-base) solid var(--border-block);
   overflow-y: auto; z-index: var(--z-chrome); }
 .zone-c { grid-area: c; display: flex; flex-direction: column; overflow: hidden; background: var(--col-surface-field); position: relative;
-  z-index: var(--z-canvas); min-width: var(--zone-c-min_width); min-height: 0; }
-.zone-c-content { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--space-16) var(--space-24); }
+  isolation: isolate; z-index: var(--z-canvas); min-width: var(--zone-c-min_width); min-height: 0; }
+.zone-c-content { position: relative; z-index: var(--depth-content); flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--space-16) var(--space-24); }
 .zone-d { grid-area: d; display: flex; align-items: center; gap: var(--space-12); padding: 0 var(--space-16);
-  background: var(--col-surface-panel); border-top: var(--border-width-base) solid var(--col-border-hairline); z-index: var(--z-chrome); }
+  background: var(--surface-block); border-top: var(--border-width-base) solid var(--border-block); z-index: var(--z-chrome); }
 .zone-e { grid-area: e; width: var(--zone-e-width); background: var(--col-surface-elevated); border-left: var(--border-width-base) solid var(--col-border-strong);
   overflow-y: auto; padding: var(--space-16); z-index: var(--z-drawer); }
 .zone-e[hidden] { display: none; }
@@ -48,44 +59,49 @@ button { font: inherit; color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: var(--space-8); }
 .brand-mark { width: var(--space-32); height: var(--space-32); filter: drop-shadow(0 0 var(--space-4) color-mix(in srgb, var(--col-brand-core) 55%, transparent)); }
 .wordmark { font-size: var(--type-display-size); line-height: var(--type-display-line); font-weight: var(--type-display-weight);
-  letter-spacing: var(--type-section-tracking); white-space: nowrap; color: var(--col-ink-primary);
+  letter-spacing: var(--type-section-tracking); white-space: nowrap; color: var(--ink-1);
   text-shadow: 0 0 var(--space-12) color-mix(in srgb, var(--col-brand-core) 45%, transparent); }
 .zone-a .spacer { flex: 1 1 auto; }
 .ctx-exp { display: flex; gap: var(--space-8); align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
 .rail { list-style: none; margin: 0; padding: var(--space-8) 0; }
-.rail a { display: flex; gap: var(--space-8); padding: var(--space-8) var(--space-16); color: var(--col-ink-secondary); text-decoration: none; }
-.rail a[aria-current="page"] { color: var(--col-ink-primary); background: var(--col-surface-panel);
-  box-shadow: inset var(--border-width-emphasis) 0 0 var(--col-ink-primary); }
-.rail .num { font-family: var(--font-mono); color: var(--col-ink-muted); }
+.rail a { display: flex; gap: var(--space-8); padding: var(--space-8) var(--space-16); color: var(--ink-2); text-decoration: none; }
+.rail a[aria-current="page"] { color: var(--ink-1); background: var(--surface-block);
+  box-shadow: inset var(--border-width-emphasis) 0 0 var(--ink-1); }
+.rail .num { font-family: var(--font-mono); color: var(--ink-3); }
 .btn { background: var(--col-surface-elevated); border: var(--border-width-base) solid var(--col-border-strong);
   padding: var(--space-4) var(--space-12); cursor: pointer; white-space: nowrap; }
-.btn:disabled { color: var(--col-ink-muted); cursor: not-allowed; }
+.btn:disabled { color: var(--ink-3); cursor: not-allowed; }
 .chip { background: transparent; border: var(--border-width-base) solid var(--col-border-strong); padding: 0 var(--space-8);
   font-size: var(--type-micro-size); line-height: var(--type-micro-line); font-weight: var(--type-micro-weight);
   text-transform: var(--type-micro-transform); letter-spacing: var(--type-micro-tracking); cursor: pointer; white-space: nowrap; }
-.chip[aria-pressed="true"], .chip[aria-selected="true"] { border-color: var(--col-ink-primary); color: var(--col-ink-primary); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"] { border-color: var(--ink-1); color: var(--ink-1); }
 .lang-switch { display: flex; gap: var(--space-4); }
 .viewport-guard { display: grid; place-items: center; height: 100%; padding: var(--space-32); text-align: center; }
 .presentation-frame { outline: var(--border-width-emphasis) solid var(--col-border-strong); outline-offset: calc(-1 * var(--space-8)); }
 
 /* ---- view states ------------------------------------------------------------------------------------------------ */
 .view-head { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); flex-wrap: wrap; }
-.loading-mask { opacity: var(--opacity-loading); pointer-events: none; transition: opacity var(--motion-loading) linear; }
-.quarantine { border: var(--border-width-emphasis) solid var(--col-eval-violation); background: var(--col-surface-panel);
+/* LOADING (MOT06, G3-14, U08): no text fade — the mask text keeps full contrast; a 2-px indeterminate line marks the
+   block as loading (static under reduced motion). Before v2 the whole block was drawn at opacity 0.35 (text 1.72 : 1). */
+.loading-mask { pointer-events: none; position: relative; padding-top: var(--space-4); }
+.loading-mask::before { content: ""; position: absolute; left: 0; top: 0; height: var(--border-width-emphasis); width: 33%; background: var(--ink-2);
+  animation: cira-loading-line 1200ms linear infinite; }
+@keyframes cira-loading-line { from { transform: translateX(0); } to { transform: translateX(200%); } }
+.quarantine { position: relative; z-index: var(--depth-quarantine); border: var(--border-width-emphasis) solid var(--col-eval-violation); background: var(--surface-block);
   padding: var(--space-16); max-width: calc(var(--space-32) * 12); z-index: var(--z-quarantine); position: relative; }
 .quarantine p { margin: 0 0 var(--space-8) 0; }
-.panel { background: var(--col-surface-panel); border: var(--border-width-base) solid var(--col-border-hairline); padding: var(--space-12) var(--space-16); }
+.panel { background: var(--surface-block); border: var(--border-width-base) solid var(--border-block); padding: var(--space-12) var(--space-16); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-16); }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-12); }
-.stack > * + * { margin-top: var(--space-12); }
+.stack > * + *, .stack > * + .focus-scope > :first-child, .stack > .focus-scope > * + * { margin-top: var(--space-12); }
 .row { display: flex; gap: var(--space-8); align-items: baseline; flex-wrap: wrap; }
 table.data { border-collapse: collapse; width: 100%; }
-table.data th, table.data td { text-align: left; padding: var(--space-4) var(--space-8); border-bottom: var(--border-width-base) solid var(--col-border-hairline);
+table.data th, table.data td { text-align: left; padding: var(--space-4) var(--space-8); border-bottom: var(--border-width-base) solid var(--border-block);
   vertical-align: top; }
 table.data th { font-size: var(--type-section-size); text-transform: var(--type-section-transform); letter-spacing: var(--type-section-tracking);
-  color: var(--col-ink-secondary); font-weight: var(--type-section-weight); }
-.empty { color: var(--col-ink-muted); font-style: italic; }
+  color: var(--ink-2); font-weight: var(--type-section-weight); }
+.empty { color: var(--ink-3); font-style: italic; }
 
 /* ---- primitives (geometry per space, GREF 01.2) -------------------------------------------------------------- */
 .space-header { display: flex; align-items: center; gap: var(--space-8); }
@@ -96,12 +112,12 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .shape-r { border-color: var(--col-space-reconstructed); border-style: double; border-width: calc(var(--border-width-emphasis) * 2); border-radius: var(--radius-reconstructed); }
 .cell { display: flex; gap: var(--space-8); align-items: baseline; padding: var(--space-4) var(--space-8); min-height: var(--space-24);
   border-left: var(--border-width-emphasis) solid transparent; }
-.cell-a { border-left-color: var(--col-space-actual); background: var(--col-space-actual-tint); }
-.cell-o { border-left-color: var(--col-space-observed); background: var(--col-space-observed-tint); }
+.cell-a { border-left-color: var(--col-space-actual); background: var(--tint-a); }
+.cell-o { border-left-color: var(--col-space-observed); background: var(--tint-o); }
 .cell-r { border-left-color: var(--col-space-reconstructed); border-left-style: double; border-left-width: calc(var(--border-width-emphasis) * 2);
-  background: var(--col-space-reconstructed-tint); }
+  background: var(--tint-r); }
 .cell-glyph { font-family: var(--font-mono); }
-.cell-term, .cell-sub, .reason { color: var(--col-ink-secondary); }
+.cell-term, .cell-sub, .reason { color: var(--ink-2); }
 .sem-sem-006, .sem-sem-007, .sem-sem-012 { background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-open-hatch-size),
   color-mix(in srgb, var(--col-open-epistemic) calc(var(--pattern-open-hatch-opacity) * 100%), transparent) 0 calc(var(--pattern-open-hatch-size) + var(--border-width-base))); }
 .sem-sem-008, .sem-sem-009 { border-left-style: dotted; color: var(--col-open-absent); }
@@ -110,26 +126,26 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
   repeating-linear-gradient(-45deg, transparent 0 var(--pattern-outside-crosshatch-size),
   color-mix(in srgb, var(--col-open-absent) calc(var(--pattern-outside-crosshatch-opacity) * 100%), transparent) 0 calc(var(--pattern-outside-crosshatch-size) + var(--border-width-base))); }
 .sem-sem-005 .cell-glyph { color: var(--col-space-observed); }
-.is-focused, .focus-ring { outline: var(--border-width-emphasis) solid var(--col-ink-primary); outline-offset: calc(var(--space-unit) / 2); }
+.is-focused, .focus-ring { outline: var(--border-width-emphasis) solid var(--ink-1); outline-offset: calc(var(--space-unit) / 2); }
 .diamond { display: inline-flex; gap: var(--space-4); align-items: baseline; white-space: nowrap; }
 .diamond.sem-010 .diamond-glyph { color: var(--col-eval-coherent); }
 .diamond.sem-011 .diamond-glyph { color: var(--col-eval-violation); }
 .diamond.sem-012 .diamond-glyph { color: var(--col-open-epistemic); }
-.origin { display: inline-flex; align-items: center; border: var(--border-width-base) solid var(--col-ink-secondary); color: var(--col-ink-primary);
+.origin { display: inline-flex; align-items: center; border: var(--border-width-base) solid var(--ink-2); color: var(--ink-1);
   padding: 0 var(--space-8); font-size: var(--type-micro-size); line-height: var(--type-micro-line); font-weight: var(--type-micro-weight);
   text-transform: var(--type-micro-transform); letter-spacing: var(--type-micro-tracking); white-space: nowrap; }
 .origin-fixture { border-width: var(--border-width-emphasis); background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-fixture-stripe-size),
-  color-mix(in srgb, var(--col-ink-secondary) calc(var(--pattern-fixture-stripe-opacity) * 100%), transparent) 0 calc(var(--pattern-fixture-stripe-size) * 2)); }
+  color-mix(in srgb, var(--ink-2) calc(var(--pattern-fixture-stripe-opacity) * 100%), transparent) 0 calc(var(--pattern-fixture-stripe-size) * 2)); }
 .origin-synthetic { border-color: var(--col-border-strong); }
 .origin-imported { border-style: double; border-width: calc(var(--border-width-emphasis) * 2); }
-.origin-illustrative { border-style: dashed; color: var(--col-ink-secondary); }
+.origin-illustrative { border-style: dashed; color: var(--ink-2); }
 .origin-signet { background: var(--col-surface-void); padding: 0 var(--space-4); }
 .exec { display: inline-flex; gap: var(--space-4); border: var(--border-width-base) solid var(--col-border-strong); border-radius: var(--space-12);
   padding: 0 var(--space-8); font-size: var(--type-micro-size); line-height: var(--type-micro-line); font-weight: var(--type-micro-weight);
   text-transform: var(--type-micro-transform); letter-spacing: var(--type-micro-tracking); white-space: nowrap; }
 .epi { cursor: default; }
 .metric-value { display: inline-flex; gap: var(--space-4); align-items: baseline; flex-wrap: wrap; }
-.target { color: var(--col-ink-secondary); }
+.target { color: var(--ink-2); }
 .undefined-slot { color: var(--col-open-epistemic); border: var(--border-width-base) dashed var(--col-open-epistemic); padding: 0 var(--space-8);
   background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-open-hatch-size),
   color-mix(in srgb, var(--col-open-epistemic) calc(var(--pattern-open-hatch-opacity) * 100%), transparent) 0 calc(var(--pattern-open-hatch-size) + var(--border-width-base))); }
@@ -140,9 +156,9 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .conflict { font-family: var(--font-mono); }
 .engine-token { display: inline-flex; gap: var(--space-8); align-items: baseline; border: var(--border-width-base) solid var(--col-border-strong);
   padding: 0 var(--space-8); background: var(--col-surface-void); }
-.engine-frame { color: var(--col-ink-secondary); font-size: var(--type-micro-size); text-transform: var(--type-micro-transform);
+.engine-frame { color: var(--ink-2); font-size: var(--type-micro-size); text-transform: var(--type-micro-transform);
   letter-spacing: var(--type-micro-tracking); font-weight: var(--type-micro-weight); }
-.engine-note { color: var(--col-ink-muted); }
+.engine-note { color: var(--ink-3); }
 .seal { display: inline-flex; gap: var(--space-4); }
 .band { display: inline-flex; gap: var(--space-8); align-items: center; }
 .band-cells { display: inline-flex; gap: calc(var(--space-unit) / 2); }
@@ -150,16 +166,16 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .band-on { background: var(--col-space-observed); } .band-off { border: var(--border-width-base) dotted var(--col-open-absent); }
 .barrier { border-top: calc(var(--border-width-emphasis) * 2) double var(--col-eval-violation); border-bottom: calc(var(--border-width-emphasis) * 2) double var(--col-eval-violation);
   padding: var(--space-8) var(--space-12); text-align: center; color: var(--col-eval-violation); }
-.barrier-text { color: var(--col-ink-primary); }
-.recovery-line { border: var(--border-width-base) double var(--col-ink-secondary); padding: var(--space-8) var(--space-12); }
+.barrier-text { color: var(--ink-1); }
+.recovery-line { border: var(--border-width-base) double var(--ink-2); padding: var(--space-8) var(--space-12); }
 .seam { color: var(--col-eval-violation); display: inline-flex; gap: var(--space-4); }
-.seam-text { color: var(--col-ink-secondary); font-size: var(--type-mono-id-size); }
+.seam-text { color: var(--ink-2); font-size: var(--type-mono-id-size); }
 
 /* ---- time (zone D) ----------------------------------------------------------------------------------------------- */
 .scrubber { display: flex; align-items: center; gap: var(--space-4); flex-wrap: nowrap; overflow-x: auto; }
-.tick-btn { min-width: var(--space-32); border: var(--border-width-base) solid var(--col-border-hairline); background: var(--col-surface-field);
+.tick-btn { min-width: var(--space-32); border: var(--border-width-base) solid var(--border-block); background: var(--col-surface-field);
   font-family: var(--font-mono); padding: 0 var(--space-4); cursor: pointer; }
-.tick-btn[aria-current="true"] { border-color: var(--col-ink-primary); background: var(--col-surface-elevated); }
+.tick-btn[aria-current="true"] { border-color: var(--ink-1); background: var(--col-surface-elevated); }
 .sweep-mark { color: var(--col-space-reconstructed); font-family: var(--font-mono); }
 
 /* ---- views ---------------------------------------------------------------------------------------------------------- */
@@ -170,10 +186,10 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .layer-chain { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: var(--space-16); padding-bottom: var(--space-24); }
 .layer { flex: 1 1 calc(var(--space-32) * 4); min-width: calc(var(--space-32) * 4); display: flex; flex-direction: column; gap: var(--space-4);
   border: var(--border-width-base) solid color-mix(in srgb, var(--col-brand-core) 28%, var(--col-border-strong)); padding: var(--space-12);
-  background: var(--col-surface-panel); cursor: pointer; text-align: left; color: inherit; text-decoration: none;
+  background: var(--surface-block); cursor: pointer; text-align: left; color: inherit; text-decoration: none;
   box-shadow: 0 0 var(--space-16) color-mix(in srgb, var(--col-brand-core) 10%, transparent); }
 .layer:hover { border-color: color-mix(in srgb, var(--col-brand-core) 60%, var(--col-border-strong)); }
-.layer-id { font-family: var(--font-mono); font-size: var(--type-mono-id-size); color: var(--col-ink-secondary); }
+.layer-id { font-family: var(--font-mono); font-size: var(--type-mono-id-size); color: var(--ink-2); }
 .cascade-1 { margin-top: var(--space-4); } .cascade-2 { margin-top: var(--space-8); } .cascade-3 { margin-top: var(--space-12); }
 .cascade-4 { margin-top: var(--space-16); } .cascade-5 { margin-top: var(--space-24); } .cascade-6 { margin-top: var(--space-32); }
 .chain-link { flex: 0 0 var(--space-24); align-self: stretch; position: relative; min-height: var(--space-32); }
@@ -183,15 +199,15 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .chain-link.cut { display: flex; justify-content: center; border-left: calc(var(--border-width-emphasis) * 2) double var(--col-eval-violation);
   border-right: calc(var(--border-width-emphasis) * 2) double var(--col-eval-violation); margin: 0 var(--space-4); flex-basis: var(--space-16); }
 .cut-glyph { color: var(--col-eval-violation); font-family: var(--font-mono); padding-top: var(--space-24); }
-.metric-card { display: grid; grid-template-columns: minmax(calc(var(--space-32) * 7), 1fr) 3fr; gap: var(--space-8); padding: var(--space-8) 0;
-  border-bottom: var(--border-width-base) solid var(--col-border-hairline); }
+/* metric card (U22, G3-38): the panel padding applies — card text never touches the card edge */
+.metric-card { display: flex; flex-direction: column; gap: var(--space-8); }
 /* the graph keeps its natural size (legibility, TX28); the panel scrolls horizontally instead of scaling it down */
 .topology { overflow-x: auto; }
 .topology svg { display: block; max-width: none; }
-.topology .node-box { fill: var(--col-surface-panel); stroke: var(--col-border-strong); }
-.topology .node-label { fill: var(--col-ink-primary); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.topology .node-box { fill: var(--surface-block); stroke: var(--col-border-strong); }
+.topology .node-label { fill: var(--ink-1); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
 .topology .slot-a { fill: var(--col-space-actual); } .topology .slot-o { fill: var(--col-space-observed); } .topology .slot-r { fill: var(--col-space-reconstructed); }
-.topology .slot-text { fill: var(--col-ink-primary); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.topology .slot-text { fill: var(--ink-1); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
 .topology .edge { stroke: var(--line-topology-depends_on-color); stroke-width: var(--line-topology-depends_on-width); fill: none; }
 .topology .edge-reports_to { stroke-dasharray: var(--line-topology-reports_to-dash); }
 .topology .edge-effective { stroke: var(--line-coupling-effective-color); stroke-width: var(--line-coupling-effective-width); }
@@ -202,14 +218,14 @@ table.data th { font-size: var(--type-section-size); text-transform: var(--type-
 .demo-bar { flex: 0 0 auto; z-index: var(--z-demo); display: flex; gap: var(--space-12); align-items: center; min-width: 0;
   background: var(--col-surface-elevated); border-top: var(--border-width-base) solid var(--col-border-strong); padding: var(--space-8) var(--space-24); }
 .narration { flex: 1; }
-.dialog { border: var(--border-width-base) solid var(--col-border-strong); background: var(--col-surface-panel); padding: var(--space-12); }
+.dialog { border: var(--border-width-base) solid var(--col-border-strong); background: var(--surface-block); padding: var(--space-12); }
 .dialog label { display: block; margin-bottom: var(--space-8); }
-.dialog select, .dialog textarea, .dialog input { width: 100%; background: var(--col-surface-field); color: var(--col-ink-primary);
+.dialog select, .dialog textarea, .dialog input { width: 100%; background: var(--col-surface-field); color: var(--ink-1);
   border: var(--border-width-base) solid var(--col-border-strong); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
-details > summary { cursor: pointer; color: var(--col-ink-secondary); }
+details > summary { cursor: pointer; color: var(--ink-2); }
 pre.raw { white-space: pre-wrap; word-break: break-all; font-family: var(--font-mono); font-size: var(--type-mono-id-size); max-height: calc(var(--space-32) * 12); overflow: auto; }
 .contents { display: contents; }
-.topology .node-box.focused { stroke: var(--col-ink-primary); stroke-width: var(--border-width-emphasis); }
+.topology .node-box.focused { stroke: var(--ink-1); stroke-width: var(--border-width-emphasis); }
 button.link { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: var(--space-unit); }
 /* reduced motion (G03.13, TX28): every transition and animation collapses to zero duration */
 @media (prefers-reduced-motion: reduce) {
@@ -223,18 +239,951 @@ button.link { background: none; border: 0; padding: 0; color: inherit; cursor: p
 .control-panel { position: absolute; top: calc(100% + var(--space-4)); right: 0; width: var(--zone-e-width); z-index: var(--z-drawer);
   max-height: calc(100vh - var(--zone-a-height) - var(--zone-d-height)); overflow-y: auto; }
 ul.plain { list-style: none; margin: 0; padding: 0; }
-/* DEC-02 neural field: behind all blocks of zone C; ≤ opacity.network.max (TX23 over-network contrast) */
-.neural-field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.neural-field .nf-all { opacity: var(--opacity-network-max); }
-.neural-field .nf-lines path { stroke: var(--col-brand-core); stroke-width: var(--border-width-base); fill: none;
-  opacity: calc(var(--opacity-network-line) / var(--opacity-network-max)); }
-.neural-field .nf-nodes circle { fill: var(--col-brand-core); }
-.neural-field .nf-pulse { stroke: var(--col-brand-core); stroke-width: var(--border-width-emphasis); fill: none; opacity: 0;
+/* ---- ambient environment (architecture v2.0.3: DEC-02, DEC-04…DEC-08; U11–U12) -------------------------------------
+   Decoration only, beneath every block of Zone C. One scene at two budgets: 0.11 under text-bearing ground, 0.20 on reserve
+   ground (occupancy masks). Position and size from the stage anchor; light from the emblem; one bit of focus (MOT19). */
+:root {
+  --amb-ring-width: 1.5px;
+  /* runtime values written by the ambient field from the stage anchor; these are the pre-measurement defaults */
+  --amb-cx: 84%;
+  --amb-cy: 50%;
+  --light-dx: -8px;
+  --light-dy: 4px;
+  --comp-tangent: 68%;
+  --amb-drift: calc(var(--decor-drift-px) * 1px);
+  --amb-vignette-col: color-mix(in srgb, var(--col-surface-void) calc(var(--decor-vignette-alpha) * 100%), transparent);
+  --amb-shadow-col: color-mix(in srgb, var(--col-surface-void) calc(var(--light-shadow-alpha) * 100%), transparent);
+}
+.neural-field { position: absolute; inset: 0; z-index: var(--depth-ambient); pointer-events: none; }
+.amb-vignette { position: absolute; inset: 0; z-index: var(--depth-ambient); pointer-events: none;
+  background: radial-gradient(circle at var(--amb-cx) var(--amb-cy), transparent 0, transparent calc(var(--decor-vignette-clear) * 100%), var(--amb-vignette-col) 100%); }
+.ambient line, .ambient path, .ambient circle { vector-effect: non-scaling-stroke; }
+.amb-text { opacity: var(--decor-alpha-text); }
+.amb-reserve, .amb-light { transition: opacity var(--motion-decor-yield) var(--ease-settle, ease); }
+.amb-reserve { opacity: var(--decor-alpha-reserve); }
+.amb-axes line { stroke: var(--col-brand-core); stroke-width: var(--border-width-base); opacity: var(--decor-axis-alpha); shape-rendering: crispEdges; }
+.amb-lines path { stroke: var(--col-brand-core); stroke-width: var(--border-width-base); fill: none; opacity: 0.8; }
+.amb-nodes circle { fill: var(--col-brand-core); }
+.amb-pulse { stroke: var(--col-brand-core); stroke-width: var(--border-width-emphasis); fill: none; opacity: 0;
   animation: nf-pulse var(--motion-network-pulse) ease-in-out infinite; }
+.amb-rings circle, .amb-rings path { stroke: var(--col-brand-core); stroke-width: var(--amb-ring-width); fill: none; }
+.amb-rings path { opacity: 0.7; }
+.amb-light-0 { stop-color: var(--col-brand-core); stop-opacity: var(--decor-light-alpha); }
+.amb-light-1 { stop-color: var(--col-brand-core); stop-opacity: 0; }
+.amb-drift { animation: amb-drift var(--motion-ambient-drift) linear infinite; }
+.amb-emblem, .amb-light-breath { animation: amb-breath var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes amb-drift { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(var(--amb-drift), 0); }
+  50% { transform: translate(var(--amb-drift), var(--amb-drift)); } 75% { transform: translate(0, var(--amb-drift)); } }
+@keyframes amb-breath { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+/* R11 / MOT19: one bit — a focus scope is active — lowers the environment; nothing else of focus reaches it */
+.zone-c:has([data-focus-scope="active"]) .amb-reserve { opacity: var(--decor-alpha-damped); }
+.zone-c:has([data-focus-scope="active"]) .amb-light { opacity: var(--decor-light-damped); }
+.zone-c:has([data-focus-scope="active"]) .amb-emblem, .zone-c:has([data-focus-scope="active"]) .amb-light-breath { animation-play-state: paused; }
+/* governor (05.6.3) */
+.zone-c[data-ambient="suspended"] .ambient * { animation-play-state: paused; }
+.zone-c[data-ambient="static"] .ambient * { animation: none; }
+/* light model (05.18): one source; shadows fall away from it, only onto decor ground */
+.panel, .layer, .metric-card, .topology svg { box-shadow: var(--light-dx) var(--light-dy) var(--light-shadow-blur) var(--light-shadow-spread) var(--amb-shadow-col); }
+/* opaque plot ground (K8, G3-15, U13): ambient can never read as a graph edge */
+.topology svg { background: var(--col-surface-void); }
 .nf-delay-1 { animation-delay: calc(var(--motion-network-pulse) / -6); } .nf-delay-2 { animation-delay: calc(var(--motion-network-pulse) / -3); }
 .nf-delay-3 { animation-delay: calc(var(--motion-network-pulse) / -2); } .nf-delay-4 { animation-delay: calc(var(--motion-network-pulse) / -1.5); }
 .nf-delay-5 { animation-delay: calc(var(--motion-network-pulse) / -1.2); }
 @keyframes nf-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 /* panels: a hairline of brand light along the top edge (decorative) */
-.panel { border-top-color: color-mix(in srgb, var(--col-brand-core) 22%, var(--col-border-hairline)); }
+.panel { border-top-color: color-mix(in srgb, var(--col-brand-core) 22%, var(--border-block)); }
 .layer > * { align-self: flex-start; }
+/* ---- absence carriers (architecture v2.0.3 04.5, U07): negative space on void, same footprint, motionless ---------- */
+.cell[data-sem="SEM-006"], .cell[data-sem="SEM-007"], .cell[data-sem="SEM-008"], .cell[data-sem="SEM-009"], .cell[data-sem="SEM-031"],
+.undefined-slot { background-color: var(--col-surface-void); }
+[data-attn="exempt"][data-sem="SEM-006"], [data-attn="exempt"][data-sem="SEM-007"], [data-attn="exempt"][data-sem="SEM-008"],
+[data-attn="exempt"][data-sem="SEM-009"], [data-attn="exempt"][data-sem="SEM-012"], [data-attn="exempt"][data-sem="SEM-022"],
+[data-attn="exempt"][data-sem="SEM-024"], [data-attn="exempt"][data-sem="SEM-031"] { transition: none; animation: none; }
+/* ---- focus & resonance field (architecture v2.0.3, 04.2–04.4, 04.12; U14–U15) ------------------------------------
+   Hierarchy on independent channels: focused (2 px primary outline, reticles, focus surface, bright gutter segment) ·
+   resonant (SEM-038: 1.5 px secondary at 3 px gap, secondary gutter segment) · neutral · attenuated (role remap). */
+:root { --focus-reticle: var(--cmp-focus-reticle-size); --focus-reticle-gap: var(--cmp-focus-reticle-gap);
+  --svg-unit: 1px; /* line tokens are unitless SVG widths */ }
+[data-mode='presentation'] {
+  --focus-reticle: 8px;
+  --focus-reticle-gap: 5px;
+}
+.focus-scope { display: contents; }
+.focus-absent { color: var(--ink-2); margin: 0 0 var(--space-8) 0; }
+.focus-handle { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left;
+  display: inline-flex; align-items: baseline; gap: var(--space-4); } /* no own line box: the handle takes the height of its id */
+.focus-ring { outline: none; }
+.cell.is-focused { outline: none; }
+/* attenuation: roles step down; chromatic signs and the exempt set stay canonical (K1, K2) */
+[data-focus-state="attenuated"] {
+  --ink-1: var(--attn-ink-1); --ink-2: var(--attn-ink-2); --ink-3: var(--attn-ink-2);
+  --surface-block: var(--col-surface-field); --border-block: var(--col-attn-border-hairline);
+  --tint-a: var(--col-attn-tint-actual); --tint-o: var(--col-attn-tint-observed); --tint-r: var(--col-attn-tint-reconstructed);
+}
+/* colour is set on non-exempt carriers only: an inherited colour must not reach an absence carrier (INV2-07) */
+[data-focus-state="attenuated"] > .attr, [data-focus-state="attenuated"] .cell:not([data-attn="exempt"]) { color: var(--ink-1); }
+[data-focus-state] .cell, [data-focus-state] .attr, [data-focus-state] .mono-value, [data-focus-state] .cell-term, [data-focus-state] .mono-id {
+  transition: background-color var(--motion-focus) var(--ease-settle), color var(--motion-focus) var(--ease-settle), border-color var(--motion-focus) var(--ease-settle); }
+.state-grid { position: relative; row-gap: var(--space-8); } /* 8 → 10 px in presentation by the scale law */
+.state-grid .attr { position: relative; }
+.state-grid .attr .mono-id { color: var(--ink-2); }
+[data-focus-state="focused"] > .attr .mono-id { color: var(--ink-1); }
+[data-focus-state="focused"] > .attr { background-color: var(--col-surface-focus); }
+.row-frame { position: absolute; pointer-events: none; z-index: var(--depth-focus); grid-column: 1 / -1;
+  grid-row: attr(data-row type(<integer>)) / span 1; }
+.focus-frame { position: absolute; pointer-events: none; z-index: var(--depth-focus); }
+.row-frame-focused, .focus-frame { inset: calc(-1 * var(--cmp-focus-border-width)); border: var(--cmp-focus-border-width) solid var(--sign-focus);
+  transition: border-color var(--motion-focus) var(--ease-settle); }
+.row-frame-focused::after, .focus-frame::after { content: ""; position: absolute; inset: calc(-1 * (var(--focus-reticle-gap) + var(--cmp-focus-border-width)));
+  --g: var(--sign-focus); --L: var(--focus-reticle); --T: var(--cmp-focus-border-width);
+  background:
+    linear-gradient(var(--g), var(--g)) top left / var(--L) var(--T) no-repeat, linear-gradient(var(--g), var(--g)) top left / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--g), var(--g)) top right / var(--L) var(--T) no-repeat, linear-gradient(var(--g), var(--g)) top right / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom left / var(--L) var(--T) no-repeat, linear-gradient(var(--g), var(--g)) bottom left / var(--T) var(--L) no-repeat,
+    linear-gradient(var(--g), var(--g)) bottom right / var(--L) var(--T) no-repeat, linear-gradient(var(--g), var(--g)) bottom right / var(--T) var(--L) no-repeat; }
+/* SEM-038 canonical geometry (D01): solid 1.5 px ink.secondary, inner edge 3 px outside the host */
+.resonance-frame { position: absolute; pointer-events: none; z-index: var(--depth-relational);
+  inset: calc(-1 * (var(--cmp-resonance-offset) + var(--cmp-resonance-width)));
+  /* inset spread instead of border: Chrome snaps border widths to whole device pixels (1.5 px → 1 px at DPR 1) */
+  box-shadow: inset 0 0 0 var(--cmp-resonance-width) var(--sign-linked); }
+.resonance { fill: none; stroke: var(--sign-linked); stroke-width: var(--cmp-resonance-width); }
+/* gutter attention axis (04.12): hairline while a focus is locked; bright segment at the focused row, secondary at linked rows */
+.focus-scope[data-focus-scope="active"] .state-grid::before { content: ""; position: absolute; top: 0; bottom: 0;
+  left: calc(-1 * var(--space-8)); width: var(--border-width-base); background: var(--sign-axis); }
+[data-focus-state="focused"] > .attr::before { content: ""; position: absolute; top: calc(-1 * var(--space-16)); bottom: calc(-1 * var(--space-16));
+  left: calc(-1 * var(--space-8)); width: var(--cmp-attention-axis-focused);
+  background: linear-gradient(to bottom, transparent, var(--sign-focus) 28%, var(--sign-focus) 72%, transparent); }
+[data-focus-state="resonant"] > .attr::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-8));
+  width: var(--cmp-attention-axis-resonant); background: var(--sign-linked); }
+/* focusable items in views 01, 02, 04–11 (U16): hosts position their frame elements; the SEM-034 outline of the earlier
+   generation is replaced by the frame inside a scope (one geometry for focus everywhere) */
+[data-focus-id]:not(.contents) { position: relative; }
+.focus-scope .is-focused { outline: none; }
+.focus-frame-svg rect, .focus-frame-svg path { fill: none; stroke: var(--sign-focus); stroke-width: var(--cmp-focus-border-width); }
+.topology [data-focus-id] { cursor: pointer; }
+.topology [data-focus-id]:focus-visible { outline: none; }
+.topology [data-focus-id]:focus-visible .node-box { stroke: var(--sign-focus); }
+.topology [data-relation][data-focus-state="resonant"] .edge {
+  stroke-width: calc(var(--line-topology-depends_on-width) * var(--svg-unit) + var(--cmp-relation-linked-extra)); }
+.topology [data-relation][data-focus-state="resonant"] .edge-effective {
+  stroke-width: calc(var(--line-coupling-effective-width) * var(--svg-unit) + var(--cmp-relation-linked-extra)); }
+.focus-handle:focus-visible { outline: var(--border-width-emphasis) solid var(--sign-focus); outline-offset: var(--space-4); }
+/* view 01 field card (U16): title = focus handle, link to the field's view below */
+.layer .focus-handle { display: flex; flex-direction: column; gap: var(--space-4); }
+.layer-open { color: var(--ink-2); text-decoration: none; }
+.layer-open:hover { color: var(--ink-1); text-decoration: underline; text-underline-offset: var(--space-4); }
+/* attention axis for row-shaped items in tables (04.12): bright segment beside the focused row, secondary beside linked rows */
+tr[data-focus-state="focused"] > td:first-child::before { content: ""; position: absolute; top: calc(-1 * var(--space-16)); bottom: calc(-1 * var(--space-16));
+  left: calc(-1 * var(--space-8)); width: var(--cmp-attention-axis-focused);
+  background: linear-gradient(to bottom, transparent, var(--sign-focus) 28%, var(--sign-focus) 72%, transparent); pointer-events: none; }
+tr[data-focus-state="resonant"] > td:first-child::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-8));
+  width: var(--cmp-attention-axis-resonant); background: var(--sign-linked); pointer-events: none; }
+/* ---- motion classes (architecture v2.0.3, 05.7; U19) ----------------------------------------------------------------
+   Allow-list: transform, border-color, outline-color, box-shadow, stroke(-width), background-color/color on proven pairs.
+   Never: text opacity, number animation, motion on absence signs, OriginBadge, barrier, gate, seam. */
+/* MOT03 view entry: the outer view block only, transform only (K5), on route change */
+.zone-c-content > section { animation: mot-view-entry var(--motion-stage) var(--ease-settle); }
+@keyframes mot-view-entry { from { transform: translateY(var(--space-4)); } }
+/* MOT04 focus lock: frame colour transparent → ink.primary, reticles scale 0.985 → 1; ink tiers on proven pairs */
+.focus-frame, .row-frame-focused { animation: mot-focus-lock var(--motion-focus) var(--ease-settle); }
+@keyframes mot-focus-lock { from { border-color: transparent; transform: scale(0.985); } }
+.focus-frame-svg rect, .focus-frame-svg path { animation: mot-focus-lock-svg var(--motion-focus) var(--ease-settle); }
+@keyframes mot-focus-lock-svg { from { stroke: transparent; } }
+[data-focus-id]:not(.contents) { transition: color var(--motion-focus) var(--ease-settle), background-color var(--motion-focus) var(--ease-settle); }
+[data-focus-state="attenuated"]:not(.contents) { color: var(--ink-1); }
+/* an absence or other exempt carrier that would inherit the attenuated ink keeps its canonical ink (zero specificity:
+   a carrier's own colour rule always wins) */
+:where([data-focus-state="attenuated"] [data-attn="exempt"]) { color: var(--ink-1); }
+/* MOT14 focus carry: on view mount with a present target the reticles settle in motion.carry */
+.focus-scope[data-carry] .focus-frame, .focus-scope[data-carry] .row-frame-focused,
+.focus-scope[data-carry] .focus-frame-svg rect, .focus-scope[data-carry] .focus-frame-svg path { animation-duration: var(--motion-carry); }
+/* MOT11 resonance: SEM-038 colour transparent → ink.secondary; connecting relation +0.5 px */
+.resonance-frame { animation: mot-resonance var(--motion-focus) var(--ease-settle); }
+@keyframes mot-resonance { from { box-shadow: inset 0 0 0 var(--cmp-resonance-width) transparent; } }
+.resonance { animation: mot-resonance-svg var(--motion-focus) var(--ease-settle); }
+@keyframes mot-resonance-svg { from { stroke: transparent; } }
+.topology .edge { transition: stroke-width var(--motion-focus) var(--ease-settle); }
+/* MOT05 tick commit (view 03): border of cells the server lists as changed, 2 px ink.primary → canonical, once */
+.state-grid[data-tick-commit] [data-changed] .cell:not([data-attn="exempt"]) { animation: mot-tick-commit var(--motion-tick) var(--ease-settle); }
+@keyframes mot-tick-commit { from { border-left-color: var(--sign-focus); } }
+/* MOT07 quarantine: immediate, no motion of its own */
+.quarantine { animation: none; transition: none; }
+/* MOT08 drawer: Zone E enters by transform */
+.zone-e:not([hidden]) { animation: mot-drawer var(--motion-drawer) var(--ease-settle); }
+@keyframes mot-drawer { from { transform: translateX(var(--space-16)); } }
+/* MOT13 hover: border hairline → strong, never attenuates */
+.panel, .layer, .metric-card { transition: border-color var(--motion-hover) var(--ease-settle); }
+.metric-card[data-focus-id]:hover { border-color: var(--col-border-strong); }
+/* ---- motion classes U20 (05.7) ---- */
+/* MOT10 stage tick: border confirmation on a stage row whose status changed while RUNNING */
+tr[data-stage-commit] > td { animation: mot-stage-tick var(--motion-focus) var(--ease-settle); }
+@keyframes mot-stage-tick { from { border-bottom-color: var(--sign-focus); } }
+/* MOT15 overlay toggle: slots switch instantly; the chip confirms with its border */
+.chip { transition: border-color var(--motion-focus) var(--ease-settle), color var(--motion-focus) var(--ease-settle); }
+/* MOT16 provenance echo: canonical SEM-038 geometry on blocks drawn from the hovered/pinned source */
+[data-echo] { position: relative; }
+[data-echo]::after { content: ""; position: absolute; pointer-events: none; z-index: var(--depth-relational);
+  inset: calc(-1 * (var(--cmp-resonance-offset) + var(--cmp-resonance-width)));
+  box-shadow: inset 0 0 0 var(--cmp-resonance-width) var(--sign-linked); animation: mot-resonance var(--motion-focus) var(--ease-settle); }
+.echo-source .focus-handle { flex-wrap: wrap; }
+/* MOT18 export confirmation: the delivered hash settles in */
+.export-hash { display: inline-block; animation: mot-export var(--motion-carry) var(--ease-settle); }
+@keyframes mot-export { from { transform: translateY(calc(-1 * var(--space-4))); } }
+/* ---- tick rail (U21, 03.8): one track, nodes, a neutral luminous ring on Q.tick (MOT17) ---- */
+:root {
+  --ring-x: 0px;
+  --ring-w: 0px;
+}
+.tick-track { position: relative; display: flex; align-items: center; gap: var(--space-4); }
+.tick-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--border-width-base);
+  background: var(--col-border-strong); pointer-events: none; }
+.tick-track .tick-btn { position: relative; }
+.tick-btn[aria-current="true"] { border-color: transparent; }
+.tick-ring { position: absolute; top: 0; bottom: 0; left: 0; width: var(--ring-w); transform: translateX(var(--ring-x));
+  border: var(--border-width-emphasis) solid var(--sign-focus); pointer-events: none; z-index: 1; visibility: hidden;
+  box-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--sign-focus) 35%, transparent);
+  transition: transform var(--motion-scrub) var(--ease-settle), width var(--motion-scrub) var(--ease-settle); }
+.tick-ring[data-placed] { visibility: visible; }
+/* ---- number-first metrics (U22, D09, 04.9) ---- */
+:root { --metric-value: 0; }
+.metric-card .metric-value { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.metric-card .metric-value .fraction { font-size: var(--cmp-metric-hero-size); line-height: var(--cmp-metric-hero-line); font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--ink-1); }
+.metric-sub { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); }
+.metric-sub .decimal { color: var(--ink-2); white-space: nowrap; }
+.metric-sub .target { font-family: var(--type-mono-id-family); font-size: var(--type-mono-id-size); color: var(--ink-2); white-space: nowrap; }
+.rational-bar { position: relative; display: block; width: min(100%, var(--cmp-bar-track-max)); height: var(--cmp-bar-track-height);
+  background: var(--col-surface-field); margin-top: var(--space-4); }
+.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--metric-value) * 100%); background: var(--ink-2); }
+.bar-cap { position: absolute; right: 0; top: calc(-1 * var(--space-4)); bottom: calc(-1 * var(--space-4)); width: var(--border-width-emphasis);
+  background: var(--ink-1); }
+.bar-target { position: absolute; top: calc(-1 * var(--space-4)); bottom: calc(-1 * var(--space-4)); width: var(--border-width-base); background: var(--ink-2); }
+.bar-target-start { left: 0; } .bar-target-end { right: 0; }
+/* MOT09 metric confirmation: the bar is at its final width in frame 1; the end cap confirms once per verified scope */
+[data-motion="entering"] .bar-cap { animation: mot-metric-confirm var(--motion-tick) var(--ease-settle); }
+@keyframes mot-metric-confirm { from { background-color: var(--sign-focus); transform: scaleY(1.5); } }
+/* ---- composition (U23, 05.17): reserve views end the information space one gutter left of the left ring tangent ---- */
+.zone-c-content { scrollbar-gutter: stable; }
+.zone-c[data-fit="reserve"] .zone-c-content > section[data-composition="reserve"] { max-width: calc(var(--comp-tangent) - var(--space-24) - var(--space-24)); }
+/* view 01 chain rhythm (06.01, G3-40, IC-22): applies whatever the fit — card basis 3.4 × space-32 (108.8 px at scale 1,
+   136 px at 1.25; seven cards + six links = 857.6 px ≤ comp.min.info 880), 16 px links, 8 px side padding */
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .layer { flex: 1 1 calc(var(--space-32) * 3.4); min-width: calc(var(--space-32) * 3.4);
+  padding-left: var(--space-8); padding-right: var(--space-8); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .chain-link { flex-basis: var(--space-16); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .chain-link.cut { flex-basis: var(--space-16); }
+/* vertical rhythm (G3-39): the cascade keeps order and direction with half steps (last 16), chain padding 16, block padding 8,
+   head gap 12 */
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .layer-chain { padding-bottom: var(--space-16); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-1 { margin-top: calc(var(--space-4) / 2); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-2 { margin-top: var(--space-4); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-3 { margin-top: calc(var(--space-4) * 1.5); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-4 { margin-top: var(--space-8); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-5 { margin-top: var(--space-12); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .cascade-6 { margin-top: var(--space-16); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .grid-2 .panel { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .view-head { margin-bottom: var(--space-12); }
+/* short stage (Zone C < 880 px): the lower band becomes a triptych — pipeline · open information · configuration */
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"][data-stage="short"] .grid-2 { grid-template-columns: 1.2fr 1fr 1fr; align-items: stretch; }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"][data-stage="short"] .grid-2 > .stack { display: contents; }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"][data-stage="short"] .grid-2 > .stack > * { margin-top: 0; }
+/* views 04–06 (U24, 06.04–06.06) */
+.grid-5-7 { grid-template-columns: 5fr 7fr; }
+.run-header .row { flex-wrap: wrap; }
+/* views 07–08 (U25, 06.07/06.08) */
+.subject-link { color: inherit; text-decoration: underline; text-decoration-color: var(--col-border-strong); text-underline-offset: var(--space-4); margin-right: var(--space-4); }
+.quadrants { gap: var(--space-24); }
+/* views 09–11 (U26, 06.09–06.11) */
+.scope-badge { color: var(--ink-2); }
+/* view 09: two card columns while the reserve fit holds */
+.zone-c[data-view="STRUCTURAL_METRICS"][data-fit="reserve"] .grid-3 { grid-template-columns: 1fr 1fr; }
+/* view 11: the active tick group carries a neutral band (same Q.tick as the Zone D ring, RES-08) */
+.timeline-ground tr[data-active-tick] > td { background-color: var(--col-surface-focus); }
+.timeline-ground tr[data-active-tick] > td:first-child { box-shadow: inset var(--border-width-emphasis) 0 0 var(--sign-focus); }
+.timeline-ground td.mono-value { white-space: nowrap; }
+/* ---- presentation scale (U27, G3-37): text that inherits its size re-reads the scaled token on the shell ---- */
+.shell { font-size: var(--type-body-size); line-height: var(--type-body-line); }
+/* view 03 label composition (P0-R3, 06.03, carried over from U15): origin badge under the space title, seam under the
+   attribute id, chips break below the term; terms and values never break inside */
+.state-grid .space-header { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-8); row-gap: var(--space-4); align-items: center; }
+.state-grid .space-header > .origin { grid-column: 2; justify-self: start; }
+.state-grid .attr { flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--space-4) / 2); }
+.state-grid .cell { flex-wrap: wrap; row-gap: calc(var(--space-4) / 2); }
+.state-grid .cell .cell-term, .state-grid .cell .mono-value { white-space: nowrap; }
+/* view 01 at true presentation scale (U27, P0-R3 rhythm): the view link in a field card is micro type; bottom padding 8 */
+.layer-open { font-family: var(--font-mono); font-size: var(--type-mono-id-size); line-height: var(--type-mono-id-line); color: var(--ink-2); }
+.zone-c[data-view="SYSTEM_FIELD_OVERVIEW"] .zone-c-content { padding-bottom: var(--space-8); }
+/* DE strings (U28, G3-21): long compounds in the rail break inside the word instead of leaving Zone B; the chain's status
+   pill is compact, and a field card is never narrower than its widest unbreakable content */
+.rail a > span:last-child { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+.layer .exec { letter-spacing: normal; padding: 0 var(--space-4); }
+/* sign outlines (U29, V2T25, IC-23): border.strong measured 1.73–2.03 : 1 against the panel, below the graphic limit.
+   The registered colour is the sign's ink (SEM-014/018 ink.secondary; SEM-027/032 ink.primary on their text); the outline
+   is drawn in ink.secondary (7.52 : 1), one tier below primary text, so frames never compete with the datum they hold */
+.origin-synthetic { border-color: var(--ink-2); }
+.epi, .chip[data-sem="SEM-018"] { border-color: var(--ink-2); }
+.engine-token { border-color: var(--ink-2); }
+.exec { border-color: var(--ink-2); }
+/* ---- organism (Living NSFE v1.2.0, ADR-0009) -------------------------------------------------------------------------
+   LF-14 controls inside the Zone A control panel (LNP-21); LF-03 clock: pause, suspension and test mode freeze every
+   continuous motion in one frame — the existing MOT01/02 environment included. Event and response motion stays. */
+.organism-controls { margin: var(--space-12) 0 0; padding: var(--space-8) 0 0; border: 0; border-top: var(--border-width-base) solid var(--border-block);
+  display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.organism-controls legend { padding: 0; color: var(--ink-2); }
+.organism-controls > .btn { align-self: flex-start; }
+.organism-level { display: flex; align-items: center; gap: var(--space-8); color: var(--ink-1); }
+.shell:not([data-organism-clock="RUNNING"]) .ambient * { animation-play-state: paused; }
+/* LF-12 halo (SK-04, MOT20; ADR-0009): only while signs breathe (VL3). A hairline ring outside the carrier's border box —
+   the content area never changes (AC-12). Achromatic, centric, no travelling waves (R-X1–R-X4). Scale and luminance share
+   the master period; the shell aligns them to Ψ(τ). Event priority folds the ring in (80 ms); MOT26 breathes it in again. */
+:root {
+  --vit-ring: 1px;
+  --vit-ring-svg: 2px;
+  /* runtime values written per carrier by the shell (halo plan); these are the pre-measurement defaults */
+  --vit-sx: 1;
+  --vit-sy: 1;
+  --vit-bt: 0px;
+  --vit-br: 0px;
+  --vit-bb: 0px;
+  --vit-bl: 0px;
+}
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:not(svg *) { position: relative; isolation: isolate; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:not(svg *)::before { content: ""; position: absolute; z-index: -1;
+  inset: calc(-1 * var(--vit-bt)) calc(-1 * var(--vit-br)) calc(-1 * var(--vit-bb)) calc(-1 * var(--vit-bl));
+  pointer-events: none; border-radius: inherit; background: transparent;
+  box-shadow: 0 0 0 var(--vit-ring) var(--ink-2); opacity: var(--vital-halo-alpha); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]::before, .shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo {
+  scale: 1; transition: scale var(--motion-decor-yield) ease-out;
+  animation: vital-scale var(--motion-brand-breath) ease-in-out infinite, vital-lum var(--motion-brand-breath) ease-in-out infinite; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo { fill: none; stroke: var(--ink-2); stroke-width: var(--vit-ring-svg);
+  opacity: var(--vital-halo-alpha); transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.zone-c [data-vit] > .vit-halo { display: none; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit] > .vit-halo { display: inline; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-room="0"]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-room="0"] > .vit-halo { display: none; }
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:is([data-vit-hold], [data-vit-shift])::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:is([data-vit-hold], [data-vit-shift]) > .vit-halo {
+  scale: calc(1 / var(--vit-sx, 1)) calc(1 / var(--vit-sy, 1)); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-hold]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-hold] > .vit-halo { transition-duration: var(--motion-hover); }
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-shift]::before,
+.shell[data-organism-level="VL3"] .zone-c [data-vit][data-vit-shift] > .vit-halo { transition-duration: 0s; }
+.shell:not([data-organism-clock="RUNNING"]) .zone-c [data-vit]::before, .shell:not([data-organism-clock="RUNNING"]) .zone-c [data-vit] > .vit-halo {
+  animation-play-state: paused; }
+.shell[data-organism-clock="FROZEN_TEST"] .zone-c [data-vit]::before, .shell[data-organism-clock="FROZEN_TEST"] .zone-c [data-vit] > .vit-halo,
+.shell[data-organism-clock="STATIC_REDUCED"] .zone-c [data-vit]::before, .shell[data-organism-clock="STATIC_REDUCED"] .zone-c [data-vit] > .vit-halo {
+  animation: none; }
+@keyframes vital-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--vit-sx, 1), var(--vit-sy, 1)); } }
+@keyframes vital-lum { 0%, 100% { opacity: var(--vital-halo-alpha); } 50% { opacity: calc(var(--vital-halo-alpha) + var(--vital-lum-delta)); } }
+/* LF-09 topology shells (ADR-0009): tissue cells as hairlines on the plot ground; while a homotopy moves the nodes, the
+   straight edges (drawn at the target) recede and return when the nodes have settled (MOT27). */
+.topology .topo-cells path { fill: none; stroke: var(--border-block); stroke-width: var(--border-width-base); }
+.topology svg .edge { transition: opacity var(--motion-hover) ease-out; }
+.topology svg[data-shell-moving] .edge { opacity: var(--vital-h-path); }
+/* ---- View 00 · M1 Kelch-Strom (Living NSFE ch. 15, addendum v1.2.1; ADR-0009) ------------------------------------------
+   One heart, one breath, honest silence. Decor (ground, orbits, particles, heart light) carries no data and stays off every
+   text and sign; organs breathe by certainty with the manifest profile (D3); values never move. */
+:root {
+  --bp-1: 1px;
+  --bp-2: 2px;
+  --bp-7_5: 7.5px;
+  --bp-8_5: 8.5px;
+  --bp-9: 9px;
+  --bp-9_5: 9.5px;
+  --bp-10: 10px;
+  --bp-10_5: 10.5px;
+  --bp-11: 11px;
+  --bp-12: 12px;
+  --bp-13: 13px;
+  --bp-14: 14px;
+  --bp-26: 26px;
+  --og-hx: 600px;
+  --og-hy: 439px;
+}
+.shell.bench { display: block; min-height: 100vh; background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--col-brand-core) 4%, var(--col-surface-field)) 0, var(--col-surface-field) 55%, var(--col-surface-void) 100%); }
+.bench-zone { padding: 0; }
+.living-bench { --bench-gap: var(--space-16); --vital-halo-alpha: var(--manifest-ring-alpha); --vital-lum-delta: var(--manifest-lum-delta); color: var(--ink-1); }
+.bench-top { display: flex; align-items: center; gap: var(--space-12); height: var(--space-32); padding: var(--space-12) var(--space-24);
+  border-bottom: var(--border-width-base) solid var(--border-block); background: color-mix(in srgb, var(--col-surface-void) 70%, transparent); }
+.bench-top .spacer { flex: 1; }
+.bench-mark { width: var(--space-32); height: var(--space-32); }
+.bench-word { font-size: calc(var(--type-mono-id-size) * 1.7); font-weight: 600; letter-spacing: 0.12em; }
+.bench-exp { font-weight: 600; }
+.bench-chip { border: var(--border-width-base) solid var(--col-border-strong); border-radius: var(--space-12); padding: var(--space-4) var(--space-12);
+  font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; }
+.bench-chip.on { color: var(--col-brand-core); border-color: var(--col-brand-core); background: color-mix(in srgb, var(--col-brand-core) 14%, transparent); }
+.bench-chip[aria-disabled="true"] { opacity: 0.55; }
+.bench-body { display: grid; grid-template-columns: var(--zone-e-width) 1fr var(--zone-e-width); gap: var(--bench-gap); padding: var(--bench-gap); align-items: start; }
+.bench-canvas { width: 100%; height: auto; max-height: calc(100vh - var(--space-32) * 3); display: block; }
+.bench-panel { position: relative; background: color-mix(in srgb, var(--surface-block) 86%, transparent); border: var(--border-width-base) solid var(--border-block); padding: var(--space-16) var(--space-16) var(--space-24); }
+.bench-panel::before, .bench-panel::after { content: ""; position: absolute; width: var(--space-12); height: var(--space-12); border: var(--border-width-emphasis) solid var(--col-brand-core); opacity: 0.7; }
+.bench-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.bench-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.bench-h { margin: 0 0 var(--space-12); font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.16em; color: var(--col-brand-core); font-weight: 600; text-transform: uppercase; }
+.bench-h3 { margin: var(--space-24) 0 var(--space-8); font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.12em; color: var(--ink-2); text-transform: uppercase; font-weight: 600; }
+.bench-p { margin: 0 0 var(--space-8); color: var(--ink-1); }
+.bench-note { margin: var(--space-8) 0 0; color: var(--ink-3); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-12); margin: 0; }
+.bench-dl dt { color: var(--ink-3); font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-dl dd { margin: 0; }
+.bench-cascade { list-style: none; margin: 0; padding: 0; }
+.bench-cascade li { display: grid; grid-template-columns: var(--space-24) 1fr auto; align-items: center; padding: var(--space-4) 0; font-family: var(--font-mono); font-size: var(--type-mono-id-size); }
+.bench-cascade i { width: var(--space-12); height: var(--space-12); border-radius: 50%; border: var(--border-width-emphasis) solid var(--col-eval-coherent); }
+.bench-cascade li[data-status="COMPLETED"] i { background: var(--col-eval-coherent); box-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--col-eval-coherent) 60%, transparent); }
+.bench-cascade em { font-style: normal; color: var(--ink-3); }
+.bench-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.bench-pair .btn { text-align: center; text-decoration: none; }
+.bench-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.bench-legend li { display: grid; grid-template-columns: var(--space-32) var(--space-32) 1fr; align-items: center; color: var(--ink-2); }
+.bench-legend i { width: var(--space-16); height: var(--space-16); border: var(--border-width-base) solid var(--col-space-actual); background: var(--tint-a); }
+.bench-legend [data-class="V3"] i { box-shadow: 0 0 0 calc(var(--space-4) + var(--bp-1)) color-mix(in srgb, var(--ink-1) 42%, transparent); }
+.bench-legend [data-class="V2"] i { box-shadow: 0 0 0 var(--space-4) color-mix(in srgb, var(--ink-1) 30%, transparent); }
+.bench-legend [data-class="V1"] i { border-style: dashed; box-shadow: 0 0 0 var(--bp-2) color-mix(in srgb, var(--ink-1) 18%, transparent); }
+.bench-legend [data-class="V0"] i { background: var(--col-surface-void); border: var(--border-width-base) dashed var(--ink-3); }
+.bench-legend [data-class="VX"] i { background: none; border: var(--border-width-emphasis) solid var(--col-eval-violation); }
+.bench-tri { display: grid; gap: var(--space-4); padding: var(--space-12); margin-bottom: var(--space-8); border: var(--border-width-base) solid var(--border-block); background: var(--col-surface-field); }
+.bench-tri b { font-family: var(--font-mono); font-size: var(--type-mono-id-size); letter-spacing: 0.1em; text-transform: uppercase; }
+.bench-tri.lobe-a b { color: var(--col-space-actual); } .bench-tri.lobe-o b { color: var(--col-space-observed); } .bench-tri.lobe-r b { color: var(--col-space-reconstructed); }
+.bench-tri strong { font-size: calc(var(--type-mono-id-size) * 1.4); }
+.bench-tri small { color: var(--ink-3); }
+.bench-portals { display: grid; gap: var(--space-8); }
+.bench-portals a { border: var(--border-width-base) solid var(--col-border-strong); padding: var(--space-8) var(--space-12); color: var(--ink-1); text-decoration: none; }
+.bench-lens { margin-top: var(--space-16); } .bench-lens label { display: grid; gap: var(--space-4); margin: var(--space-8) 0; color: var(--ink-2); }
+.omega { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); letter-spacing: 0; text-transform: none; }
+/* stage (SVG) */
+.bench-canvas text { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); fill: var(--ink-2); font-size: var(--bp-10); }
+.bench-canvas .g-brand { stop-color: var(--col-brand-core); } .bench-canvas .g-viol { stop-color: var(--col-eval-violation); }
+.bench-ground { opacity: 0.05; }
+.bench-orbit { fill: none; stroke: var(--col-brand-core); stroke-width: 1; }
+.bench-orbit.o0 { stroke-opacity: 0.3; } .bench-orbit.o1 { stroke-opacity: 0.13; stroke-dasharray: 2 7; } .bench-orbit.o2 { stroke-opacity: 0.1; }
+.bench-orbit.o3 { stroke-opacity: 0.08; stroke-dasharray: 1 9; } .bench-orbit.o4 { stroke-opacity: 0.05; }
+.bench-particle { fill: var(--col-brand-core); filter: url(#bh-glow); animation: bench-twinkle var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes bench-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+.bench-heart-core { fill: var(--surface-block); stroke: var(--col-brand-core); stroke-width: 1.6; filter: url(#bh-glow); }
+.bench-heart-ring { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.35; stroke-dasharray: 3 5; }
+.bench-heart-glow { transform-box: fill-box; transform-origin: center; animation: decor-heart var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes decor-heart { 0%, 100% { opacity: 0.72; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+.bench-caption { font-family: var(--font-mono); font-size: var(--bp-9_5); letter-spacing: 0.12em; fill: var(--col-brand-core); }
+.bench-arc-line { fill: none; stroke: var(--col-eval-coherent); stroke-opacity: 0.55; stroke-width: 2; }
+.bench-stage { fill: var(--col-surface-void); stroke: var(--col-eval-coherent); stroke-width: 2; }
+[data-status="COMPLETED"] > .bench-stage { fill: var(--col-eval-coherent); filter: url(#bh-glow); }
+.bench-stage-label { font-family: var(--font-mono); font-size: var(--bp-8_5); letter-spacing: 0.1em; fill: var(--ink-2); font-weight: 600; }
+.bench-kicker { font-family: var(--font-mono); font-size: var(--bp-8_5); letter-spacing: 0.14em; fill: var(--col-brand-core); font-weight: 600; }
+.bench-spiral-line { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.35; stroke-width: 1.2; }
+.bench-tick { cursor: pointer; } .bench-tick circle { fill: var(--surface-block); stroke: var(--ink-2); stroke-width: 1.2; }
+.bench-tick.now circle { fill: var(--ink-1); } .bench-tick text { font-family: var(--font-mono); font-size: var(--bp-9); fill: var(--ink-3); } .bench-tick.now text { fill: var(--ink-1); }
+.bench-chain { fill: none; stroke: var(--col-border-strong); stroke-width: 1.5; }
+.bench-field circle:not(.body):not(.spec) { fill: var(--surface-block); stroke: var(--col-border-strong); stroke-width: 1.4; }
+.bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.25; }
+.bench-field.gate circle:not(.inner) { stroke: var(--col-eval-violation); stroke-width: 1.8; }
+.bench-field-id { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--ink-1); }
+.bench-field-name { font-size: var(--bp-9_5); }
+.bench-wall { stroke: var(--col-eval-violation); stroke-width: 1.8; }
+.bench-wall-label { font-family: var(--font-mono); font-size: var(--bp-9_5); letter-spacing: 0.14em; fill: var(--col-eval-violation); font-weight: 600; }
+.bench-lobe-title { font-family: var(--font-mono); font-size: var(--bp-12); letter-spacing: 0.16em; font-weight: 600; }
+.bench-lobe-title.lobe-a { fill: var(--col-space-actual); } .bench-lobe-title.lobe-o { fill: var(--col-space-observed); } .bench-lobe-title.lobe-r { fill: var(--col-space-reconstructed); }
+.bench-lobe-title .omega { font-family: "IBM Plex Sans", sans-serif; font-size: var(--bp-13); }
+.bench-lobe-sub { font-size: var(--bp-10); fill: var(--ink-2); }
+/* skin (D6): space tint fill, soft glow in the space colour as part of the membrane carrier */
+.bench-membrane { fill: var(--tint-a); fill-opacity: 0.42; stroke: var(--ink-2); stroke-width: 1.4; stroke-opacity: 0.85; transform-box: fill-box; transform-origin: center; }
+.bench-skin-glow { fill: none; stroke-width: 10; stroke-opacity: 0.22; filter: url(#bh-soft); transform-box: fill-box; transform-origin: center; }
+.lobe-a .bench-skin-glow { stroke: var(--col-space-actual); } .lobe-o .bench-skin-glow { stroke: var(--col-space-observed); } .lobe-r .bench-skin-glow { stroke: var(--col-space-reconstructed); }
+.lobe-o .bench-membrane { fill: var(--tint-o); } .lobe-r .bench-membrane { fill: var(--tint-r); }
+.bench-frame { fill: none; stroke: var(--ink-3); stroke-dasharray: 4 4; }
+.shell[data-organism-level="VL2"] .bench-membrane, .shell[data-organism-level="VL3"] .bench-membrane,
+.shell[data-organism-level="VL2"] .bench-skin-glow, .shell[data-organism-level="VL3"] .bench-skin-glow {
+  animation: vital-membrane var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-membrane { 0%, 100% { transform: scale(1); } 50% { transform: scale(calc(1 + var(--manifest-amp) * 0.25)); } }
+/* cells: register silhouettes and colours; silence is void, hatched, open; hypotheses with an open contour */
+.bench-cell { cursor: pointer; outline: none; }
+.bench-cell-face { stroke-width: 1.6; }
+.bench-cell.lobe-a .bench-cell-face { fill: var(--tint-a); stroke: var(--col-space-actual); }
+.bench-cell.lobe-o .bench-cell-face { fill: var(--tint-o); stroke: var(--col-space-observed); }
+.bench-cell.lobe-r .bench-cell-face { fill: var(--tint-r); stroke: var(--col-space-reconstructed); }
+.bench-cell.silent .bench-cell-face { fill: var(--col-surface-void); stroke: var(--ink-3); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.bench-cell-hatch { fill: url(#bh-hatch); } .hatch-line { stroke: var(--ink-3); stroke-width: 1; opacity: 0.55; }
+.bench-cell.open:not(.silent) .bench-cell-face { stroke-dasharray: 5 3; stroke-width: 1.2; }
+.bench-glyph { font-family: var(--font-mono); font-size: var(--bp-13); font-weight: 600; }
+.bench-cell.lobe-a .bench-glyph { fill: var(--col-space-actual); } .bench-cell.lobe-o .bench-glyph { fill: var(--col-space-observed); }
+.bench-cell.lobe-r .bench-glyph { fill: var(--col-space-reconstructed); } .bench-cell.silent .bench-glyph { fill: var(--ink-3); }
+.bench-cell-id { font-family: var(--font-mono); font-size: var(--bp-8_5); fill: var(--ink-3); }
+.bench-cell:focus-visible .bench-cell-face { stroke: var(--sign-focus); }
+.bench-reticle { fill: none; stroke: var(--sign-focus); stroke-width: 2.2; stroke-dasharray: 10 18; }
+.bench-resonant { fill: none; stroke: var(--sign-linked); stroke-width: 1.3; stroke-dasharray: 6 4; }
+/* halos of living cells, manifest profile (D3): one ring per certainty, achromatic */
+.living-bench .bench-cell > .vit-halo { stroke-width: var(--manifest-ring-px); filter: url(#bh-glow); }
+.living-bench [data-vit="V3"] { --vit-sx: calc(1 + var(--manifest-amp)); --vit-sy: calc(1 + var(--manifest-amp)); }
+.living-bench [data-vit="V2"] { --vit-sx: calc(1 + var(--manifest-amp) * 0.7); --vit-sy: calc(1 + var(--manifest-amp) * 0.7); }
+.living-bench [data-vit="V1"] { --vit-sx: calc(1 + var(--manifest-amp) * 0.35); --vit-sy: calc(1 + var(--manifest-amp) * 0.35); }
+.living-bench [data-vit="V1"] > .vit-halo { stroke-dasharray: 3 3; }
+.bench-tension .ring { fill: none; stroke: var(--col-eval-violation); stroke-width: 1.6; stroke-dasharray: 2 4; filter: url(#bh-glow); }
+.bench-tension-label { font-family: var(--font-mono); font-size: var(--bp-9_5); font-weight: 600; fill: var(--col-eval-violation); letter-spacing: 0.06em; }
+.bench-slot rect { fill: var(--col-surface-void); fill-opacity: 0.9; stroke: var(--ink-1); stroke-opacity: 0.35; }
+.bench-slot .v { font-family: var(--font-mono); font-size: var(--bp-10_5); font-weight: 600; fill: var(--ink-1); } .bench-slot .n { font-family: var(--font-mono); font-size: var(--bp-7_5); fill: var(--ink-3); }
+.bench-band-box { fill: var(--surface-block); stroke: var(--border-block); }
+.bench-band .n { font-family: var(--font-mono); font-size: var(--bp-9); font-weight: 600; fill: var(--ink-3); } .bench-band .name { font-size: var(--bp-9); fill: var(--ink-2); }
+.bench-band .frac { font-family: var(--font-mono); font-size: var(--bp-14); font-weight: 600; fill: var(--ink-1); } .bench-band .dec { font-family: var(--font-mono); font-size: var(--bp-9_5); fill: var(--ink-2); }
+.bench-band .track { fill: var(--border-block); } .bench-band .fill { fill: var(--ink-2); }
+.bench-bracket { fill: none; stroke: var(--ink-3); } .bench-note-svg { font-family: var(--font-mono); font-size: var(--bp-8_5); fill: var(--ink-3); }
+.bench-periphery .seal-slot { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 4 3; } .bench-periphery .seal-slot.boundary { stroke: var(--col-border-strong); stroke-dasharray: none; }
+.bench-periphery .t1 { font-size: var(--bp-10_5); fill: var(--ink-1); } .bench-periphery .t2 { font-size: var(--bp-9_5); fill: var(--ink-2); }
+/* clock: pause and suspension freeze, test mode and reduced motion show the still form (LF-03) */
+.shell:not([data-organism-clock="RUNNING"]) .living-bench .anim, .shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-membrane { animation-play-state: paused; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench :is(.anim, .bench-membrane, .bench-skin-glow) { animation: none; }
+/* M1 · light, bodies and stream (addendum v1.2.1): the heart is the only light source; bodies are lit toward it; the
+   Kelch-Strom runs on quiet lanes along the declared relations; DEC-09 only at the outer edge (2–3 %). */
+.living-bench .bench-ground { opacity: 0.03; }
+.bench-canvas .g-space-a { stop-color: var(--col-space-actual); } .bench-canvas .g-space-o { stop-color: var(--col-space-observed); }
+.bench-canvas .g-space-r { stop-color: var(--col-space-reconstructed); }
+.bench-canvas .g-tint-a { stop-color: var(--tint-a); } .bench-canvas .g-tint-o { stop-color: var(--tint-o); } .bench-canvas .g-tint-r { stop-color: var(--tint-r); }
+.bench-canvas .g-void { stop-color: var(--col-surface-void); } .bench-canvas .g-surface { stop-color: var(--surface-block); }
+.bench-vignette { pointer-events: none; }
+.bench-field circle.body { stroke: var(--col-brand-core); stroke-opacity: 0.38; stroke-width: 1.2; filter: url(#bh-glow); }
+.bench-field circle.inner { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.22; stroke-dasharray: 2 4; }
+.bench-field.gate circle.body { stroke: var(--col-eval-violation); stroke-opacity: 0.9; stroke-width: 1.8; }
+.bench-field .bench-field-id { font-size: var(--bp-13); }
+.bench-conduit path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bench-conduit .core { stroke-width: 1.6; stroke-opacity: 0.6; }
+.bench-conduit .glow { stroke-width: 7; stroke-opacity: 0.12; filter: url(#bh-soft); }
+.bench-conduit.space-a path { stroke: var(--col-space-actual); } .bench-conduit.space-o path { stroke: var(--col-space-observed); }
+.bench-conduit.space-r path { stroke: var(--col-space-reconstructed); }
+.lobe-a .bench-membrane { fill: url(#bh-lit-A); } .lobe-o .bench-membrane { fill: url(#bh-lit-O); } .lobe-r .bench-membrane { fill: url(#bh-lit-R); }
+.living-bench .bench-membrane { fill-opacity: 1; stroke-width: 1.5; stroke-opacity: 0.9; }
+.lobe-a .bench-membrane { stroke: var(--col-space-actual); } .lobe-o .bench-membrane { stroke: var(--col-space-observed); } .lobe-r .bench-membrane { stroke: var(--col-space-reconstructed); }
+.living-bench .bench-skin-glow { stroke-width: 16; stroke-opacity: 0.2; }
+@keyframes vital-membrane { 0%, 100% { transform: scale(1); opacity: 0.82; } 50% { transform: scale(calc(1 + var(--manifest-amp) * 0.25)); opacity: 1; } }
+.living-bench .bench-lobe-title { font-size: var(--bp-12); }
+.living-bench .bench-tension .ring { stroke-width: 2; }
+.living-bench .bench-lobe .bench-membrane { fill: none; }
+.living-bench .lobe-a .bench-organ-body { fill: url(#bh-lit-A); } .living-bench .lobe-o .bench-organ-body { fill: url(#bh-lit-O); } .living-bench .lobe-r .bench-organ-body { fill: url(#bh-lit-R); }
+.living-bench .bench-lobe .bench-organ-body { stroke: none; opacity: 0.92; }
+.bench-field-arc { fill: none; stroke: none; }
+.living-bench .bench-field-name { font-size: var(--bp-9_5); letter-spacing: 0.04em; fill: var(--ink-2); paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 3; }
+/* CP6 · presence, legible arcs, tension, coherence (addendum v1.2.1; IC-28 light wave). */
+.bench-canvas .g-ink { stop-color: var(--ink-1); }
+.bench-field circle.body { stroke-opacity: 0.6; stroke-width: 1.5; }
+.bench-field circle.spec { stroke: none; pointer-events: none; }
+.bench-field .bench-field-id { font-size: var(--bp-14); }
+.living-bench .bench-field-name { font-size: var(--bp-10_5); font-weight: 600; letter-spacing: 0.05em; fill: var(--ink-1); stroke-width: 4; }
+.bench-field-names [data-field-name="field:f04"] .bench-field-name { fill: var(--ink-1); }
+.living-bench .bench-tension circle:first-child { opacity: 1; }
+.living-bench .bench-tension .ring { stroke-width: 2.2; stroke-dasharray: none; stroke-opacity: 0.9; }
+.living-bench .bench-tension-label { font-size: var(--bp-10_5); }
+.bench-orbit.o2 { stroke: var(--col-brand-core); stroke-opacity: 0.22; stroke-width: 1.2; stroke-dasharray: 1 5; }
+/* the light wave: opacity only, on the declared lanes, master period; intensity follows the D3 lens (ring alpha) */
+.bench-conduit .wave { stroke-width: 3; stroke-opacity: 1; opacity: 0; filter: url(#bh-soft); }
+.shell[data-organism-level="VL2"] .bench-conduit .wave, .shell[data-organism-level="VL3"] .bench-conduit .wave {
+  animation: vital-stream var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-stream { 0%, 100% { opacity: 0; } 50% { opacity: calc(var(--manifest-ring-alpha) * 1.6); } }
+.shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-conduit .wave { animation-play-state: paused; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench .bench-conduit .wave { animation: none; }
+/* CP7 · auras, coupled breath, concentric order, barrier as light and shadow, demo (addendum v1.2.1 D3; IC-28 corrected).
+   Every carrier stays within D3 (A ≤ A_max, luminance ±lum_delta, 14 s); intensity comes from the superposition of
+   phase-lagged shells and from coherence, not from amplitude (3.2). */
+.living-bench .bench-skin-glow { --aura-k: 0.25; }
+.living-bench .bench-skin-glow.aura { filter: none; }
+.living-bench .bench-skin-glow.aura.s0 { --aura-k: 0.5; stroke-width: 22; stroke-opacity: 0.24; transform-origin: 50% 50%; }
+.living-bench .bench-skin-glow.aura.s1 { --aura-k: 0.75; stroke-width: 46; stroke-opacity: 0.13; transform-origin: 47% 53%; }
+.living-bench .bench-skin-glow.aura.s2 { --aura-k: 1; stroke-width: 82; stroke-opacity: 0.075; transform-origin: 53% 47%; }
+.shell[data-organism-level="VL2"] .living-bench .bench-lobe .bench-skin-glow, .shell[data-organism-level="VL3"] .living-bench .bench-lobe .bench-skin-glow {
+  animation: vital-aura var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-aura { 0%, 100% { transform: scale(1); opacity: calc(1 - var(--manifest-lum-delta) * 2); }
+  50% { transform: scale(calc(1 + var(--manifest-amp) * var(--aura-k))); opacity: 1; } }
+.bench-field > .vit-halo { fill: none; stroke: var(--ink-1); stroke-opacity: var(--manifest-ring-alpha); stroke-width: var(--manifest-ring-px); filter: url(#bh-glow);
+  transform-box: fill-box; transform-origin: center; }
+.shell[data-organism-level="VL2"] .living-bench .bench-field > .vit-halo, .shell[data-organism-level="VL3"] .living-bench .bench-field > .vit-halo {
+  animation: vital-field var(--motion-brand-breath) ease-in-out infinite; }
+@keyframes vital-field { 0%, 100% { transform: scale(1); opacity: calc(1 - var(--manifest-lum-delta) * 2); } 50% { transform: scale(calc(1 + var(--manifest-amp))); opacity: 1; } }
+.shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-lobe .bench-skin-glow, .shell:not([data-organism-clock="RUNNING"]) .living-bench .bench-field > .vit-halo { animation-play-state: paused; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench .bench-lobe .bench-skin-glow,
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench .bench-field > .vit-halo { animation: none; }
+.bench-heart-corona { fill: none; stroke: var(--col-brand-core); transform-box: fill-box; transform-origin: center; filter: url(#bh-glow);
+  animation: decor-heart var(--motion-brand-breath) ease-in-out infinite; }
+.bench-heart-corona.c0 { stroke-width: 1.4; stroke-opacity: 0.45; } .bench-heart-corona.c1 { stroke-width: 1; stroke-opacity: 0.22; }
+.bench-organ-ring { fill: none; stroke: var(--ink-3); stroke-opacity: 0.4; stroke-dasharray: 1 5; }
+.living-bench .bench-wall { stroke: var(--col-eval-violation); stroke-width: 1; }
+.bench-lit-edge { stroke: var(--col-brand-core); stroke-width: 3; stroke-opacity: 0.5; filter: url(#bh-soft); }
+.bench-wall-glyph { font-size: var(--bp-14); font-weight: 600; fill: var(--col-eval-violation); paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 4; }
+.bench-canvas .bench-wall-glyph { font-size: var(--bp-14); fill: var(--col-eval-violation); }
+.bench-shadow { fill: var(--col-surface-void); fill-opacity: 0.45; }
+.bench-window-beam { fill: var(--col-brand-core); fill-opacity: 0.08; filter: url(#bh-soft); }
+.living-bench .bench-field.gate circle.body { stroke: var(--ink-1); stroke-opacity: 0.9; stroke-width: 2; }
+.bench-lens-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-8); align-items: center; }
+.living-bench[data-demo-step] .bench-canvas { max-height: calc(100vh - var(--space-32) * 6); }
+.bench-narration { margin-top: var(--space-8); padding: var(--space-12) var(--space-16); background: var(--surface-block);
+  border-left: var(--border-width-emphasis) solid var(--col-brand-core); }
+.bench-narration .k { font-family: var(--font-mono); font-size: var(--bp-12); letter-spacing: 0.14em; color: var(--ink-2); }
+.bench-narration p { margin: var(--space-4) 0 0; font-size: var(--bp-26); line-height: 1.3; color: var(--ink-1); }
+.living-bench[data-demo-zone] .bench-canvas [data-demo-zone] { opacity: 0.3; }
+.living-bench[data-demo-zone~="organ-a"] .bench-canvas [data-demo-zone="organ-a"] { opacity: 1; }
+.living-bench[data-demo-zone~="organ-o"] .bench-canvas [data-demo-zone="organ-o"] { opacity: 1; }
+.living-bench[data-demo-zone~="organ-r"] .bench-canvas [data-demo-zone="organ-r"] { opacity: 1; }
+.living-bench[data-demo-zone~="barrier"] .bench-canvas [data-demo-zone="barrier"] { opacity: 1; }
+.living-bench[data-demo-zone~="bridge"] .bench-canvas [data-demo-zone="bridge"] { opacity: 1; }
+.living-bench[data-demo-zone~="periphery"] .bench-canvas [data-demo-zone="periphery"] { opacity: 1; }
+.living-bench[data-demo-zone~="field"] .bench-canvas [data-demo-zone="field"] { opacity: 1; }
+.bench-stagecol { min-width: 0; }
+/* ===== Addendum v1.3 · organismic motion grammar G1–G13 (View 00). Every period is a harmonic of 14 s; every form has
+   one meaning; text, numbers and values never move. Intensity: --og-* (lens, 0–2.5). ===== */
+.living-bench { --og-heart: 1; --og-aura: 1; --og-impulse: 1; --og-rotation: 1; --og-cells: 1; --og-depth: 1;
+  --og-void: color-mix(in srgb, var(--col-space-reconstructed) 38%, var(--col-surface-void)); }
+/* G1 heart: double beat (lub-dub), 7 s; scale ≤ 8 % × heart, luminance +45 % */
+.living-bench .og-beat { transform-box: fill-box; transform-origin: center; animation: vital-heartbeat 7s ease-out infinite; }
+@keyframes vital-heartbeat { 0% { transform: scale(1); opacity: 0.69; } 5% { transform: scale(calc(1 + 0.08 * var(--og-heart))); opacity: 1; }
+  11% { transform: scale(calc(1 + 0.02 * var(--og-heart))); opacity: 0.8; } 17% { transform: scale(calc(1 + 0.06 * var(--og-heart))); opacity: 0.97; }
+  34%, 100% { transform: scale(1); opacity: 0.69; } }
+.living-bench .bench-heart-corona.c0 { stroke-width: 2; stroke-opacity: 0.6; } .living-bench .bench-heart-corona.c1 { stroke-width: 1.4; stroke-opacity: 0.35; }
+/* G2 pulse wave: from the heart outward over the lit field, 7 s; ends at the barrier (mask) */
+.og-pulse { fill: none; stroke: var(--col-brand-core); stroke-width: 3; transform-box: fill-box; transform-origin: center;
+  animation: vital-pulse 7s linear infinite; }
+@keyframes vital-pulse { 0% { transform: scale(0.204); opacity: 0; } 3% { opacity: calc(0.7 * var(--og-heart)); } 60% { transform: scale(1); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
+/* G3/G4 engine orbits: forward clockwise, inverse counter-clockwise; rhythm from the stage status */
+/* moving bodies rotate one by one about the heart (small repaint areas instead of whole rings) */
+.og-orbiting { transform-box: view-box; transform-origin: var(--og-hx) var(--og-hy); }
+.og-orbit { fill: none; stroke: var(--col-brand-core); stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 2 7; }
+.og-eng.inv .og-orbit { stroke: var(--col-space-reconstructed); } .og-sat { fill: var(--col-brand-core); }
+.og-eng.inv .og-sat { fill: var(--col-space-reconstructed); }
+.og-eng.r-calm .og-rot { animation: vital-rot calc(56s / var(--og-rotation)) linear infinite; }
+.og-eng.r-busy .og-rot { animation: vital-rot calc(14s / var(--og-rotation)) linear infinite; }
+.og-eng.r-stutter .og-rot { animation: vital-rot calc(56s / var(--og-rotation)) steps(24) infinite; }
+.og-eng.r-still { opacity: 0.25; }
+.og-eng.inv .og-rot { animation-direction: reverse; }
+@keyframes vital-rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* depth: three decor orbits with parallax (back 112 s, mid 56 s counter, front 28 s) */
+.og-depth { opacity: calc(0.55 * var(--og-depth)); }
+.og-depth-ring { fill: none; stroke: var(--ink-3); stroke-opacity: 0.22; stroke-dasharray: 1 9; } .og-depth-dot { fill: var(--ink-2); filter: url(#bh-glow); }
+.og-depth.back .og-depth-dot { animation: vital-rot 112s linear infinite; } .og-depth.mid .og-depth-dot { animation: vital-rot 56s linear infinite reverse; }
+.og-depth.front .og-depth-dot { animation: vital-rot 28s linear infinite; } .og-depth.front .og-depth-dot { fill: var(--col-brand-core); }
+/* G5 impulses on declared lanes, 3.5 s, direction = flow; count from the state */
+.og-impulse { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-opacity: min(1, calc(0.95 * var(--og-impulse))); filter: url(#bh-glow);
+  animation: vital-impulse 3.5s linear infinite; }
+.bench-conduit.space-a .og-impulse { stroke: var(--col-space-actual); } .bench-conduit.space-o .og-impulse { stroke: var(--col-space-observed); }
+.bench-conduit.space-r .og-impulse { stroke: var(--col-space-reconstructed); }
+@keyframes vital-impulse { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.bench-conduit.eval .core { stroke-width: 1.2; stroke-opacity: 0.4; stroke-dasharray: 3 5; }
+/* G6/G7 barrier: absorption where the pulse arrives; standing wave */
+.og-absorb { fill: var(--col-eval-violation); filter: url(#bh-glow); transform-box: fill-box; transform-origin: center; animation: vital-absorb 7s ease-out infinite; }
+@keyframes vital-absorb { 0% { opacity: 0.95; transform: scale(1.8); } 14% { opacity: 0; transform: scale(0.6); } 100% { opacity: 0; transform: scale(0.6); } }
+.og-shimmer { stroke: var(--col-eval-violation); stroke-width: 7; filter: url(#bh-soft); animation: vital-shimmer 7s ease-in-out infinite; }
+@keyframes vital-shimmer { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.5; } }
+/* G8 undulating auras: rotating ellipses (Ω_A 28 s · Ω_O 14 s · Ω_R 7 s), breathing shells (Ω_A 14 · Ω_O 7 · Ω_R 3.5 s) */
+.og-wobble, .og-ellipse { transform-box: fill-box; transform-origin: center; }
+.og-ellipse.e0 { transform: scale(calc(1 + 0.04 * var(--og-aura)), calc(1 - 0.03 * var(--og-aura))); }
+.og-ellipse.e1 { transform: scale(calc(1 - 0.03 * var(--og-aura)), calc(1 + 0.05 * var(--og-aura))); }
+.og-ellipse.e2 { transform: scale(calc(1 + 0.06 * var(--og-aura)), calc(1 - 0.04 * var(--og-aura))); }
+.lobe-a .og-wobble { animation: vital-rot 28s linear infinite; } .lobe-o .og-wobble { animation: vital-rot 14s linear infinite; }
+.lobe-r .og-wobble { animation: vital-rot 7s linear infinite; } .bench-lobe .og-wobble.w1 { animation-direction: reverse; }
+.living-bench .bench-skin-glow.aura.s0 { stroke-width: 26; stroke-opacity: 0.3; } .living-bench .bench-skin-glow.aura.s1 { stroke-width: 54; stroke-opacity: 0.16; }
+.living-bench .bench-skin-glow.aura.s2 { stroke-width: 96; stroke-opacity: 0.09; }
+@keyframes vital-aura { 0%, 100% { transform: scale(1); opacity: calc(1 - 0.35 * min(1, var(--og-aura))); }
+  50% { transform: scale(calc(1 + 0.12 * var(--aura-k) * var(--og-aura))); opacity: 1; } }
+.shell[data-organism-level] .living-bench .lobe-o .bench-skin-glow { animation-duration: 7s; }
+.shell[data-organism-level] .living-bench .lobe-r .bench-skin-glow { animation-duration: 3.5s; }
+.og-run { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 2.5 97.5; filter: url(#bh-glow); stroke-opacity: min(1, calc(0.8 * var(--og-impulse)));
+  animation: vital-impulse 14s linear infinite; }
+.lobe-a .og-run { stroke: var(--col-space-actual); } .lobe-o .og-run { stroke: var(--col-space-observed); animation-duration: 7s; }
+.lobe-r .og-run { stroke: var(--col-space-reconstructed); animation-duration: 3.5s; }
+/* G9 cell breath by determinacy (master period), V1 searching (anisotropic); G10 breath of absence */
+.living-bench [data-vit="V3"] { --vit-sx: calc(1 + 0.06 * var(--og-cells)); --vit-sy: calc(1 + 0.06 * var(--og-cells)); }
+.living-bench [data-vit="V2"] { --vit-sx: calc(1 + 0.04 * var(--og-cells)); --vit-sy: calc(1 + 0.04 * var(--og-cells)); }
+.living-bench [data-vit="V1"] { --vit-sx: calc(1 + 0.035 * var(--og-cells)); --vit-sy: calc(1 - 0.01 * var(--og-cells)); }
+.og-void { fill: none; stroke: var(--og-void); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: vital-void 28s ease-in-out infinite; }
+@keyframes vital-void { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(0.84); opacity: 0.25; } }
+/* G11 interference: two antiphase rings, 3.5 s */
+.og-interfere { fill: none; stroke: var(--col-eval-violation); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: vital-interfere 3.5s ease-out infinite; }
+@keyframes vital-interfere { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+/* G12 field glyphs: function form; rhythm = stage status */
+.og-glyph { transform-box: fill-box; transform-origin: center; fill: none; stroke: var(--col-brand-core); stroke-width: 1.7; stroke-opacity: 0.8; filter: url(#bh-glow); }
+.og-bound { stroke: none; fill: none; } .og-gdot { fill: var(--col-brand-core); stroke: none; opacity: 0.85; }
+.og-glyph.r-calm { animation: vital-rot 56s linear infinite; } .og-glyph.r-busy { animation: vital-rot 7s linear infinite; }
+.og-glyph.r-stutter { animation: vital-rot 14s steps(12) infinite; } .og-glyph.r-still { opacity: 0.3; }
+.og-glyph.g1.r-calm { animation: vital-rot 14s steps(4) infinite; } .og-glyph.g2.r-calm { animation-direction: reverse; }
+.og-glyph.g3:not(.r-still) { animation: vital-iris 7s ease-in-out infinite; } .og-glyph.g3 { stroke: var(--ink-1); }
+@keyframes vital-iris { 0%, 100% { transform: scale(0.72); } 8% { transform: scale(1); } 40% { transform: scale(0.8); } }
+.og-glyph.g4.r-calm { animation: vital-rot 28s linear infinite; }
+.og-glyph.g5:not(.r-still) { animation: vital-balance 14s ease-in-out infinite; }
+@keyframes vital-balance { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.og-glyph.g6:not(.r-still) { animation: vital-grid 7s ease-in-out infinite; }
+@keyframes vital-grid { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+/* G13 resonance: the addressed element charges, the rest dims, impulse to the heart and back to the partners (1.75 s) */
+.og-res-line { fill: none; stroke: var(--ink-1); stroke-opacity: 0.28; stroke-width: 1; stroke-dasharray: 3 4; }
+.og-res-pulse { fill: none; stroke: var(--ink-1); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 4 96; filter: url(#bh-glow); animation: vital-impulse 1.75s linear infinite; }
+.bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-cell:not(:hover), .bench-canvas:has(.bench-cell:hover, .bench-field:hover) .bench-field:not(:hover) { opacity: 0.85; }
+.living-bench .bench-cell:hover > .vit-halo, .living-bench .bench-cell[data-focus-state="focused"] > .vit-halo { stroke-width: 3; stroke-opacity: 1; }
+.living-bench .bench-field:hover > .vit-halo { stroke-width: 3; stroke-opacity: 1; }
+.living-bench .bench-field:hover circle.body { stroke-width: 2.6; stroke-opacity: 1; }
+/* (v1.3.1) the heart answers an address with an extra resonance corona — its own beat never changes tempo (no phase jump) */
+/* demo couplings: 7 the heart holds its beat (a human decides); 8 the orbits come to rest */
+.living-bench[data-demo-step="7"] .og-beat, .living-bench[data-demo-step="7"] .og-pulse { animation-play-state: paused; }
+.living-bench[data-demo-step="8"] :is(.og-rot, .og-depth-dot, .og-glyph) { animation-play-state: paused; }
+/* the clock rules everything: pause freezes, static/frozen removes all motion */
+.shell:not([data-organism-clock="RUNNING"]) .living-bench * { animation-play-state: paused !important; }
+.shell:is([data-organism-clock="FROZEN_TEST"], [data-organism-clock="STATIC_REDUCED"]) .living-bench * { animation: none !important; }
+/* v1.3 G13 across the application (VL3): an addressed carrier charges — its halo pulses at 1.75 s (harmonic) */
+.shell[data-organism-level="VL3"] .zone-c [data-vit]:hover { --vital-halo-alpha: 0.85; }
+/* v1.3 performance: no filter on any continuously animated carrier (filters re-rasterise every frame); softness from
+   width and alpha instead — keeps VL3 within the frame budget (05.6.3) on presentation hardware */
+.living-bench :is(.og-impulse, .og-glyph, .og-depth-dot, .og-absorb, .og-shimmer, .og-sat, .og-res-pulse, .og-run, .bench-skin-glow, .bench-cell > .vit-halo, .bench-field > .vit-halo, .bench-heart-corona) { filter: none; }
+.living-bench .og-shimmer { stroke-width: 9; stroke-opacity: 0.35; }
+/* v1.3 performance (frame budget 05.6.3): with continuous motion the whole stage repaints every frame, so no SVG filter
+   runs on the stage (turbulence ground and gaussian glows re-rasterise each frame); light and softness come from
+   gradients, widths and alpha. The DEC-09 texture is dropped — the ground is static and clean (DLL reference). */
+.living-bench .bench-canvas * { filter: none !important; }
+.living-bench .bench-ground { display: none; }
+/* ===== Addendum v1.3.1 · harmony, plasticity, one phase field, time stream (G14). Density of CP8 kept. ===== */
+:root { --og-ease: cubic-bezier(0.37, 0, 0.63, 1); --og-settle: cubic-bezier(0.16, 0.84, 0.44, 1); }
+/* skins on the organ: gradient-filled luminous membranes (+6/+12/+20 px), fine edge, small undulation */
+.lobe-a .bench-skin-glow.aura { fill: url(#og-skin-A); } .lobe-o .bench-skin-glow.aura { fill: url(#og-skin-O); } .lobe-r .bench-skin-glow.aura { fill: url(#og-skin-R); }
+.living-bench .bench-skin-glow.aura.s0 { stroke-width: 1.8; stroke-opacity: 0.6; fill-opacity: 0.9; }
+.living-bench .bench-skin-glow.aura.s1 { stroke-width: 1.3; stroke-opacity: 0.38; fill-opacity: 0.6; }
+.living-bench .bench-skin-glow.aura.s2 { stroke-width: 1; stroke-opacity: 0.22; fill-opacity: 0.38; }
+.og-ellipse.e0 { transform: scale(calc(1 + 0.014 * var(--og-aura)), calc(1 - 0.01 * var(--og-aura))); }
+.og-ellipse.e1 { transform: scale(calc(1 - 0.012 * var(--og-aura)), calc(1 + 0.016 * var(--og-aura))); }
+.og-ellipse.e2 { transform: scale(calc(1 + 0.02 * var(--og-aura)), calc(1 - 0.014 * var(--og-aura))); }
+@keyframes vital-aura { 0%, 100% { transform: scale(1); opacity: calc(1 - 0.3 * min(1, var(--og-aura))); }
+  50% { transform: scale(calc(1 + 0.04 * var(--aura-k) * var(--og-aura))); opacity: 1; } }
+.shell[data-organism-level] .living-bench .bench-lobe .bench-skin-glow { animation-timing-function: var(--og-ease); }
+/* soft rhythms: sine easing everywhere; the double beat decays gently */
+.living-bench .og-beat { animation-timing-function: var(--og-ease); }
+@keyframes vital-heartbeat { 0% { transform: scale(1); opacity: 0.7; } 6% { transform: scale(calc(1 + 0.07 * var(--og-heart))); opacity: 1; }
+  12% { transform: scale(calc(1 + 0.035 * var(--og-heart))); opacity: 0.86; } 19% { transform: scale(calc(1 + 0.055 * var(--og-heart))); opacity: 0.97; }
+  45% { transform: scale(calc(1 + 0.01 * var(--og-heart))); opacity: 0.78; } 100% { transform: scale(1); opacity: 0.7; } }
+.og-pulse { animation-timing-function: var(--og-settle); }
+.og-void, .og-glyph.g5:not(.r-still), .og-glyph.g6:not(.r-still), .og-shimmer, .bench-field > .vit-halo { animation-timing-function: var(--og-ease) !important; }
+/* comets: bright head at the front end of a fading tail */
+.og-impulse { stroke-width: 5; } .og-impulse.tail { stroke-width: 2.6; stroke-opacity: min(0.5, calc(0.4 * var(--og-impulse))); }
+.og-run.tail, .og-res-pulse.tail { stroke-width: 2; stroke-opacity: 0.4; }
+/* plasticity: rim light toward the heart on organs and field bodies; finer depth staging */
+.og-rim { fill: none; stroke-width: 2.4; pointer-events: none; } .bench-field .og-rim { stroke-width: 1.8; }
+.og-depth-ring { stroke-opacity: 0.14; } .og-depth { opacity: calc(0.45 * var(--og-depth)); }
+/* resonance corona: the heart answers an address, in half its beat */
+.og-rescorona { fill: none; stroke: var(--ink-1); stroke-width: 1.5; stroke-opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: vital-rescorona 3.5s var(--og-ease) infinite; }
+.bench-canvas:has(.bench-cell:hover, .bench-field:hover, .bench-cell[data-focus-state="focused"]) .og-rescorona { stroke-opacity: 0.75; }
+@keyframes vital-rescorona { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.14); opacity: 1; } }
+/* tick change = heart event: one strong beat and a wave through the organism (state change, once) */
+.og-tickbeat { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: event-tickbeat 1.6s var(--og-settle) 1 both; }
+@keyframes event-tickbeat { from { transform: scale(0.2); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+.og-tickflash { fill: none; stroke: var(--col-brand-core); stroke-width: 6; transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: event-tickflash 0.9s var(--og-settle) 1 both; }
+@keyframes event-tickflash { from { transform: scale(1); opacity: 0.95; } to { transform: scale(1.3); opacity: 0; } }
+/* Kuramoto coherence ring: contracts as the resonant set locks (r → 1) */
+.og-coherence { fill: none; stroke: var(--col-brand-core); stroke-width: 1.4; stroke-dasharray: 1 6; stroke-opacity: 0.22; transform-box: fill-box; transform-origin: center;
+  transition: transform 0.8s var(--og-settle), stroke-opacity 0.8s var(--og-settle); }
+.og-coherence[data-coherent] { transform: scale(0.93); stroke-opacity: 0.85; }
+/* G14 time stream of the demo: a living thread with eight phase nodes, a light front, the clock */
+.living-bench { --og-clockw: calc(var(--space-32) * 6); }
+.og-stream { position: relative; height: calc(var(--space-16) * 3); margin-bottom: var(--space-8); }
+.og-stream-track { position: absolute; left: var(--space-24); right: var(--og-clockw); top: 0; height: var(--space-16); overflow: hidden; }
+.og-stream-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--bp-2); background: var(--col-brand-core); opacity: 0.35;
+  animation: vital-streamglow 7s var(--og-ease) infinite; }
+@keyframes vital-streamglow { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.75; } }
+.og-stream-fill { position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--col-brand-core) 70%, var(--ink-1)) center / 100% calc(var(--bp-2) * 2) no-repeat; }
+.og-stream-fill::after { content: ""; position: absolute; right: 0; top: 0; width: var(--space-16); height: var(--space-16); box-sizing: border-box; border-radius: 50%; transform: translateX(50%);
+  background: radial-gradient(circle, var(--ink-1) 0, var(--col-brand-core) 35%, transparent 70%); }
+.og-node { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-2); font-family: var(--font-mono); font-size: var(--bp-10); letter-spacing: 0.08em; }
+.og-node .og-nodecore { margin-top: calc(var(--space-4) * 0.5); width: var(--space-12); height: var(--space-12); border-radius: 50%; background: var(--col-surface-void);
+  border: var(--border-width-emphasis) solid var(--col-brand-core); }
+.og-node.done .og-nodecore { background: var(--col-brand-core); } .og-node.now { color: var(--ink-1); font-weight: 600; }
+.og-node.now .og-nodecore { background: var(--ink-1); animation: vital-nodebeat 7s var(--og-ease) infinite; }
+@keyframes vital-nodebeat { 0%, 100% { transform: scale(1); opacity: 0.8; } 8% { transform: scale(1.4); opacity: 1; } 40% { transform: scale(1.1); opacity: 0.9; } }
+.og-node:hover { color: var(--ink-1); } .og-node:focus-visible { outline: var(--border-width-emphasis) solid var(--col-brand-core); outline-offset: var(--space-4); }
+.og-node.n0 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.000); }
+.og-node.n1 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.125); }
+.og-node.n2 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.250); }
+.og-node.n3 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.375); }
+.og-node.n4 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.500); }
+.og-node.n5 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.625); }
+.og-node.n6 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.750); }
+.og-node.n7 { left: calc(var(--space-24) + (100% - var(--og-clockw) - var(--space-24)) * 0.875); }
+.og-clock { position: absolute; right: 0; top: 0; font-size: var(--bp-14); color: var(--ink-1); letter-spacing: 0.06em; }
+.living-bench[data-demo-step] .bench-canvas { max-height: calc(100vh - var(--space-32) * 8); }
+/* presentation legibility (v1.3.1): what to watch in each demo step; a legend of the motion; a calmer ground */
+.bench-narration .og-watch { margin-top: var(--space-4); font-size: var(--bp-14); color: var(--col-brand-core); letter-spacing: 0.02em; }
+.og-read { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.og-read li { display: grid; grid-template-columns: var(--space-24) 1fr; align-items: center; gap: var(--space-8); color: var(--ink-2); font-size: var(--bp-12); }
+.og-read i { display: block; height: var(--space-12); border-radius: 50%; }
+.og-read [data-read="1"] i { background: radial-gradient(circle, var(--ink-1) 0, var(--col-brand-core) 45%, transparent 70%); }
+.og-read [data-read="2"] i { height: var(--bp-2); border-radius: 0; background: linear-gradient(90deg, transparent, var(--col-space-actual) 70%, var(--ink-1)); }
+.og-read [data-read="3"] i { border: var(--border-width-emphasis) dashed var(--col-brand-core); width: var(--space-12); }
+.og-read [data-read="4"] i { width: var(--space-12); border: var(--border-width-emphasis) solid var(--og-void); background: var(--col-surface-void); }
+.og-read [data-read="5"] i { width: var(--space-12); border: var(--border-width-emphasis) double var(--col-eval-violation); }
+.og-read [data-read="6"] i { height: var(--space-12); width: var(--bp-2); border-radius: 0; margin-left: var(--space-8); background: var(--col-eval-violation); }
+.living-bench .bench-particle { display: none; }
+/* ===== Addendum v1.3.2 · glow rims, bidirectional navigation, joint demo director (G15 pointer) ===== */
+/* glow rims: integrated luminous seams that swell and contract (no rotation); strength = organ vigor × Auras slider */
+.bench-lobe[data-vigor="0"] { --og-vigor: 0.0; }
+.bench-lobe[data-vigor="1"] { --og-vigor: 0.1; }
+.bench-lobe[data-vigor="2"] { --og-vigor: 0.2; }
+.bench-lobe[data-vigor="3"] { --og-vigor: 0.3; }
+.bench-lobe[data-vigor="4"] { --og-vigor: 0.4; }
+.bench-lobe[data-vigor="5"] { --og-vigor: 0.5; }
+.bench-lobe[data-vigor="6"] { --og-vigor: 0.6; }
+.bench-lobe[data-vigor="7"] { --og-vigor: 0.7; }
+.bench-lobe[data-vigor="8"] { --og-vigor: 0.8; }
+.bench-lobe[data-vigor="9"] { --og-vigor: 0.9; }
+.bench-lobe[data-vigor="10"] { --og-vigor: 1.0; }
+.og-glowrim { transform-box: fill-box; transform-origin: center; stroke-linejoin: round; }
+.lobe-a .og-glowrim { fill: url(#og-skin-A); stroke: var(--col-space-actual); } .lobe-o .og-glowrim { fill: url(#og-skin-O); stroke: var(--col-space-observed); }
+.lobe-r .og-glowrim { fill: url(#og-skin-R); stroke: var(--col-space-reconstructed); }
+.og-glowrim.s0 { --rim-k: 0.6; stroke-width: 2; stroke-opacity: 0.55; } .og-glowrim.s1 { --rim-k: 0.8; stroke-width: 1.4; stroke-opacity: 0.3; fill-opacity: 0.7; }
+.og-glowrim.s2 { --rim-k: 1; stroke-width: 1; stroke-opacity: 0.16; fill-opacity: 0.45; }
+.shell[data-organism-level="VL2"] .living-bench .og-glowrim, .shell[data-organism-level="VL3"] .living-bench .og-glowrim {
+  animation: vital-glowrim 14s var(--og-ease) infinite; }
+.shell[data-organism-level] .living-bench .lobe-o .og-glowrim { animation-duration: 7s; } .shell[data-organism-level] .living-bench .lobe-r .og-glowrim { animation-duration: 3.5s; }
+@keyframes vital-glowrim { 0%, 100% { transform: scale(1); opacity: calc(0.6 - 0.25 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.012 + 0.04 * var(--og-vigor)) * var(--og-aura) * var(--rim-k))); opacity: 1; } }
+/* the heart holds while the human decides (demo phase 4) */
+html[data-demo-phase="4"] .living-bench :is(.og-beat, .og-pulse) { animation-play-state: paused; }
+/* bidirectional navigation: back to the living organism, immediately visible in Zone A */
+.organism-return { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-8); flex: none; border-radius: var(--space-16);
+  border: var(--border-width-emphasis) solid var(--col-brand-core); color: var(--ink-1); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.organism-return:hover { background: color-mix(in srgb, var(--col-brand-core) 18%, transparent); }
+/* the director overlay: time stream, short text, watch line, controls — above both GUIs */
+.og-director { position: fixed; left: 50%; bottom: var(--space-12); transform: translateX(-50%); width: min(72vw, calc(var(--space-32) * 36)); z-index: var(--z-demo);
+  padding: var(--space-12) var(--space-16) var(--space-8); background: color-mix(in srgb, var(--col-surface-void) 88%, transparent);
+  border: var(--border-width-base) solid color-mix(in srgb, var(--col-brand-core) 45%, transparent); border-left: var(--border-width-emphasis) solid var(--col-brand-core);
+  --og-clockw: calc(var(--space-32) * 6); --og-ease: cubic-bezier(0.37, 0, 0.63, 1); }
+.og-director .og-stream { height: calc(var(--space-16) * 2.6); margin-bottom: var(--space-4); }
+.og-dir-body { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-16); }
+.og-dir-text { margin: 0; font-size: var(--bp-26); line-height: 1.25; color: var(--ink-1); }
+.og-director .og-watch { margin: var(--space-4) 0 0; font-size: var(--bp-14); color: var(--col-brand-core); }
+.og-dir-ctl { display: flex; gap: var(--space-8); flex: 0 0 auto; }
+/* G15 pointer: shows where the demo interacts (one meaning: "here something is selected") */
+.og-pointer { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: var(--z-demo); pointer-events: none; }
+.og-pointer-core, .og-pointer-ripple { position: absolute; left: calc(var(--space-16) * -1); top: calc(var(--space-16) * -1); width: var(--space-32); height: var(--space-32); border-radius: 50%; }
+.og-pointer-core { border: var(--border-width-emphasis) solid var(--ink-1); background: radial-gradient(circle, color-mix(in srgb, var(--ink-1) 55%, transparent) 0, transparent 60%);
+  animation: vital-pointer 1.75s var(--og-ease) infinite; }
+.og-pointer-ripple { border: var(--border-width-emphasis) solid var(--col-brand-core); opacity: 0; }
+@keyframes vital-pointer { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+/* while the demo runs, the analytic workspace can scroll its content clear of the overlay */
+html[data-demo-phase] .shell:not(.bench) main.zone-c { padding-bottom: 30vh; scroll-padding-bottom: 30vh; }
+/* ===== Addendum v1.3.3 · calm, depth, legibility (CP11): tiers M1, cascade M2, quiet lanes M3, heart M4, membranes M5,
+   field space M6, label hierarchy M7, status line M8, demo stage M9. No filter on the stage; text never moves. ===== */
+:root {
+  --bp-11_5: 11.5px;
+  --bp-12_5: 12.5px;
+  --bp-16: 16px;
+  --bp-22: 22px;
+  --og-tile-s1: 211px 173px, 157px 239px, 293px 197px, 97px 113px, 131px 89px, 173px 151px;
+  --og-tile-tw: 389px 317px, 271px 353px;
+}
+.living-bench { --og-deep-k: 1; }
+/* M6 field space: a living room behind the stage (compositor layers, transform/opacity only, 28–112 s) */
+.bench-stagecol { position: relative; }
+.bench-stagecol > .bench-canvas { position: relative; z-index: 1; }
+.og-atmo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: min(1, calc(0.5 + 0.5 * var(--og-depth))); }
+.og-neb { position: absolute; width: 46%; aspect-ratio: 1; margin: -23% 0 0 -23%; border-radius: 50%; will-change: transform, opacity;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--og-neb) 24%, transparent), color-mix(in srgb, var(--og-neb) 8%, transparent) 58%, transparent);
+  animation: vital-nebula 112s var(--og-ease) infinite; }
+.og-neb.h { left: 50%; top: 43.9%; width: 64%; margin: -32% 0 0 -32%; --og-neb: var(--col-brand-core); animation-duration: 56s; }
+.og-neb.a { left: 16.2%; top: 54.8%; --og-neb: var(--col-space-actual); }
+.og-neb.o { left: 50%; top: 85.9%; --og-neb: var(--col-space-observed); animation-direction: reverse; }
+.og-neb.r { left: 83.8%; top: 54.8%; --og-neb: var(--col-space-reconstructed); animation-direction: alternate; }
+@keyframes vital-nebula { 0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; } 50% { transform: translate(1.5%, -1%) scale(1.08); opacity: 1; } }
+.og-stars { position: absolute; inset: calc(var(--space-32) * -2); background-repeat: repeat; will-change: transform; }
+.og-stars.s1 { opacity: 0.55; background-size: var(--og-tile-s1); animation: vital-drift 112s var(--og-ease) infinite alternate;
+  background-image: radial-gradient(circle at 23% 31%, color-mix(in srgb, var(--ink-1) 80%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 71% 64%, color-mix(in srgb, var(--ink-1) 60%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 44% 82%, color-mix(in srgb, var(--col-brand-core) 70%, transparent) 0 var(--bp-1), transparent var(--bp-2)),
+    radial-gradient(circle at 61% 17%, var(--ink-2) 0 var(--bp-1), transparent var(--bp-1)), radial-gradient(circle at 12% 58%, var(--ink-3) 0 var(--bp-1), transparent var(--bp-1)),
+    radial-gradient(circle at 83% 91%, var(--ink-2) 0 var(--bp-1), transparent var(--bp-1)); }
+.og-stars.tw { background-size: var(--og-tile-tw); animation: vital-twinkle 28s var(--og-ease) infinite;
+  background-image: radial-gradient(circle at 37% 43%, var(--ink-1) 0 var(--bp-1), color-mix(in srgb, var(--col-brand-core) 40%, transparent) var(--bp-2), transparent var(--bp-7_5)),
+    radial-gradient(circle at 76% 22%, var(--ink-1) 0 var(--bp-1), color-mix(in srgb, var(--col-space-reconstructed) 40%, transparent) var(--bp-2), transparent var(--bp-7_5)); }
+@keyframes vital-drift { from { transform: translate(0, 0); } to { transform: translate(-1.2%, -0.8%); } }
+@keyframes vital-twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.75; } }
+.living-bench .bench-vignette { opacity: 0.85; }
+/* M4 heart: depth wave, light breath, corona, shock wave, welcome bloom */
+.og-corona { fill: url(#og-corona); stroke: none; opacity: min(1, calc(0.38 * var(--og-heart))); transform-box: fill-box; transform-origin: center;
+  animation: vital-rot 112s linear infinite; }
+.og-heartlight { fill: url(#og-heartlight); stroke: none; transform-box: fill-box; transform-origin: center; animation: vital-heartlight 14s var(--og-ease) infinite; }
+@keyframes vital-heartlight { 0%, 100% { opacity: min(1, calc(0.35 * var(--og-heart))); transform: scale(0.9); } 50% { opacity: min(1, calc(0.95 * var(--og-heart))); transform: scale(1); } }
+.og-well { fill: none; stroke: var(--col-brand-core); stroke-width: 2.4; transform-box: fill-box; transform-origin: center; opacity: 0; animation: vital-well 14s linear infinite; }
+@keyframes vital-well { 0% { transform: scale(0.16); opacity: 0; } 14% { opacity: min(0.95, calc(0.7 * var(--og-heart) * var(--og-deep-k))); } 100% { transform: scale(1); opacity: 0; } }
+.og-bloom { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: event-bloom 2.8s var(--og-settle) 0.3s 1 both; }
+@keyframes event-bloom { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+.living-bench .bench-heart-glow { opacity: 0.85; }
+.living-bench .og-pulse { stroke-width: 2.4; }
+/* the outer rings of the centre step back so the middle carries */
+.living-bench .og-orbit { stroke-opacity: 0.2; } .living-bench .og-eng .og-sat { opacity: 0.7; }
+.living-bench .og-eng.r-calm .og-rot { animation-duration: calc(112s / var(--og-rotation)); }
+.living-bench .og-coherence { stroke-opacity: 0.16; } .living-bench .bench-orbit { stroke-opacity: 0.08; }
+/* M5 membranes: inner skin, seam, outer haze — 14 s for every organ, cascade phase, peristaltic lag, vigor × Auras */
+.living-bench .og-haze { stroke: none; transform-box: fill-box; transform-origin: center; }
+.lobe-a .og-haze { fill: url(#og-haze-A); } .lobe-o .og-haze { fill: url(#og-haze-O); } .lobe-r .og-haze { fill: url(#og-haze-R); }
+.living-bench .og-haze.tense { fill: url(#og-haze-T); }
+.living-bench .og-skin { stroke: none; transform-box: fill-box; transform-origin: center; }
+.lobe-a .og-skin { fill: url(#og-skinin-A); } .lobe-o .og-skin { fill: url(#og-skinin-O); } .lobe-r .og-skin { fill: url(#og-skinin-R); }
+.living-bench .og-glowrim { fill: none; stroke-width: 2.6; stroke-opacity: 0.75; --rim-k: 1; }
+.shell[data-organism-level="VL2"] .living-bench .og-haze, .shell[data-organism-level="VL3"] .living-bench .og-haze { animation: vital-haze 14s var(--og-ease) infinite; }
+.shell[data-organism-level="VL2"] .living-bench .og-skin, .shell[data-organism-level="VL3"] .living-bench .og-skin { animation: vital-skin 14s var(--og-ease) infinite; }
+.shell[data-organism-level] .living-bench .bench-lobe :is(.og-skin, .og-glowrim, .og-haze) { animation-duration: 14s; }
+@keyframes vital-skin { 0%, 100% { transform: scale(1); opacity: calc(0.4 + 0.2 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + 0.012 * var(--og-aura) * var(--og-vigor))); opacity: 1; } }
+@keyframes vital-haze { 0%, 100% { transform: scale(1); opacity: calc(0.35 + 0.25 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.035 + 0.06 * var(--og-vigor)) * var(--og-aura))); opacity: 1; } }
+@keyframes vital-glowrim { 0%, 100% { transform: scale(1); opacity: calc(0.5 - 0.15 * var(--og-vigor)); }
+  50% { transform: scale(calc(1 + (0.015 + 0.035 * var(--og-vigor)) * var(--og-aura) * var(--rim-k))); opacity: 1; } }
+.og-flare { fill: none; stroke: var(--ink-1); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: event-flare 1.6s var(--og-settle) 0.35s 1 both; }
+.lobe-a .og-flare { stroke: var(--col-space-actual); } .lobe-o .og-flare { stroke: var(--col-space-observed); } .lobe-r .og-flare { stroke: var(--col-space-reconstructed); }
+@keyframes event-flare { from { transform: scale(1); opacity: 0.95; } to { transform: scale(1.14); opacity: 0; } }
+/* the overtone: the innermost run keeps each organ's own rhythm, calmer */
+.shell[data-organism-level] .living-bench .lobe-a .og-run { animation-duration: 28s; } .shell[data-organism-level] .living-bench .lobe-o .og-run { animation-duration: 14s; }
+.shell[data-organism-level] .living-bench .lobe-r .og-run { animation-duration: 7s; }
+/* M3 quiet lanes: fine carriers, a slow drift in flow direction, calmer impulses, a one-shot surge per event */
+.living-bench .bench-conduit .core { stroke-width: 1; stroke-opacity: 0.35; }
+.living-bench .bench-conduit .glow { stroke-width: 5; stroke-opacity: 0.06; }
+.living-bench .bench-conduit.eval .core { stroke-width: 1; stroke-opacity: 0.3; }
+.og-drift { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0.4 2.6; stroke-opacity: 0.55; animation: vital-impulse 28s linear infinite; }
+.bench-conduit.space-a .og-drift { stroke: var(--col-space-actual); } .bench-conduit.space-o .og-drift { stroke: var(--col-space-observed); }
+.bench-conduit.space-r .og-drift { stroke: var(--col-space-reconstructed); }
+.living-bench .og-impulse { animation-duration: 7s; }
+.living-bench .og-impulse:not(.tail) { stroke-width: 3.4; } .living-bench .og-impulse.tail { stroke-width: 1.8; }
+.og-surge { fill: none; stroke: var(--ink-1); stroke-width: 4; stroke-linecap: round; opacity: 0; animation: event-surge 1.75s var(--og-ease) 1 both; }
+@keyframes event-surge { 0% { stroke-dashoffset: 100; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.living-bench .bench-chain { stroke-width: 1; stroke-opacity: 0.6; }
+.living-bench .bench-arc-line { stroke-width: 1.4; stroke-opacity: 0.45; }
+/* M7 label hierarchy: function first, number small; larger sizes; a dark contrast seam (paint-order) instead of a filter */
+.bench-canvas :is(.bench-ftitle, .bench-fid, .bench-field-name, .bench-lobe-title, .bench-lobe-sub, .bench-kicker, .bench-stage-label, .bench-caption, .bench-status,
+  .bench-wall-label, .bench-tension-label, .bench-note-svg, .bench-tick text, .bench-periphery text) {
+  paint-order: stroke; stroke: var(--col-surface-void); stroke-width: 3.5; stroke-linejoin: round; }
+.bench-ftitle { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-12); font-weight: 700; letter-spacing: 0.02em; fill: var(--ink-1); }
+.bench-fid { font-family: var(--font-mono); font-size: var(--bp-11); font-weight: 600; fill: var(--col-brand-core); }
+.living-bench .bench-field.gate .bench-fid { fill: var(--col-eval-violation); }
+.bench-glyph-wm { opacity: 0.28; }
+.living-bench .bench-field-name { font-size: var(--bp-11); font-weight: 600; fill: var(--ink-2); }
+.living-bench .bench-lobe-title { font-size: var(--bp-16); } .living-bench .bench-lobe-title .omega { font-size: var(--bp-16); }
+.living-bench .bench-lobe-sub { font-size: var(--bp-12_5); fill: var(--ink-1); }
+.living-bench .bench-kicker { font-size: var(--bp-11_5); }
+.bench-ksub { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-11); font-weight: 500; letter-spacing: 0.01em; fill: var(--ink-2); }
+.living-bench .bench-stage-label { font-size: var(--bp-11); fill: var(--ink-1); }
+.living-bench .bench-tick text { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-caption { font-size: var(--bp-11); fill: var(--col-brand-core); }
+.bench-status { font-family: var(--font-sans, "IBM Plex Sans", sans-serif); font-size: var(--bp-11); fill: var(--ink-1); }
+.living-bench .bench-wall-label { font-size: var(--bp-11_5); }
+.living-bench .bench-tension-label { font-size: var(--bp-12); }
+.living-bench .bench-note-svg { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-periphery .t1 { font-size: var(--bp-12); } .living-bench .bench-periphery .t2 { font-size: var(--bp-11); fill: var(--ink-2); }
+.living-bench .bench-band .frac { font-size: var(--bp-16); }
+/* M9 demo stage: side panels step back (the decision lifts the left one), the stage fills the height above a flatter overlay */
+html[data-demo-phase] .living-bench :is(.bench-left, .bench-right) { opacity: 0.5; transition: opacity 0.6s; }
+html[data-demo-phase="4"] .living-bench .bench-left { opacity: 1; }
+html[data-demo-phase="4"] .living-bench [data-action="approve"] { box-shadow: 0 0 0 var(--bp-2) var(--col-brand-core), 0 0 var(--space-16) color-mix(in srgb, var(--col-brand-core) 60%, transparent); }
+html[data-demo-phase] .living-bench .bench-canvas { max-height: calc(100vh - var(--space-32) * 6.5); }
+html[data-demo-phase="1"] .living-bench { --og-deep-k: 1.5; }
+html[data-demo-phase="2"] .living-bench .bench-canvas :is([data-demo-zone="bridge"], [data-demo-zone="periphery"]) { opacity: 0.6; }
+html[data-demo-phase="3"] .living-bench .bench-canvas :is([data-demo-zone="bridge"], [data-demo-zone="periphery"]) { opacity: 0.6; }
+html[data-demo-phase="4"] .living-bench .bench-canvas [data-demo-zone] { opacity: 0.7; }
+.og-director { padding: var(--space-8) var(--space-16) var(--space-8); }
+.og-director .og-stream { height: calc(var(--space-16) * 2.2); }
+.og-dir-text { font-size: var(--bp-22); }
+/* analytic GUI during the demo: the active view and the focus frame read at a distance */
+html[data-demo-phase] .shell:not(.bench) .zone-b [aria-current="page"] { color: var(--ink-1); box-shadow: inset var(--border-width-emphasis) 0 0 var(--col-brand-core);
+  background: color-mix(in srgb, var(--col-brand-core) 16%, transparent); }
+html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline: var(--border-width-emphasis) solid var(--col-brand-core); outline-offset: var(--bp-2); }
+/* the resonance corona runs only while something is addressed (no hidden layer at rest) */
+.living-bench .og-rescorona { animation: none; }
+.living-bench .og-rescorona[data-addressed] { animation: vital-rescorona 3.5s var(--og-ease) infinite; }

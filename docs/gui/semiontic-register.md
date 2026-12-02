@@ -41,6 +41,9 @@
 | SEM-035 | Deviation seam | seam | `eval.violation` | ┆ | — | AttributeMembership.delta | 2, 3 | DeviationSeam | `dev.mismatch` | never computed on the client |
 | SEM-036 | Presentation frame | frame | `border.strong` | — | — | Session.mode_presentation | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | PresentationFrame | `mode.presentation` | no change of meaning |
 | SEM-037 | Coupling line | line | `space.reconstructed` | — | — | CouplingStatus=EFFECTIVE/POSSIBLE/UNKNOWN_OPEN | 2, 5, 6, 8 | RelationEdgePath | `cpl` | coupling status, separate from topology relation type (GK-04, ADR-0005) |
+| SEM-038 | Linked to selection | outline-offset-solid | `ink.secondary` | — | — | Focus.resonant | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | ResonanceMark | `focus.linked` | never a similarity, never a value agreement; only documented relations of the focused item (04.4) |
+| SEM-039 | Co-respiration | co-phase | `ink.secondary` | — | — | Organism.co_respiration | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | Halo | `organism.coresp` | never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18) |
+| SEM-040 | Decision seal | seal square solid | `ink.primary` | — | — | AuthorityRecord.decision | 8 | DecisionSeal | `organism.seal` | never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2) |
 
 ## Decoration (no sign)
 
@@ -51,3 +54,9 @@
 | DEC-01 | brand mark | zone A, favicon | emblem image (circle with antlers) in brand.core glow | none — identity of the workspace only; never a state, value or rule |
 | DEC-02 | neural field | zone C background, behind all blocks | fixed node mesh in brand.core at ≤ opacity network.max, slow pulse (none under reduced motion) | none — never encodes data; generated from a fixed seed, independent of any projection |
 | DEC-03 | chain connector | view 01 layer chain | brand.core line with glow between consecutive fields | only the fixed order F01 → F07; couplings and the barrier keep their own signs (SEM-019, SEM-037) |
+| DEC-04 | emblem watermark | zone C, at the stage anchor (05.17) | high-resolution calyx raster + two vector rings (ratio 0.914) in brand.core, at decor.alpha.text under text-bearing ground and decor.alpha.reserve on reserve ground; breathes with motion.brand.breath | none — identity only; its position is a function of the stage, never of content |
+| DEC-05 | radial arcs | zone C, centred on the emblem | concentric arc pairs (ratio 0.914), static | none — never a gauge, never around a value |
+| DEC-06 | emblem axes | zone C, reserve ground only | three vertical lines at the ring centre and both outer-ring tangents, brand.core at decor.axis.alpha | none — compositional geometry derived from the emblem |
+| DEC-07 | vignette | zone C, centred on the anchor | radial darkening toward the edges (void), static | none |
+| DEC-08 | emblem light | zone C, inside the reserve column | radial brand.core glow (decor.light.alpha → 0 within decor.light.radius × R); breathes with DEC-04; dims while a focus scope is active | none — the single light source of the workspace; never changes with data |
+| DEC-09 | morphogenetic ground | view 00 only (living field overview), layer L0 | static Gray-Scott texture generated once at build time from a fixed seed (< 120 KiB); breathes only by transform with the master period | none — never encodes data (ADR-0009, DQ-12) |

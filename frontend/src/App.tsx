@@ -2,11 +2,14 @@
 import { ep, useProjection } from "./access";
 import type { ComparisonsResponse, ExperimentsResponse } from "./access";
 import { ControlDrawer, ExportAction } from "./control";
-import { DemoBar, type DemoConfig } from "./demo";
+import { DemoBar, DemoDirector, type DemoConfig } from "./demo";
 import { LanguageProvider } from "./language";
+import { OrganismContext } from "./semiontics";
 import { ProvenanceProvider } from "./provenance";
-import { useSession, type ViewKey } from "./session";
-import { AppShell } from "./shell";
+import { DEFAULT_SESSION, useSession, type SessionKey, type ViewKey } from "./session";
+import { AppShell, OrganismControls, useOrganismRoot } from "./shell";
+import { LivingBench } from "./views/00-living/Bench";
+import emblem from "./shell/assets/emblem-calyx.png";
 import OverviewView from "./views/01-overview/View";
 import TopologyView from "./views/02-topology/View";
 import StateView from "./views/03-state/View";
@@ -41,14 +44,40 @@ function Shell() {
   return (
     <LanguageProvider lang={session.lang}>
       <ProvenanceProvider>
-        <AppShell views={VIEWS} actions={<><ControlDrawer /><ExportAction /></>}
+        <AppShell views={VIEWS} actions={<><ControlDrawer extra={<OrganismControls />} /><ExportAction /></>}
           demo={<DemoBar config={demoConfig(xs.data, cs.data)} />} />
       </ProvenanceProvider>
     </LanguageProvider>
   );
 }
 
+/** View 00 test bench (ADR-0009, DQ-04): its own route `/bench/living/<experiment>?tick=&lang=`, outside VIEW_IDS, the
+ *  ViewRail and the session contract; the app on every other route is unchanged. */
+export function benchKey(pathname: string, search: string): SessionKey | null {
+  const m = /^\/bench\/living\/([a-z0-9][a-z0-9_.:\-]{0,190})\/?$/.exec(pathname);
+  if (!m) return null;
+  const q = new URLSearchParams(search), tick = q.get("tick");
+  return { ...DEFAULT_SESSION, experimentId: m[1]!, tick: tick !== null && /^\d{1,6}$/.test(tick) ? Number(tick) : 0, lang: q.get("lang") === "de" ? "de" : "en" };
+}
+
+function Bench({ s }: { s: SessionKey }) {
+  // the test bench opens in the full organism (VL3, experimental by choice of route); the app itself stays at VL1
+  const o = useOrganismRoot("VL3");
+  return (
+    <LanguageProvider lang={s.lang}>
+      <OrganismContext.Provider value={o.value}>
+        <div className="shell bench" data-mode="standard" {...o.attrs}>
+          <main className="zone-c bench-zone" data-zone="C"><LivingBench s={s} emblem={emblem} controls={<OrganismControls />} /></main>
+        </div>
+      </OrganismContext.Provider>
+    </LanguageProvider>
+  );
+}
+
 export function App() {
-  return <Shell />;
+  const bench = typeof window !== "undefined" ? benchKey(window.location.pathname, window.location.search) : null;
+  // the joint 80 s demo runs above both GUIs (addendum v1.3.2)
+  const lang = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lang") === "de" ? "de" : "en";
+  return (<>{bench ? <Bench s={bench} /> : <Shell />}<LanguageProvider lang={lang}><DemoDirector /></LanguageProvider></>);
 }
 export default App;

@@ -1,5 +1,5 @@
 # SSOT of the visual and semiontic identity (G04.1). Hand-maintained. Generated outputs: tools/gen_semiontics.py
-version: 1.0.1
+version: 1.2.0
 source: Package v1.0.2 G03.12, G03.13; GREF SEM-001–030
 tokens:
   color:
@@ -148,12 +148,20 @@ tokens:
     barrier: double 2 eval.violation
     recovery: double 1.5 ink.secondary diamond
   motion:
+    "0": 0
     tick: 180
     loading: 100
     quarantine: 0
     drawer: 160
     stage: 200
-    network.pulse: 9000
+    network.pulse: 14000
+    hover: 80
+    focus: 120
+    scrub: 140
+    carry: 160
+    brand.breath: 14000
+    ambient.drift: 36000
+    decor.yield: 480
   graph:
     node.char_width: 7.8
     node.slot_chars: 12
@@ -183,6 +191,154 @@ tokens:
     network.line: 0.06
     network.max: 0.08
     glow: 0.45
+  # ---- v1.1.0: neurovisual GUI generation (architecture v2.0.3, ADR-0008) ----------------------------------------
+  # Derived colours are formulas; the generator resolves them before any check (05.1 T1). Never type their values.
+  derive:
+    surface.focus: {op: lightest_on_path, from: surface.panel, to: surface.elevated, keep: {eval.violation: 4.6}}
+    attn.tint.actual: {op: mix, a: space.actual.tint, b: surface.field, t: 0.5}
+    attn.tint.observed: {op: mix, a: space.observed.tint, b: surface.field, t: 0.5}
+    attn.tint.reconstructed: {op: mix, a: space.reconstructed.tint, b: surface.field, t: 0.5}
+    attn.border.hairline: {op: mix, a: border.hairline, b: surface.field, t: 0.55}
+  # Enhanced Projector Contrast profile (05.15): overrides under html[data-profile="projector"]
+  profile_projector:
+    surface.void: '#000000'
+    surface.field: '#04070A'
+    surface.panel: '#111A22'
+    border.hairline: '#2A3A4B'
+    border.strong: '#546D86'
+    attn.tint.actual: '#08161E'
+    attn.tint.observed: '#18140A'
+    attn.tint.reconstructed: '#121020'
+    pattern.open.hatch.opacity: 0.18
+    pattern.outside.crosshatch.opacity: 0.16
+  component:
+    focus.reticle.size: 6
+    focus.reticle.gap: 4
+    focus.border.width: 2
+    resonance.width: 1.5
+    resonance.offset: 3
+    relation.linked.extra: 0.5
+    attention.axis.focused: 2
+    attention.axis.resonant: 1
+    attention.axis.gutter: 8
+    bar.track.height: 4
+    bar.track.max: 256
+    metric.hero.size: 28
+    metric.hero.line: 36
+  decor:
+    alpha.text: 0.11
+    alpha.reserve: 0.20
+    alpha.damped: 0.14
+    axis.alpha: 0.06
+    light.alpha: 0.05
+    light.radius: 1.25
+    light.damped: 0.6
+    occupancy.pad: 14
+    drift.px: 8
+    vignette.alpha: 0.40
+    vignette.clear: 0.28
+  comp:
+    reserve: 0.32
+    ring.k: 0.40
+    ring.h: 0.30
+    anchor.cy: 0.50
+    ring.min: 84
+    ring.max: 320
+    min.info: 880
+    stage.short: 880
+    gutter: 24
+  light:
+    shadow.length: 8
+    shadow.bias: 4
+    shadow.blur: 24
+    shadow.spread: -6
+    shadow.alpha: 0.55
+  presentation_ref_height: 1080
+  easing:
+    settle: cubic-bezier(0.2, 0.8, 0.2, 1)
+    exit: cubic-bezier(0.4, 0, 1, 1)
+    linear: linear
+    sine: ease-in-out
+  # ---- v1.2.0: organismic GUI (Living NSFE v1.2.0 FROZEN, ADR-0009) -------------------------------------------------
+  band:
+    resp_min_hz: 0.04
+    resp_max_hz: 0.10
+    phi_min_ms: 500
+    phi_max_ms: 1200
+    event_min_ms: 80
+    event_max_ms: 200
+  band_of:
+    "0": ZERO
+    tick: E
+    loading: E
+    quarantine: ZERO
+    drawer: E
+    stage: E
+    network.pulse: R
+    hover: E
+    focus: E
+    scrub: E
+    carry: E
+    brand.breath: R
+    ambient.drift: DECOR
+    decor.yield: REGULATOR
+  manifest:            # addendum v1.2.1 D3: View 00 perception profile (start values; final values from the calibration lens)
+    amp: 0.07
+    ring.alpha: 0.40
+    lum.delta: 0.08
+    ring.px: 1.5
+  vital:
+    amp.max: 0.04
+    halo.alpha: 0.10
+    lum.delta: 0.03
+    gap.min: 3
+    h.focus: 0.6
+    h.path: 0.25
+    class.V1: 0.35
+    class.V2: 0.70
+    class.V3: 1.00
+  phase:
+    min.deg: 30
+    k.lock: 3.0
+    lock.eps: 0.05
+  potential:
+    focus.max: 8
+    iterations: 300
+    d.min: 48
+  silence:
+    margin: 8
+  membrane:
+    gap.deg: 18
+    sigma: 0.75
+    lambda: 1.1
+  homotopy:
+    duration: 700
+    k.mov: 4
+  # depth inside Zone C (05.5): one stacking context (isolation), L0 ambient … L9b quarantine
+  depth:
+    ambient: 0
+    content: 1
+    relational: 2
+    focus: 3
+    context: 4
+    quarantine: 6
+  # decor budgets checked against every text token allowed on decor ground (eval.violation is excluded by lint, G3-31)
+  decor_rules:
+    ground: surface.field
+    text_on_decor: [ink.primary, ink.secondary, ink.muted, space.actual, space.observed, space.reconstructed, eval.coherent, eval.partial]
+    excluded_from_decor_ground: [eval.violation]
+    graphic_inks: [ink.primary, ink.secondary]
+    projector_edge_min: 3.0
+  # animated colour pairs (05.11): [foreground from, foreground to, ground from, ground to]; the generator proves the path minimum
+  transitions:
+    attenuate.primary: [ink.primary, ink.secondary, surface.panel, surface.field]
+    attenuate.secondary: [ink.secondary, ink.muted, surface.panel, surface.field]
+    attenuate.muted: [ink.muted, ink.muted, surface.panel, surface.field]
+    attenuate.violation: [eval.violation, eval.violation, surface.panel, surface.field]
+    attenuate.tint.actual: [ink.muted, ink.muted, space.actual.tint, attn.tint.actual]
+    attenuate.tint.secondary: [ink.secondary, ink.muted, space.actual.tint, attn.tint.actual]
+    focus.violation: [eval.violation, eval.violation, surface.panel, surface.focus]
+    focus.muted: [ink.muted, ink.muted, surface.panel, surface.focus]
 decorative:
 - id: DEC-01
   name: brand mark
@@ -199,6 +355,36 @@ decorative:
   where: view 01 layer chain
   form: brand.core line with glow between consecutive fields
   meaning: only the fixed order F01 → F07; couplings and the barrier keep their own signs (SEM-019, SEM-037)
+- id: DEC-04
+  name: emblem watermark
+  where: zone C, at the stage anchor (05.17)
+  form: high-resolution calyx raster + two vector rings (ratio 0.914) in brand.core, at decor.alpha.text under text-bearing ground and decor.alpha.reserve on reserve ground; breathes with motion.brand.breath
+  meaning: none — identity only; its position is a function of the stage, never of content
+- id: DEC-05
+  name: radial arcs
+  where: zone C, centred on the emblem
+  form: concentric arc pairs (ratio 0.914), static
+  meaning: none — never a gauge, never around a value
+- id: DEC-06
+  name: emblem axes
+  where: zone C, reserve ground only
+  form: three vertical lines at the ring centre and both outer-ring tangents, brand.core at decor.axis.alpha
+  meaning: none — compositional geometry derived from the emblem
+- id: DEC-07
+  name: vignette
+  where: zone C, centred on the anchor
+  form: radial darkening toward the edges (void), static
+  meaning: none
+- id: DEC-08
+  name: emblem light
+  where: zone C, inside the reserve column
+  form: radial brand.core glow (decor.light.alpha → 0 within decor.light.radius × R); breathes with DEC-04; dims while a focus scope is active
+  meaning: none — the single light source of the workspace; never changes with data
+- id: DEC-09
+  name: morphogenetic ground
+  where: view 00 only (living field overview), layer L0
+  form: static Gray-Scott texture generated once at build time from a fixed seed (< 120 KiB); breathes only by transform with the master period
+  meaning: none — never encodes data (ADR-0009, DQ-12)
 signified_enums:
 - StateSpace
 - Applicability
@@ -250,6 +436,28 @@ labelled_enums:
 - Decision3
 internal_enums:
 - TimeIndex
+perception_origin:
+  vital.amp.max: "start value, IN-1 LNP-01; calibration PE-01/PE-06"
+  vital.halo.alpha: "start value (achromatic halo, R-X2); calibration PE-16"
+  vital.lum.delta: "start value, architecture 8.6; calibration PE-16"
+  vital.gap.min: "start value, R-X1 (21.4.1); calibration PE-16/PE-17"
+  vital.h.focus: "MOT19 (light 1 → 0.6); calibration PE-03"
+  vital.h.path: "start value 9.2; calibration PE-07"
+  vital.class.V1: "DQ-11; calibration PE-11"
+  vital.class.V2: "start value 9.2; calibration PE-02"
+  vital.class.V3: "structural (reference class)"
+  phase.min.deg: "start value CAL-05; calibration PE-04"
+  phase.k.lock: "computed K1 (0.80 s lock); calibration PE-10"
+  phase.lock.eps: "structural, 21.4.5 (0.05 rad = 111 ms)"
+  potential.focus.max: "space token 8 px; calibration PE-03"
+  potential.iterations: "structural, 9.5.1"
+  potential.d.min: "start value 20.7; calibration PE-05"
+  silence.margin: "start value 10.5; calibration PE-02"
+  membrane.gap.deg: "start value 9.6.4; calibration PE-05"
+  membrane.sigma: "computed example K5/C1; per group adapted"
+  membrane.lambda: "computed example K5/C1; per group adapted"
+  homotopy.duration: "start value 20.7; calibration PE-07/PE-18"
+  homotopy.k.mov: "Pylyshyn & Storm 1988; calibration PE-07"
 sems:
 - id: SEM-001
   name: Space anchor reference
@@ -274,6 +482,8 @@ sems:
   primitive: SpaceHeader
   term: space.a
   exclusion: never for observed or reconstructed values
+  vitality: V3
+  vital_channels: [halo_luminance]
 - id: SEM-002
   name: Space anchor observed
   channels:
@@ -294,6 +504,8 @@ sems:
   primitive: SpaceHeader
   term: space.o
   exclusion: never for Ω_A or system errors
+  vitality: V3
+  vital_channels: [halo_luminance]
 - id: SEM-003
   name: Space anchor reconstructed
   channels:
@@ -320,6 +532,8 @@ sems:
   primitive: SpaceHeader
   term: space.r
   exclusion: never as secured ground truth
+  vitality: V3
+  vital_channels: [halo_luminance]
 - id: SEM-004
   name: Observed value
   channels:
@@ -338,6 +552,8 @@ sems:
   primitive: SpaceCell
   term: obs.known
   exclusion: never without source_id
+  vitality: V3
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-005
   name: Observed delayed
   channels:
@@ -354,6 +570,8 @@ sems:
   primitive: SpaceCell
   term: obs.known.stale
   exclusion: never as UNKNOWN or FALSE
+  vitality: V2
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-006
   name: Not observed
   channels:
@@ -372,6 +590,8 @@ sems:
   primitive: SpaceCell
   term: obs.unknown
   exclusion: never red; never FALSE or NOT_APPLICABLE
+  vitality: V0
+  vital_channels: []
 - id: SEM-007
   name: Not determined
   channels:
@@ -395,6 +615,8 @@ sems:
   primitive: SpaceCell
   term: rec.undetermined
   exclusion: never UNKNOWN or FALSE
+  vitality: V0
+  vital_channels: []
 - id: SEM-008
   name: Not applicable
   channels:
@@ -419,6 +641,8 @@ sems:
   primitive: SpaceCell
   term: app.na
   exclusion: not counted as gap or error
+  vitality: V0
+  vital_channels: []
 - id: SEM-009
   name: No reconstruction at tick
   channels:
@@ -439,6 +663,8 @@ sems:
   primitive: SpaceCell
   term: avail.none
   exclusion: not VIEW_DATA_UNAVAILABLE
+  vitality: V0
+  vital_channels: []
 - id: SEM-010
   name: Satisfied
   channels:
@@ -471,6 +697,8 @@ sems:
   primitive: RuleDiamond
   term: rule.true
   exclusion: never for execution completion
+  vitality: V3
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-011
   name: Violated
   channels:
@@ -504,6 +732,8 @@ sems:
   primitive: RuleDiamond
   term: rule.false
   exclusion: never for UNEVALUABLE
+  vitality: V3
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-012
   name: Not evaluable
   channels:
@@ -524,6 +754,8 @@ sems:
   primitive: RuleDiamond
   term: rule.unevaluable
   exclusion: always with reason; never FALSE
+  vitality: V0
+  vital_channels: []
 - id: SEM-013
   name: Origin test fixture
   channels:
@@ -550,6 +782,8 @@ sems:
   primitive: OriginBadge
   term: origin.fixture
   exclusion: never hidden (AK-09)
+  vitality: VX
+  vital_channels: []
 - id: SEM-014
   name: Origin synthetic
   channels:
@@ -576,6 +810,8 @@ sems:
   primitive: OriginBadge
   term: origin.synthetic
   exclusion: never for F05 outputs
+  vitality: VX
+  vital_channels: []
 - id: SEM-015
   name: Origin engine
   channels:
@@ -602,6 +838,8 @@ sems:
   primitive: OriginBadge
   term: origin.engine
   exclusion: only with a real adapter
+  vitality: VX
+  vital_channels: []
 - id: SEM-016
   name: Origin imported
   channels:
@@ -628,6 +866,8 @@ sems:
   primitive: OriginBadge
   term: origin.imported
   exclusion: distinct from FIXTURE and ENGINE
+  vitality: VX
+  vital_channels: []
 - id: SEM-017
   name: Origin illustrative
   channels:
@@ -654,6 +894,8 @@ sems:
   primitive: OriginBadge
   term: origin.illustrative
   exclusion: never as measured metric
+  vitality: VX
+  vital_channels: []
 - id: SEM-018
   name: Epistemic class
   channels:
@@ -677,6 +919,8 @@ sems:
   primitive: EpistemicChip
   term: epi
   exclusion: OPEN_REFERENCE never at DETERMINED
+  vitality: {SOURCE_OBSERVATION: V3, SOURCE_STATEMENT: V3, STRUCTURAL_DERIVATION: V2, HYPOTHESIS: V1, OPEN_REFERENCE: V0}
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-019
   name: Information barrier
   channels:
@@ -690,6 +934,8 @@ sems:
   primitive: BarrierLine
   term: barrier
   exclusion: no pass-through or hover connection
+  vitality: VX
+  vital_channels: []
 - id: SEM-020
   name: Recovery loop
   channels:
@@ -705,6 +951,8 @@ sems:
   primitive: RecoveryGateLine
   term: loop.recovery
   exclusion: never a closed automatic loop
+  vitality: VX
+  vital_channels: []
 - id: SEM-021
   name: Rational metric
   channels:
@@ -723,6 +971,8 @@ sems:
   primitive: RationalMetric
   term: metric.value
   exclusion: never without n/d; never an overall index
+  vitality: V3
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-022
   name: Undefined metric
   channels:
@@ -745,6 +995,8 @@ sems:
   primitive: UndefinedSlot
   term: metric.undefined
   exclusion: never 0.00 or 0 %
+  vitality: V0
+  vital_channels: []
 - id: SEM-023
   name: State change
   channels:
@@ -765,6 +1017,8 @@ sems:
   primitive: DeltaMark
   term: delta
   exclusion: always bound to a space (K-13)
+  vitality: VX
+  vital_channels: []
 - id: SEM-024
   name: Open structural gap
   channels:
@@ -783,6 +1037,8 @@ sems:
   primitive: GapMark
   term: gap.open
   exclusion: always with a source reference
+  vitality: V0
+  vital_channels: []
 - id: SEM-025
   name: Closed structural gap
   channels:
@@ -800,6 +1056,8 @@ sems:
   primitive: GapMark
   term: gap.closed
   exclusion: bound to the later result
+  vitality: V2
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-026
   name: Merge conflict
   channels:
@@ -820,6 +1078,8 @@ sems:
   primitive: ConflictBracket
   term: merge.conflict
   exclusion: shows UNDETERMINED or resolution by origin
+  vitality: V1
+  vital_channels: [halo_scale, halo_luminance]
 - id: SEM-027
   name: Engine datum
   channels:
@@ -836,6 +1096,8 @@ sems:
   primitive: EngineToken
   term: engine.field
   exclusion: no guessed translation (K-33)
+  vitality: VX
+  vital_channels: []
 - id: SEM-028
   name: Quarantine
   channels:
@@ -862,6 +1124,8 @@ sems:
   primitive: Quarantine
   term: msg.unavailable
   exclusion: masks stale data immediately
+  vitality: VX
+  vital_channels: []
 - id: SEM-029
   name: Termination seal
   channels:
@@ -885,6 +1149,8 @@ sems:
   primitive: TerminationSeal
   term: term
   exclusion: missing only for BLOCKED
+  vitality: VX
+  vital_channels: []
 - id: SEM-030
   name: Continuity band
   channels:
@@ -903,6 +1169,8 @@ sems:
   primitive: ContinuityBand
   term: obs.continuity
   exclusion: exact tick-range gaps
+  vitality: V3
+  vital_channels: [halo_luminance]
 - id: SEM-031
   name: Outside observation window
   channels:
@@ -919,6 +1187,8 @@ sems:
   primitive: SpaceCell
   term: obs.outside
   exclusion: never equal to UNKNOWN (SEM-006)
+  vitality: V0
+  vital_channels: []
 - id: SEM-032
   name: Execution status
   channels:
@@ -943,6 +1213,8 @@ sems:
   primitive: ExecPill
   term: exec
   exclusion: never in cells, never as rule truth
+  vitality: VX
+  vital_channels: []
 - id: SEM-033
   name: Narration card
   channels:
@@ -967,6 +1239,8 @@ sems:
   primitive: NarrationCard
   term: demo
   exclusion: never over data values, never modal
+  vitality: VX
+  vital_channels: []
 - id: SEM-034
   name: Focus ring
   channels:
@@ -985,6 +1259,8 @@ sems:
   primitive: FocusRing
   term: focus
   exclusion: no space or evaluation colour
+  vitality: VX
+  vital_channels: []
 - id: SEM-035
   name: Deviation seam
   channels:
@@ -1000,6 +1276,8 @@ sems:
   primitive: DeviationSeam
   term: dev.mismatch
   exclusion: never computed on the client
+  vitality: VX
+  vital_channels: []
 - id: SEM-036
   name: Presentation frame
   channels:
@@ -1024,6 +1302,8 @@ sems:
   primitive: PresentationFrame
   term: mode.presentation
   exclusion: no change of meaning
+  vitality: VX
+  vital_channels: []
 - id: SEM-037
   name: Coupling line
   channels:
@@ -1045,6 +1325,54 @@ sems:
   primitive: RelationEdgePath
   term: cpl
   exclusion: coupling status, separate from topology relation type (GK-04, ADR-0005)
+  vitality: VX
+  vital_channels: []
+  endpoint_vitality: {EFFECTIVE: V2, POSSIBLE: V1, UNKNOWN_OPEN: V0}
+- id: SEM-038
+  name: Linked to selection
+  channels:
+    shape: outline-offset-solid
+    color: ink.secondary
+    glyph: null
+    pattern: null
+  binds:
+  - flag: Focus.resonant
+  views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  primitive: ResonanceMark
+  term: focus.linked
+  exclusion: never a similarity, never a value agreement; only documented relations of the focused item (04.4)
+  vitality: VX
+  vital_channels: []
+- id: SEM-039
+  name: Co-respiration
+  channels:
+    shape: co-phase
+    color: ink.secondary
+    glyph: null
+    pattern: null
+  binds:
+  - flag: Organism.co_respiration
+  views: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  primitive: Halo
+  term: organism.coresp
+  exclusion: never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18)
+  vitality: VX
+  vital_channels: []
+- id: SEM-040
+  name: Decision seal
+  channels:
+    shape: seal square solid
+    color: ink.primary
+    glyph: null
+    pattern: null
+  binds:
+  - flag: AuthorityRecord.decision
+  views: [8]
+  primitive: DecisionSeal
+  term: organism.seal
+  exclusion: never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2)
+  vitality: VX
+  vital_channels: []
 unsigned_values:
   ContentAvailability:
   - AVAILABLE
