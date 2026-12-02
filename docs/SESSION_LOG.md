@@ -74,3 +74,7 @@
   Validatoren/Transducer/Profil unverändert, Audit-Test mit 33 Verstoßfällen.
 - Vierter OpenAI-Lauf (10:04) mit P5.4-Vertrag: FORWARD und INVERSE COMPLETED, 11 242 / 1 021 Tokens. Inhalt:
   FORWARD 8/9 gleich Referenz (n05 Stand t0), INVERSE `goal:n03_healthy` NOT_MET bei erfüllter Regel. P5 abgeschlossen.
+- P6 Abnahme auf `s1/p6-acceptance`: S1T-ACC-01…03 als Werkzeug `tools/cira_acceptance.py` (CI im Prozess, Staging
+  über HTTP mit eigenem Backend-Prozess), Befund Job-Ergebnis nach 202 im Hintergrundbetrieb behoben
+  (`GET /s1/exec/jobs/{id}/result`), Import-Skript `tools/cira-import.sh`. `make verify` grün: Backend 373 + 1,
+  Frontend 483. Präzisierungen ADR-S1-08; Bericht `docs/s1/reports/P6.md`.

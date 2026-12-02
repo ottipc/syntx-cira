@@ -52,6 +52,17 @@ def _dump(x: Any) -> Any:
 
 
 # ---- jobs ------------------------------------------------------------------------------------------------
+JOB_RESULTS_KEPT = 1000  # P6: results stay readable after the 202 answer (GET /s1/exec/jobs/{id}/result)
+
+
+def keep_result(app: FastAPI, job_id: str, result: dict[str, Any]) -> None:
+    """Process memory, bounded; the durable truth stays the stored artifacts (definitions, intakes, snapshots)."""
+    res = app.state.job_results
+    res[job_id] = result
+    while len(res) > JOB_RESULTS_KEPT:
+        res.pop(next(iter(res)))
+
+
 def register_data_jobs(app: FastAPI) -> None:
     app.state.job_results = {}
     jobs, data, defs = app.state.jobs, app.state.data, app.state.definitions
@@ -63,13 +74,13 @@ def register_data_jobs(app: FastAPI) -> None:
         a = args(ctx)
         d, rep = defs.validate(DefinitionKind(a["kind"]), VersionedId(**a["vid"]),
                                {DefinitionKind(k): VersionedId(**v) for k, v in a["bases"].items()})
-        app.state.job_results[ctx.job_id] = {"definition": _dump(d), "report": _dump(rep)}
+        keep_result(app, ctx.job_id, {"definition": _dump(d), "report": _dump(rep)})
         return JobOutcome(JobState.COMPLETED)
 
     def intake(ctx: Any) -> JobOutcome:
         a = args(ctx)
         ev = data.run_intake(a["intake"], a["source"], VersionedId(**a["mapping"]))
-        app.state.job_results[ctx.job_id] = {"intake": _dump(ev)}
+        keep_result(app, ctx.job_id, {"intake": _dump(ev)})
         return JobOutcome(JobState.COMPLETED if ev.status == "VALIDATED" else JobState.FAILED,
                           ev.errors[0] if ev.errors else None)
 
@@ -79,7 +90,7 @@ def register_data_jobs(app: FastAPI) -> None:
         snap = defs.snapshot(inp, [data.source_ref(s) for s in inp.sources],
                              [data.mapping(m)[1] for m in inp.mappings],
                              tuple(a["fixture_basis"]) if a.get("fixture_basis") else None)
-        app.state.job_results[ctx.job_id] = {"snapshot": _dump(snap)}
+        keep_result(app, ctx.job_id, {"snapshot": _dump(snap)})
         return JobOutcome(JobState.COMPLETED)
     jobs.register("VALIDATE", validate)
     jobs.register("INTAKE_MAP", intake)
@@ -95,7 +106,7 @@ def _submit(req: Request, kind: str, subject: str, a: dict[str, Any]) -> dict[st
     if evs[-1].error is not None:
         out["error"] = evs[-1].error.model_dump(mode="json")
     if jid in req.app.state.job_results:
-        out["result"] = req.app.state.job_results.pop(jid)
+        out["result"] = req.app.state.job_results[jid]
     return out
 
 

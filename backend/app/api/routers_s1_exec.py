@@ -15,7 +15,7 @@ from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from ..contracts.execution import ApprovalInput, CallRecord, JobState, RawResponse, ReconcileInput
+from ..contracts.execution import JOB_TERMINAL, ApprovalInput, CallRecord, JobState, RawResponse, ReconcileInput
 from ..contracts.experiment import AXIS_CLAIMS, EstimateInput, StartInput
 from ..contracts.s1_common import VersionedId
 from ..contracts.events import StageEventEnvelopeV2
@@ -233,6 +233,23 @@ def job(req: Request, job_id: str) -> JSONResponse:
     if not evs:
         raise CiraError(ErrorCode.NOT_FOUND, f"job {job_id} not found", field="F08")
     return JSONResponse([e.model_dump(mode="json") for e in evs])
+
+
+@router_s1_exec.get("/s1/exec/jobs/{job_id}/result")
+def job_result(req: Request, job_id: str) -> JSONResponse:
+    """P6 (staging acceptance): the result of a finished validation, intake or snapshot job. A job answers 202 with
+    its job_id (14.1); with background workers the result is not part of that answer and was unreachable."""
+    evs = _rt(req).jobs.events(job_id)
+    if not evs:
+        raise CiraError(ErrorCode.NOT_FOUND, f"job {job_id} not found", field="F08")
+    if evs[-1].state not in JOB_TERMINAL:
+        raise CiraError(ErrorCode.CONFLICT, f"job {job_id} is {evs[-1].state.value}; the result follows when it "
+                                            f"has finished", field="F08")
+    res = getattr(req.app.state, "job_results", {}).get(job_id)
+    if res is None:
+        raise CiraError(ErrorCode.NOT_FOUND, f"no result kept for job {job_id} (job without result, or the process "
+                                             f"was restarted; the stored artifacts remain readable)", field="F08")
+    return JSONResponse({"job_id": job_id, "state": evs[-1].state.value, "result": res})
 
 
 @router_s1_exec.post("/s1/exec/jobs/{job_id}/cancel")

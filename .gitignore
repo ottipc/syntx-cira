@@ -30,3 +30,6 @@ frontend/test-results/
 # Office lock files
 .~lock.*#
 ~$*
+
+# P6 local staging acceptance (fresh data directory and report per run)
+/staging-acceptance/
