@@ -354,17 +354,20 @@ export function RunStudio({ k }: { k: StudioKey }) {
   const v = view.data;
   const vid = v ? { id: v.series.id.id, revision: v.revisions.at(-1) ?? 0 } : null;
   return (
-    <div className="s1-studio grid-2" data-studio="run">
-      <div className="stack">
-        <Section title="s1.run.step_config"><ConfigStep k={k} /></Section>
-        <Section title="s1.run.step_series"><SeriesStep k={k} /></Section>
+    <div className="s1-studio" data-studio="run">
+      <div className="grid-2">
+        <div className="stack">
+          <Section title="s1.run.step_config"><ConfigStep k={k} /></Section>
+          <Section title="s1.run.step_series"><SeriesStep k={k} /></Section>
+        </div>
+        <div className="stack">
+          <Section title="s1.run.step_approve"><ApproveStart k={k} seriesVid={vid} /></Section>
+          {v ? <Section title="s1.run.step_monitor"><SeriesMonitor k={k} view={v} /></Section> : null}
+          <ErrorNote error={view.error} />
+        </div>
       </div>
-      <div className="stack">
-        <Section title="s1.run.step_approve"><ApproveStart k={k} seriesVid={vid} /></Section>
-        {v ? <Section title="s1.run.step_monitor"><SeriesMonitor k={k} view={v} /></Section> : null}
-        {v && !live(v.status) && v.status !== "NOT_STARTED" ? <Section title="s1.run.step_compare"><Comparison series={v.series.id.id} /></Section> : null}
-        <ErrorNote error={view.error} />
-      </div>
+      {/* the comparison spans the whole room: pairs side by side need the width */}
+      {v && !live(v.status) && v.status !== "NOT_STARTED" ? <Section title="s1.run.step_compare"><Comparison series={v.series.id.id} /></Section> : null}
     </div>
   );
 }

@@ -1189,96 +1189,224 @@ html[data-demo-phase] .shell:not(.bench) [data-focus-state="focused"] { outline:
 .living-bench .og-rescorona[data-addressed] { animation: vital-rescorona 3.5s var(--og-ease) infinite; }
 
 /* ---- S₁.2 studios (F-P0…F-P3) and S₁.3 signs SEM-041…048 --------------------------------------------------------- */
-.s1-shell { display: grid; grid-template-rows: var(--zone-a-height) auto auto 1fr; height: 100%; overflow: auto;
-  font-size: var(--type-body-size); line-height: var(--type-body-line); background: var(--col-surface-field); }
-.s1-head { display: flex; align-items: center; gap: var(--space-16); padding: 0 var(--space-16); background: var(--surface-block);
-  border-bottom: var(--border-width-base) solid var(--border-block); min-width: 0; }
-.s1-nav { display: flex; gap: var(--space-16); align-items: baseline; }
-.s1-nav a { color: var(--ink-2); text-decoration: none; padding: var(--space-4) 0; border-bottom: var(--border-width-emphasis) solid transparent; }
-.s1-nav a[aria-current="page"] { color: var(--ink-1); border-bottom-color: var(--col-brand-core); }
+/* One CIRA room: the studios stand on the same field, ambient emblem and panel language as the analysis. Colour keeps
+   its S₀ meaning: space colours mark the studio's subject (data = defined world, AI = reconstruction, run = the whole
+   loop in the brand light), evaluation colours mark states (coherent · partial · violation), absence stays void. */
+.s1-shell { --s1-accent: var(--col-brand-core); display: grid; grid-template-rows: var(--zone-a-height) auto 1fr; height: 100%; overflow: hidden;
+  font-size: var(--type-body-size); line-height: var(--type-body-line); background: var(--col-surface-void); }
+.s1-shell[data-studio-shell="data"] { --s1-accent: var(--col-space-actual); }
+.s1-shell[data-studio-shell="ai"] { --s1-accent: var(--col-space-reconstructed); }
+.s1-shell { --s1-accent-tint: color-mix(in srgb, var(--s1-accent) 9%, transparent); --s1-accent-line: color-mix(in srgb, var(--s1-accent) 55%, var(--border-block)); }
+
+/* zone A: wordmark · back to the analysis · the studio chain · language */
+.s1-head { display: flex; align-items: center; gap: var(--space-24); padding: 0 var(--space-16); background: var(--surface-block); min-width: 0;
+  border-bottom: var(--border-width-base) solid var(--border-block); box-shadow: inset 0 calc(var(--border-width-base) * -1) 0 var(--s1-accent-tint); }
 .s1-head .spacer { flex: 1; }
-.s1-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); flex-wrap: wrap;
-  padding: var(--space-8) var(--space-16); border-bottom: var(--border-width-base) solid var(--border-block); }
-.s1-status { display: flex; gap: var(--space-24); flex-wrap: wrap; }
+.s1-back { display: inline-flex; gap: var(--space-8); align-items: center; color: var(--ink-2); text-decoration: none; font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform); }
+.s1-back:hover { color: var(--ink-1); }
+.s1-nav { display: flex; align-items: center; }
+.s1-nav-step { display: inline-flex; align-items: center; }
+.s1-nav-link { width: var(--space-32); height: var(--border-width-base); margin: 0 var(--space-8);
+  background: linear-gradient(90deg, var(--border-block), var(--s1-accent-line), var(--border-block)); }
+.s1-nav a { display: inline-flex; gap: var(--space-8); align-items: center; color: var(--ink-2); text-decoration: none;
+  padding: var(--space-4) var(--space-12); border: var(--border-width-base) solid transparent; border-radius: var(--space-16);
+  transition: border-color var(--motion-hover) var(--ease-settle), background-color var(--motion-hover) var(--ease-settle); }
+.s1-nav a:hover { color: var(--ink-1); border-color: var(--border-block); }
+.s1-nav a[aria-current="page"] { color: var(--ink-1); border-color: var(--s1-accent-line); background: var(--s1-accent-tint); }
+.s1-nav .mono-value { color: var(--ink-3); }
+/* studio nodes in the space silhouettes of S₀: data square (actual), AI inset square (reconstructed), run ring (brand) */
+.s1-nav-node { width: var(--space-8); height: var(--space-8); flex: none; border: var(--border-width-emphasis) solid var(--ink-3); }
+[data-studio-link="data"] .s1-nav-node { border-color: var(--col-space-actual); }
+[data-studio-link="ai"] .s1-nav-node { border-color: var(--col-space-reconstructed); border-radius: var(--radius-reconstructed);
+  box-shadow: inset 0 0 0 var(--border-width-base) var(--col-surface-void), inset 0 0 0 var(--space-4) var(--col-space-reconstructed); }
+[data-studio-link="run"] .s1-nav-node { border-color: var(--col-brand-core); border-radius: 50%; }
+.s1-nav a[aria-current="page"] .s1-nav-node { background: var(--s1-accent); }
+[data-studio-link="ai"][aria-current="page"] .s1-nav-node { background: transparent; }
+
+/* operating band: pills in the S₀ exec-pill shape */
+.s1-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); flex-wrap: wrap; z-index: var(--z-chrome);
+  padding: var(--space-8) var(--space-16); background: var(--surface-block); border-bottom: var(--border-width-base) solid var(--border-block); }
+.s1-status { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }
+.s1-pill { display: inline-flex; gap: var(--space-8); align-items: center; padding: 0 var(--space-12); border: var(--border-width-base) solid var(--col-border-strong);
+  border-radius: var(--space-12); font-size: var(--type-micro-size); line-height: var(--type-micro-line); letter-spacing: var(--type-micro-tracking);
+  text-transform: var(--type-micro-transform); color: var(--ink-1); white-space: nowrap; }
+.s1-pill .mono-value { text-transform: none; color: var(--ink-2); }
+.s1-pill-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--ink-3); }
+.s1-pill[data-tone="ok"] { border-color: color-mix(in srgb, var(--col-eval-coherent) 45%, var(--col-border-strong)); }
+.s1-pill[data-tone="ok"] .s1-pill-dot { background: var(--col-eval-coherent); animation: s1-breathe var(--motion-brand-breath) ease-in-out infinite; }
+.s1-pill[data-tone="halt"] { border-color: color-mix(in srgb, var(--col-eval-violation) 55%, var(--col-border-strong)); }
+.s1-pill[data-tone="halt"] .s1-pill-dot { background: var(--col-eval-violation); }
+.s1-pill[data-tone="paused"] { border-style: dashed; }
 .s1-token { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
-.s1-step { margin: 0; padding: var(--space-8) var(--space-16); }
-.s1-main { padding: 0 var(--space-16) var(--space-32); min-width: 0; }
-.s1-studio { align-items: start; }
-.s1-section { min-width: 0; }
-.s1-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-8); margin-bottom: var(--space-8); }
-.s1-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-32) * 7), 1fr)); gap: var(--space-8) var(--space-12); }
+.s1-token .s1-field { flex-direction: row; align-items: center; }
+
+/* zone C: the shared CIRA field with the ambient emblem behind the reserve ground */
+.s1-shell > .s1-main { grid-area: auto; min-height: 0; }
+.s1-content { padding: var(--space-24) var(--space-24) var(--space-32); }
+.s1-studio-head { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-12); align-items: center; margin-bottom: var(--space-16); }
+.s1-studio-head .s1-step { grid-column: 2; margin: var(--space-4) 0 0; }
+.s1-studio-mark { width: var(--space-12); height: var(--space-12); border: var(--border-width-emphasis) solid var(--s1-accent); background: var(--s1-accent-tint); }
+[data-studio-shell="ai"] .s1-studio-mark { border-radius: var(--radius-reconstructed); box-shadow: inset 0 0 0 var(--border-width-emphasis) var(--col-surface-void), inset 0 0 0 var(--space-8) var(--s1-accent); }
+[data-studio-shell="run"] .s1-studio-mark { border-radius: 50%; box-shadow: 0 0 var(--space-12) var(--s1-accent-tint); }
+.s1-studio, .s1-studio > .grid-2 { align-items: start; }
+.s1-studio > .grid-2 + .s1-section { margin-top: var(--space-16); }
+.s1-studio > *, .s1-studio .stack > * { min-width: 0; }
+.s1-section { min-width: 0; position: relative; border-top-color: var(--s1-accent-line); background: color-mix(in srgb, var(--surface-block) 92%, transparent); }
+.s1-section::before { content: ""; position: absolute; left: calc(var(--border-width-base) * -1); top: calc(var(--border-width-base) * -1);
+  width: var(--space-32); height: var(--border-width-emphasis); background: var(--s1-accent); }
+.s1-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-8); margin-bottom: var(--space-12); }
+.s1-section-head .section-title { margin: 0; }
+
+/* forms: void wells, accent focus, labels in the micro register */
+.s1-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-32) * 7), 1fr)); gap: var(--space-12) var(--space-16); }
 .s1-field { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .s1-field-label { font-size: var(--type-micro-size); line-height: var(--type-micro-line); letter-spacing: var(--type-micro-tracking);
   text-transform: var(--type-micro-transform); color: var(--ink-2); }
-.s1-field input, .s1-field select, .s1-field textarea, .s1-calls input { background: var(--col-surface-void); color: var(--ink-1);
-  border: var(--border-width-base) solid var(--col-border-strong); padding: var(--space-4) var(--space-8); font: inherit; min-width: 0; }
+.s1-shell input:not([type="checkbox"]), .s1-shell select, .s1-shell textarea { background: var(--col-surface-void); color: var(--ink-1);
+  border: var(--border-width-base) solid var(--col-border-strong); padding: var(--space-4) var(--space-8); font: inherit; min-width: 0;
+  transition: border-color var(--motion-hover) var(--ease-settle), box-shadow var(--motion-hover) var(--ease-settle); }
+.s1-shell input:not([type="checkbox"]):focus, .s1-shell select:focus, .s1-shell textarea:focus { outline: none; border-color: var(--s1-accent);
+  box-shadow: 0 0 0 var(--border-width-base) var(--s1-accent-tint); }
+.s1-shell input::placeholder, .s1-shell textarea::placeholder { color: var(--ink-3); }
+.s1-shell input[type="checkbox"] { accent-color: var(--s1-accent); }
 .s1-field textarea.mono-value, .s1-json-view { font-family: var(--type-mono-value-family); font-size: var(--type-mono-value-size); }
 .s1-json-view { max-height: calc(var(--space-32) * 8); overflow: auto; margin: 0; white-space: pre-wrap; }
-.s1-field-help { font-size: var(--type-micro-size); }
-.s1-field-error, .s1-error { color: var(--col-eval-violation); }
-.s1-error { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: baseline; padding: var(--space-8);
-  border-left: var(--border-width-emphasis) solid var(--col-eval-violation); background: var(--col-surface-void); }
-.s1-primary { border-color: var(--col-brand-core); color: var(--ink-1); }
+.s1-field-help { font-size: var(--type-micro-size); color: var(--ink-3); }
+.s1-field-error { color: var(--col-eval-violation); }
+
+/* actions: the primary step is a pill in the brand light (like "Living organism"), others stay quiet */
+.s1-shell .btn { border-radius: var(--space-4); transition: border-color var(--motion-hover) var(--ease-settle), background-color var(--motion-hover) var(--ease-settle); }
+.s1-shell .btn:hover:not(:disabled) { border-color: var(--ink-2); }
+.s1-shell .s1-primary { border-color: var(--s1-accent); color: var(--ink-1); border-radius: var(--space-16); padding-left: var(--space-16); padding-right: var(--space-16);
+  background: var(--s1-accent-tint); }
+.s1-shell .s1-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--s1-accent) 18%, transparent); border-color: var(--s1-accent); }
+.s1-shell .s1-primary:disabled { border-color: var(--col-border-strong); background: transparent; }
+a.s1-primary { display: inline-flex; text-decoration: none; }
+.s1-shell .chip[aria-selected="true"], .s1-shell .chip[aria-pressed="true"] { border-color: var(--s1-accent); background: var(--s1-accent-tint); }
+.s1-shell [role="tablist"] { gap: var(--space-4); margin-bottom: var(--space-8); }
+
+/* messages: error with the violation edge, pending in the brand breath */
+.s1-error { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: baseline; padding: var(--space-8) var(--space-12); color: var(--ink-1);
+  border-left: var(--border-width-emphasis) solid var(--col-eval-violation); background: color-mix(in srgb, var(--col-eval-violation) 8%, var(--col-surface-void)); }
+.s1-error .mono-value { color: var(--col-eval-violation); }
 .s1-pending { display: flex; gap: var(--space-8); align-items: center; color: var(--ink-2); }
-.s1-pending-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--col-space-observed);
-  animation: s1-breathe calc(var(--motion-brand-breath) / 7) ease-in-out infinite; }
+.s1-pending-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--s1-accent);
+  box-shadow: 0 0 var(--space-8) var(--s1-accent); animation: s1-breathe calc(var(--motion-brand-breath) / 7) ease-in-out infinite; }
 .s1-kv { display: flex; flex-direction: column; gap: var(--space-4); }
+.s1-kv > .secondary { font-size: var(--type-micro-size); letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform); }
 .s1-links { display: inline-flex; gap: var(--space-12); align-items: baseline; flex-wrap: wrap; }
-.s1-links a, .s1-studio a { color: var(--col-space-observed); }
-.s1-list td, .s1-calls td, .s1-cells td, .s1-matrix td, .s1-theta td, .s1-groups td { padding: var(--space-4) var(--space-8);
-  border-bottom: var(--border-width-base) solid var(--border-block); vertical-align: baseline; }
-.s1-list tr[aria-selected="true"] { background: var(--col-surface-focus); }
-.s1-kind { border-top: var(--border-width-base) solid var(--border-block); padding-top: var(--space-8); }
-.s1-ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
-.s1-ladder li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-8); align-items: baseline; }
-.s1-ladder li > .secondary { grid-column: 2 / -1; }
-.s1-axis { border: var(--border-width-base) solid var(--border-block); padding: var(--space-8); margin: 0; }
-.s1-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-32) * 6), 1fr)); gap: var(--space-4); list-style: none; padding: 0; }
-.s1-slots li { display: flex; gap: var(--space-8); align-items: baseline; }
+.s1-content a:not(.btn):not(.s1-primary) { color: var(--s1-accent); text-underline-offset: var(--space-4); }
+
+/* tables and lists */
+.s1-list td, .s1-calls td, .s1-cells td, .s1-matrix td, .s1-theta td, .s1-groups td, .s1-dispositions td { padding: var(--space-4) var(--space-8);
+  border-bottom: var(--border-width-base) solid var(--border-block); vertical-align: middle; }
+.s1-list tr, .s1-cells tr, .s1-matrix tbody tr { transition: background-color var(--motion-hover) var(--ease-settle); }
+.s1-list tbody tr:hover, .s1-cells tbody tr:hover, .s1-matrix tbody tr:hover { background: color-mix(in srgb, var(--ink-1) 4%, transparent); }
+.s1-list tr[aria-selected="true"] { background: var(--s1-accent-tint); box-shadow: inset var(--border-width-emphasis) 0 0 var(--s1-accent); }
+.s1-matrix th, .s1-theta th { text-align: left; font-size: var(--type-micro-size); letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform);
+  color: var(--ink-2); padding: var(--space-4) var(--space-8); border-bottom: var(--border-width-emphasis) solid var(--border-block); }
+.s1-kind { border-top: var(--border-width-base) solid var(--border-block); padding-top: var(--space-12); }
+.s1-kind > header .mono-value:first-child { color: var(--ink-1); }
+.s1-selection { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+.s1-selection li { display: flex; gap: var(--space-8); align-items: baseline; padding-left: var(--space-12); border-left: var(--border-width-emphasis) solid var(--s1-accent-line); }
+.s1-axis { border: var(--border-width-base) solid var(--border-block); padding: var(--space-8) var(--space-12); margin: 0; }
+.s1-axis legend { padding: 0 var(--space-4); }
+.s1-axis .chip, .s1-list .chip { display: inline-flex; gap: var(--space-4); align-items: center; }
+.s1-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-32) * 8), 1fr)); gap: var(--space-4) var(--space-12); list-style: none; padding: 0; }
+.s1-slots li { display: flex; gap: var(--space-8); align-items: center; justify-content: space-between; padding: var(--space-4) 0;
+  border-bottom: var(--border-width-base) solid var(--border-block); }
+.s1-slots li .mono-value { white-space: nowrap; }
 .s1-coord { display: inline-flex; gap: var(--space-4); margin-right: var(--space-12); }
 .s1-matrix { overflow-x: auto; }
 .s1-matrix + .s1-matrix { margin-top: var(--space-16); }
-.s1-matrix th { text-align: left; font-size: var(--type-micro-size); color: var(--ink-2); padding: var(--space-4) var(--space-8); }
+.s1-matrix > header { margin-bottom: var(--space-4); }
+.s1-matrix td [data-sign] { color: var(--ink-1); }
+.s1-matrix td .s1-elig { display: block; margin: var(--space-4) 0 0; }
+.s1-monitor { border-left: var(--border-width-emphasis) solid var(--s1-accent-line); padding-left: var(--space-12); }
 
-/* SEM-048 run rhythm (S₁.3 05): one rhythm per state; motion only under the brand breath, none under reduced motion */
-.s1-run { display: inline-flex; gap: var(--space-4); align-items: center; white-space: nowrap; }
-.s1-run-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--ink-2); }
+/* readiness R0–R4 as a cascade: one line, one node per level, the node carries the evaluation colour */
+.s1-ladder { list-style: none; margin: 0; padding: 0 0 0 var(--space-4); display: grid; gap: var(--space-8); position: relative; }
+.s1-ladder::before { content: ""; position: absolute; left: calc(var(--space-4) + var(--space-4) / 2); top: var(--space-8); bottom: var(--space-8);
+  width: var(--border-width-base); background: var(--border-block); }
+.s1-ladder li { display: grid; grid-template-columns: auto auto 1fr auto; gap: var(--space-8); align-items: center; position: relative; }
+.s1-ladder li > .secondary { grid-column: 3 / -1; font-size: var(--type-micro-size); }
+.s1-ladder li::before { content: ""; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--col-surface-void);
+  border: var(--border-width-emphasis) solid var(--ink-3); z-index: 1; }
+.s1-ladder li[data-state="READY"]::before { border-color: var(--col-eval-coherent); background: var(--col-eval-coherent); }
+.s1-ladder li[data-state="NOT_READY"]::before { border-color: var(--col-eval-violation); background: var(--col-eval-violation); }
+.s1-ladder li[data-state="UNKNOWN"]::before { border-style: dashed; border-color: var(--col-open-epistemic); }
+.s1-ladder li > .row { justify-self: end; }
+.s1-ladder li > .mono-value:first-of-type { color: var(--ink-2); }
+
+/* SEM-048 run rhythm (S₁.3 05) in the exec-pill shape; one rhythm per state, still under reduced motion */
+.s1-run { display: inline-flex; gap: var(--space-8); align-items: center; white-space: nowrap; }
+.s1-run:has(> span:not(.s1-run-dot)) { padding: 0 var(--space-8); border: var(--border-width-base) solid var(--col-border-strong); border-radius: var(--space-12);
+  font-size: var(--type-micro-size); line-height: var(--type-micro-line); letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform); }
+.s1-run-dot { width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--ink-2); flex: none; }
 .s1-run[data-rhythm="calm"] .s1-run-dot { background: var(--col-eval-coherent); animation: s1-breathe var(--motion-brand-breath) ease-in-out infinite; }
+.s1-run[data-rhythm="calm"] { border-color: color-mix(in srgb, var(--col-eval-coherent) 45%, var(--col-border-strong)); }
 .s1-run[data-rhythm="split"] .s1-run-dot { background: linear-gradient(90deg, var(--col-eval-coherent) 50%, var(--col-eval-partial) 50%);
   animation: s1-breathe var(--motion-brand-breath) ease-in-out infinite; }
-.s1-run[data-rhythm="active"] .s1-run-dot { background: var(--col-space-observed); animation: s1-breathe calc(var(--motion-brand-breath) / 2) ease-in-out infinite; }
+.s1-run[data-rhythm="split"] { border-color: color-mix(in srgb, var(--col-eval-partial) 45%, var(--col-border-strong)); }
+.s1-run[data-rhythm="active"] .s1-run-dot { background: var(--col-brand-core); box-shadow: 0 0 var(--space-8) var(--col-brand-core);
+  animation: s1-breathe calc(var(--motion-brand-breath) / 2) ease-in-out infinite; }
 .s1-run[data-rhythm="beacon"] .s1-run-dot { background: var(--col-space-observed); animation: s1-beacon calc(var(--motion-brand-breath) / 7) ease-in-out infinite; }
+.s1-run[data-rhythm="beacon"] { border-style: dashed; border-color: var(--col-space-observed); }
 .s1-run[data-rhythm="paused"] .s1-run-dot { background: transparent; border: var(--border-width-emphasis) solid var(--col-eval-partial); }
+.s1-run[data-rhythm="paused"] { border-style: dashed; }
 .s1-run[data-rhythm="decayed"] .s1-run-dot { background: var(--ink-3); }
+.s1-run[data-rhythm="decayed"] { color: var(--ink-2); }
 .s1-run[data-rhythm="halt"] .s1-run-dot { background: var(--col-eval-violation); animation: s1-halt calc(var(--motion-brand-breath) / 8) steps(2, jump-none) 2; }
-.s1-run[data-rhythm="still"] .s1-run-dot { background: var(--col-open-absent); }
+.s1-run[data-rhythm="halt"] { border-color: color-mix(in srgb, var(--col-eval-violation) 55%, var(--col-border-strong)); }
+.s1-run[data-rhythm="still"] .s1-run-dot { background: transparent; border: var(--border-width-base) solid var(--col-open-absent); }
 @keyframes s1-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes s1-beacon { 0%, 100% { opacity: 1; } 25% { opacity: 0.3; } 50% { opacity: 1; } 75% { opacity: 0.3; } }
 @keyframes s1-halt { 0% { opacity: 1; } 100% { opacity: 0.4; } }
-/* SEM-041 dispatch uncertain: dashed double ring; SEM-042 maturity contour; SEM-043 origin seal; SEM-044 preview frame */
-.s1-dispatch { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-4); color: var(--col-space-observed);
-  border: var(--border-width-emphasis) dashed var(--col-space-observed); border-radius: var(--space-12); }
-.s1-maturity { display: inline-flex; padding: 0 var(--space-8); border: var(--border-width-base) solid var(--ink-2); border-radius: var(--space-12);
-  font-size: var(--type-micro-size); color: var(--ink-2); }
-.s1-maturity[data-status="FROZEN"] { border-width: var(--border-width-emphasis); color: var(--ink-1); }
-.s1-maturity[data-status="INVALID"], .s1-maturity[data-status="STALE"] { border-style: dashed; }
-.s1-maturity[data-status="RETIRED"] { color: var(--ink-3); border-color: var(--ink-3); }
-.s1-origin { display: inline-flex; gap: var(--space-4); align-items: center; font-size: var(--type-micro-size); color: var(--ink-2);
-  padding: 0 var(--space-4); border: var(--border-width-base) solid var(--ink-2); }
-.s1-origin[data-origin="CUSTOMER"] { border-width: var(--border-width-emphasis); color: var(--ink-1); }
-.s1-preview { border: var(--border-width-base) dotted var(--ink-3); padding: var(--space-8); }
+
+/* SEM-041 send outcome unknown: dashed double ring in the observed colour (an event in the world, not yet known) */
+.s1-dispatch { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); color: var(--col-space-observed);
+  border: var(--border-width-emphasis) dashed var(--col-space-observed); border-radius: var(--space-12); font-size: var(--type-micro-size);
+  box-shadow: 0 0 0 var(--border-width-emphasis) var(--col-surface-void), 0 0 0 calc(var(--border-width-emphasis) * 2) color-mix(in srgb, var(--col-space-observed) 40%, transparent); }
+/* SEM-042 maturity: a contour that hardens from draft (dashed) to frozen (double, crystalline); the dot is the evaluation */
+.s1-maturity { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); border: var(--border-width-base) dashed var(--ink-3);
+  border-radius: var(--space-12); font-size: var(--type-micro-size); line-height: var(--type-micro-line); color: var(--ink-2); white-space: nowrap; }
+.s1-maturity::before { content: ""; width: var(--space-4); height: var(--space-4); border-radius: 50%; background: var(--ink-3); }
+.s1-maturity[data-status="VALID"] { border-style: solid; border-color: var(--ink-2); color: var(--ink-1); }
+.s1-maturity[data-status="VALID"]::before { background: var(--col-eval-coherent); }
+.s1-maturity[data-status="REVIEW"]::before, .s1-maturity[data-status="STALE_BASE"]::before { background: var(--col-eval-partial); }
+.s1-maturity[data-status="INVALID"] { border-color: var(--col-eval-violation); }
+.s1-maturity[data-status="INVALID"]::before { background: var(--col-eval-violation); }
+.s1-maturity[data-status="FROZEN"] { border-style: double; border-width: calc(var(--border-width-emphasis) * 1.5); border-color: var(--col-brand-core); color: var(--ink-1); }
+.s1-maturity[data-status="FROZEN"]::before { background: var(--col-brand-core); border-radius: 0; transform: rotate(45deg); }
+.s1-maturity[data-status="RETIRED"] { color: var(--ink-3); border-color: var(--ink-3); text-decoration: line-through; }
+/* SEM-043 origin seal in the S₀ origin-badge language: synthetic hatched (like the test fixture), customer doubled and solid */
+.s1-origin { display: inline-flex; gap: var(--space-4); align-items: center; font-size: var(--type-micro-size); line-height: var(--type-micro-line);
+  letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform); color: var(--ink-2); padding: 0 var(--space-8);
+  border: var(--border-width-base) solid var(--ink-2); white-space: nowrap; }
+.s1-origin[data-origin="SYNTHETIC"] { padding-left: calc(var(--space-16) + var(--space-4)); background-repeat: no-repeat; background-size: var(--space-16) 100%;
+  background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-fixture-stripe-size),
+  color-mix(in srgb, var(--ink-2) calc(var(--pattern-fixture-stripe-opacity) * 100%), transparent) 0 calc(var(--pattern-fixture-stripe-size) * 2)); }
+.s1-origin[data-origin="CUSTOMER"] { border-style: double; border-width: calc(var(--border-width-emphasis) * 2); color: var(--ink-1); }
+/* SEM-044 preview frame: dotted contour, an open-information hatch on its label strip; never reads as a result */
+.s1-preview { border: var(--border-width-base) dotted var(--ink-3); padding: var(--space-8) var(--space-12); max-width: 100%; box-sizing: border-box; overflow-x: auto;
+  background: color-mix(in srgb, var(--col-surface-void) 60%, transparent); }
 .s1-preview-head { display: flex; justify-content: space-between; gap: var(--space-8); font-size: var(--type-micro-size); color: var(--ink-3);
-  margin-bottom: var(--space-4); }
-/* SEM-045 not evaluable: empty slot, motionless (V0); SEM-046 eligibility; SEM-047 owner seal */
-.s1-absent { display: inline-flex; gap: var(--space-4); color: var(--col-open-absent); }
+  letter-spacing: var(--type-micro-tracking); text-transform: var(--type-micro-transform); margin: calc(var(--space-8) * -1) calc(var(--space-12) * -1) var(--space-8);
+  padding: var(--space-4) var(--space-12); border-bottom: var(--border-width-base) dotted var(--ink-3);
+  background-image: repeating-linear-gradient(45deg, transparent 0 var(--pattern-open-hatch-size),
+  color-mix(in srgb, var(--col-open-epistemic) calc(var(--pattern-open-hatch-opacity) * 100%), transparent) 0 calc(var(--pattern-open-hatch-size) + var(--border-width-base))); }
+/* SEM-045 not evaluable: an empty slot on void, motionless (V0), never a zero */
+.s1-absent { display: inline-flex; gap: var(--space-4); align-items: center; padding: 0 var(--space-8); color: var(--col-open-absent);
+  border: var(--border-width-base) dashed var(--col-open-absent); background: var(--col-surface-void); font-size: var(--type-micro-size); }
+/* SEM-046 repeat evidence; SEM-047 owner decision in the brand light */
 .s1-elig { margin-left: var(--space-4); font-size: var(--type-micro-size); color: var(--ink-3); }
-.s1-elig[data-eligibility="ELIGIBLE"] { color: var(--col-eval-coherent); }
+.s1-elig[data-elig="ELIGIBLE"], .s1-elig[data-elig="ELIGIBLE_MEASUREMENT"] { color: var(--col-eval-coherent); }
 .s1-owner { display: inline-flex; gap: var(--space-4); align-items: center; color: var(--ink-1); font-weight: var(--type-section-weight); }
-@media (prefers-reduced-motion: reduce) { .s1-run-dot, .s1-pending-dot { animation: none; } }
-.s1-studio > *, .s1-studio .stack > * { min-width: 0; }
-.s1-preview, .s1-section table.data { overflow-x: auto; }
-.s1-preview { max-width: 100%; box-sizing: border-box; }
-.s1-axis .chip, .s1-list .chip { display: inline-flex; gap: var(--space-4); align-items: center; }
-.s1-axis legend { padding: 0 var(--space-4); }
+.s1-owner > span:first-child { color: var(--col-brand-core); }
+@media (prefers-reduced-motion: reduce) { .s1-run-dot, .s1-pending-dot, .s1-pill-dot { animation: none; } }
 /* S₁.2 entry into the studios at the end of the view rail, set apart by a hairline */
 .rail .rail-studios { margin-top: var(--space-8); border-top: var(--border-width-base) solid var(--border-block); padding-top: var(--space-8); }
+/* comparison: only deviations are coloured (partial = needs a look); agreement stays in the neutral ink */
+.s1-matrix tr:not([data-state-cmp="COMPARABLE"]) td:nth-child(7), .s1-matrix tr:not([data-numeric-cmp="EVALUABLE"]) td:nth-child(8) { color: var(--col-eval-partial); }
+.s1-matrix td:nth-child(2) { font-size: var(--type-micro-size); }

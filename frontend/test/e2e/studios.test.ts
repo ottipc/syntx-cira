@@ -175,7 +175,9 @@ describe("[S1.2-180s] the three studios against the real backend", () => {
     await p.locator('[data-cell] [data-term="s1.run.open_cell"]').first().click();
     const bench = await p.locator('[data-action="open-bench"]').first().getAttribute("href");
     expect(bench).toMatch(/^\/bench\/living\/exp:/);
-    await p.screenshot({ path: join(app, "test-results", "studio-run.png"), fullPage: true });
+    await p.screenshot({ path: join(app, "test-results", "studio-run.png") });
+    await p.locator('[data-part="comparison"]').evaluate((e) => e.closest("section")?.scrollIntoView({ block: "start" }));
+    await p.screenshot({ path: join(app, "test-results", "studio-compare.png") });
     const seconds = (Date.now() - t0) / 1000;
     expect(errors).toEqual([]);
     expect(blocked).toEqual([]);
