@@ -654,7 +654,227 @@ export type TermKey =
   | "demo.v3"
   | "demo.v4"
   | "demo.v5"
-  | "authority.pending";
+  | "authority.pending"
+  | "s1.nav.label"
+  | "s1.nav.studios"
+  | "s1.nav.analysis"
+  | "s1.nav.data"
+  | "s1.nav.ai"
+  | "s1.nav.run"
+  | "s1.step.data"
+  | "s1.step.ai"
+  | "s1.step.run"
+  | "s1.status.service"
+  | "s1.status.ready"
+  | "s1.status.not_ready"
+  | "s1.status.no_vault"
+  | "s1.status.interrupted"
+  | "s1.token.label"
+  | "s1.token.remember"
+  | "s1.token.use"
+  | "s1.token.set"
+  | "s1.token.clear"
+  | "s1.token.needed"
+  | "s1.loading"
+  | "s1.schema_unavailable"
+  | "s1.form.unset"
+  | "s1.form.json_invalid"
+  | "s1.save_revision"
+  | "s1.new_revision"
+  | "s1.remove"
+  | "s1.to_run"
+  | "s1.open_bench"
+  | "s1.open_analysis"
+  | "s1.rec.authenticate"
+  | "s1.rec.approve"
+  | "s1.rec.reload"
+  | "s1.rec.reduce"
+  | "s1.rec.fix"
+  | "s1.rec.credential"
+  | "s1.rec.wait"
+  | "s1.rec.not_found"
+  | "s1.rec.none"
+  | "s1.rec.not_sent"
+  | "s1.rec.resend"
+  | "s1.rec.abandon"
+  | "s1.ai.catalog"
+  | "s1.ai.providers"
+  | "s1.ai.credentials"
+  | "s1.ai.models"
+  | "s1.ai.parameters"
+  | "s1.ai.profiles"
+  | "s1.ai.presets"
+  | "s1.ai.probe"
+  | "s1.ai.models_listed"
+  | "s1.ai.customer_data"
+  | "s1.ai.customer_on"
+  | "s1.ai.customer_off"
+  | "s1.ai.store_secret"
+  | "s1.ai.secret_note"
+  | "s1.ai.new_secret"
+  | "s1.ai.rotate"
+  | "s1.ai.revoke"
+  | "s1.ai.params_unset"
+  | "s1.ai.binding"
+  | "s1.ai.seal"
+  | "s1.ai.sealed"
+  | "s1.ai.r0"
+  | "s1.ai.r1"
+  | "s1.ai.r2"
+  | "s1.ai.r3"
+  | "s1.ai.r4"
+  | "s1.data.way_a"
+  | "s1.data.way_b"
+  | "s1.data.selection"
+  | "s1.data.file"
+  | "s1.data.upload"
+  | "s1.data.source"
+  | "s1.data.mapping"
+  | "s1.data.preview_mapping"
+  | "s1.data.previewing"
+  | "s1.data.intake"
+  | "s1.data.derive_hint"
+  | "s1.data.create"
+  | "s1.data.choose"
+  | "s1.data.validate"
+  | "s1.data.validating"
+  | "s1.data.freeze"
+  | "s1.data.retire"
+  | "s1.data.theta"
+  | "s1.data.theta_pending"
+  | "s1.data.limits"
+  | "s1.data.visible_nodes"
+  | "s1.data.observable_attributes"
+  | "s1.data.target_validity"
+  | "s1.data.tick"
+  | "s1.data.known"
+  | "s1.data.unknown"
+  | "s1.data.na"
+  | "s1.data.bundle"
+  | "s1.data.m06"
+  | "s1.data.snapshot"
+  | "s1.data.snapshotting"
+  | "s1.data.snapshot_frozen"
+  | "s1.run.step_config"
+  | "s1.run.step_series"
+  | "s1.run.step_approve"
+  | "s1.run.step_monitor"
+  | "s1.run.step_compare"
+  | "s1.run.snapshot"
+  | "s1.run.need_snapshot"
+  | "s1.run.need_binding"
+  | "s1.run.no_binding"
+  | "s1.run.all_ticks"
+  | "s1.run.stability_off"
+  | "s1.run.save_config"
+  | "s1.run.replicates"
+  | "s1.run.plan_series"
+  | "s1.run.cells"
+  | "s1.run.preflight"
+  | "s1.run.checking"
+  | "s1.run.planned_calls"
+  | "s1.run.max_calls"
+  | "s1.run.in_tokens"
+  | "s1.run.out_tokens"
+  | "s1.run.customer_release"
+  | "s1.run.approve"
+  | "s1.run.reject"
+  | "s1.run.approved"
+  | "s1.run.start"
+  | "s1.run.cancel"
+  | "s1.run.resume"
+  | "s1.run.calls"
+  | "s1.run.open_cell"
+  | "s1.run.completed"
+  | "s1.run.partial"
+  | "s1.run.running"
+  | "s1.run.queued"
+  | "s1.run.sent_unknown"
+  | "s1.run.interrupted"
+  | "s1.run.cancelled"
+  | "s1.run.failed"
+  | "s1.run.blocked"
+  | "s1.run.na"
+  | "s1.run.unknown"
+  | "s1.cmp.no_ranking"
+  | "s1.cmp.metric"
+  | "s1.cmp.pair"
+  | "s1.cmp.controlled"
+  | "s1.cmp.identity"
+  | "s1.cmp.left"
+  | "s1.cmp.right"
+  | "s1.cmp.state"
+  | "s1.cmp.numeric"
+  | "s1.sem.dispatch"
+  | "s1.sem.maturity"
+  | "s1.sem.origin"
+  | "s1.sem.preview"
+  | "s1.sem.absent"
+  | "s1.sem.m10"
+  | "s1.sem.owner"
+  | "s1.sem.run"
+  | "s1.mat.draft"
+  | "s1.mat.valid"
+  | "s1.mat.review"
+  | "s1.mat.invalid"
+  | "s1.mat.frozen"
+  | "s1.mat.stale"
+  | "s1.mat.retired"
+  | "s1.origin.customer"
+  | "s1.origin.synthetic"
+  | "s1.absent.zero_den"
+  | "s1.absent.missing"
+  | "s1.absent.not_planned"
+  | "s1.m10.eligible"
+  | "s1.m10.static"
+  | "s1.m10.legacy"
+  | "s1.m10.not"
+  | "s1.f.label"
+  | "s1.f.id"
+  | "s1.f.family_id"
+  | "s1.f.endpoint"
+  | "s1.f.endpoint_class"
+  | "s1.f.auth_scheme"
+  | "s1.f.auth_header_name"
+  | "s1.f.settings"
+  | "s1.f.customer_data_allowed"
+  | "s1.f.rate_limit_rpm"
+  | "s1.f.rate_limit_tpm"
+  | "s1.f.provider"
+  | "s1.f.model"
+  | "s1.f.model_id"
+  | "s1.f.pinning"
+  | "s1.f.context_window_tokens"
+  | "s1.f.max_output_tokens"
+  | "s1.f.context_bound"
+  | "s1.f.values"
+  | "s1.f.parameters"
+  | "s1.f.profile"
+  | "s1.f.credential"
+  | "s1.f.alias"
+  | "s1.f.secret"
+  | "s1.f.purpose"
+  | "s1.f.forward_instructions"
+  | "s1.f.inverse_instructions"
+  | "s1.f.format"
+  | "s1.f.origin"
+  | "s1.f.kind"
+  | "s1.f.payload"
+  | "s1.f.derive_from_fixture"
+  | "s1.f.derive_from_revision"
+  | "s1.f.library_id"
+  | "s1.f.source_format"
+  | "s1.f.targets"
+  | "s1.f.collections"
+  | "s1.f.scalars"
+  | "s1.f.unmapped_policy"
+  | "s1.f.binding"
+  | "s1.f.sweep_ticks"
+  | "s1.f.stability_tick"
+  | "s1.f.max_calls"
+  | "s1.f.max_output_tokens_total"
+  | "s1.f.rationale"
+  | "s1.f.note";
 
 export type Lang = "en" | "de";
 export interface TermEntry { en: string; de: string; params: readonly string[] }
@@ -1313,6 +1533,226 @@ export const TERMS: Readonly<Record<TermKey, TermEntry>> = {
   "demo.v4": { en: "What happens with recovery proposals?", de: "Was passiert mit Wiederherstellungsvorschlägen?", params: [] },
   "demo.v5": { en: "Where are the gaps?", de: "Wo sind die Lücken?", params: [] },
   "authority.pending": { en: "Pending", de: "Ausstehend", params: [] },
+  "s1.nav.label": { en: "Studios", de: "Studios", params: [] },
+  "s1.nav.studios": { en: "Studios", de: "Studios", params: [] },
+  "s1.nav.analysis": { en: "Analysis", de: "Analyse", params: [] },
+  "s1.nav.data": { en: "Data", de: "Daten", params: [] },
+  "s1.nav.ai": { en: "AI", de: "KI", params: [] },
+  "s1.nav.run": { en: "Run & series", de: "Lauf & Reihe", params: [] },
+  "s1.step.data": { en: "Choose and freeze the data the run will see.", de: "Daten wählen und einfrieren, die der Lauf sehen wird.", params: [] },
+  "s1.step.ai": { en: "Choose the AI and seal it into a binding.", de: "KI wählen und als Bindung versiegeln.", params: [] },
+  "s1.step.run": { en: "Plan, approve, run and compare.", de: "Planen, freigeben, laufen lassen, vergleichen.", params: [] },
+  "s1.status.service": { en: "Service", de: "Dienst", params: [] },
+  "s1.status.ready": { en: "Ready", de: "Bereit", params: [] },
+  "s1.status.not_ready": { en: "Not ready", de: "Nicht bereit", params: [] },
+  "s1.status.no_vault": { en: "Secret store unavailable", de: "Geheimnisspeicher nicht verfügbar", params: [] },
+  "s1.status.interrupted": { en: "{n} jobs interrupted at start", de: "{n} Aufträge beim Start unterbrochen", params: ["n"] },
+  "s1.token.label": { en: "Owner token", de: "Eigentümer-Token", params: [] },
+  "s1.token.remember": { en: "Keep for this tab", de: "Für diesen Tab merken", params: [] },
+  "s1.token.use": { en: "Use token", de: "Token verwenden", params: [] },
+  "s1.token.set": { en: "Owner", de: "Eigentümer", params: [] },
+  "s1.token.clear": { en: "Sign out", de: "Abmelden", params: [] },
+  "s1.token.needed": { en: "The studios work with the owner token.", de: "Die Studios arbeiten mit dem Eigentümer-Token.", params: [] },
+  "s1.loading": { en: "Loading…", de: "Lädt…", params: [] },
+  "s1.schema_unavailable": { en: "Form not available", de: "Formular nicht verfügbar", params: [] },
+  "s1.form.unset": { en: "not set", de: "nicht gesetzt", params: [] },
+  "s1.form.json_invalid": { en: "Not valid JSON", de: "Kein gültiges JSON", params: [] },
+  "s1.save_revision": { en: "Save revision", de: "Revision speichern", params: [] },
+  "s1.new_revision": { en: "New revision", de: "Neue Revision", params: [] },
+  "s1.remove": { en: "Remove", de: "Entfernen", params: [] },
+  "s1.to_run": { en: "To run & series", de: "Zu Lauf & Reihe", params: [] },
+  "s1.open_bench": { en: "Open organism", de: "Organismus öffnen", params: [] },
+  "s1.open_analysis": { en: "Open analysis", de: "Analyse öffnen", params: [] },
+  "s1.rec.authenticate": { en: "Enter the owner token.", de: "Eigentümer-Token eingeben.", params: [] },
+  "s1.rec.approve": { en: "An owner approval is needed.", de: "Eine Freigabe des Eigentümers ist nötig.", params: [] },
+  "s1.rec.reload": { en: "Changed meanwhile – reload and try again.", de: "Zwischenzeitlich geändert – neu laden und erneut versuchen.", params: [] },
+  "s1.rec.reduce": { en: "Too large for a preview – reduce it.", de: "Zu groß für eine Vorschau – verkleinern.", params: [] },
+  "s1.rec.fix": { en: "Correct the marked field.", de: "Das markierte Feld korrigieren.", params: [] },
+  "s1.rec.credential": { en: "Provide a valid credential.", de: "Gültige Zugangsdaten hinterlegen.", params: [] },
+  "s1.rec.wait": { en: "Service not ready – try again shortly.", de: "Dienst nicht bereit – gleich erneut versuchen.", params: [] },
+  "s1.rec.not_found": { en: "Not found.", de: "Nicht gefunden.", params: [] },
+  "s1.rec.none": { en: "No further step offered.", de: "Kein weiterer Schritt vorgesehen.", params: [] },
+  "s1.rec.not_sent": { en: "Not sent", de: "Nicht gesendet", params: [] },
+  "s1.rec.resend": { en: "Allow resend", de: "Erneutes Senden erlauben", params: [] },
+  "s1.rec.abandon": { en: "Abandon", de: "Aufgeben", params: [] },
+  "s1.ai.catalog": { en: "Building blocks", de: "Bausteine", params: [] },
+  "s1.ai.providers": { en: "Providers", de: "Anbieter", params: [] },
+  "s1.ai.credentials": { en: "Credentials", de: "Zugangsdaten", params: [] },
+  "s1.ai.models": { en: "Models", de: "Modelle", params: [] },
+  "s1.ai.parameters": { en: "Parameters", de: "Parameter", params: [] },
+  "s1.ai.profiles": { en: "Profiles", de: "Profile", params: [] },
+  "s1.ai.presets": { en: "Start from", de: "Ausgehend von", params: [] },
+  "s1.ai.probe": { en: "Check", de: "Prüfen", params: [] },
+  "s1.ai.models_listed": { en: "{n} models listed", de: "{n} Modelle gelistet", params: ["n"] },
+  "s1.ai.customer_data": { en: "Customer data", de: "Kundendaten", params: [] },
+  "s1.ai.customer_on": { en: "Customer data released", de: "Kundendaten freigegeben", params: [] },
+  "s1.ai.customer_off": { en: "Synthetic data only", de: "Nur synthetische Daten", params: [] },
+  "s1.ai.store_secret": { en: "Store in vault", de: "Im Tresor ablegen", params: [] },
+  "s1.ai.secret_note": { en: "The secret goes straight into the vault and is never shown again.", de: "Das Geheimnis geht direkt in den Tresor und wird nie wieder angezeigt.", params: [] },
+  "s1.ai.new_secret": { en: "New secret", de: "Neues Geheimnis", params: [] },
+  "s1.ai.rotate": { en: "Rotate", de: "Rotieren", params: [] },
+  "s1.ai.revoke": { en: "Revoke", de: "Widerrufen", params: [] },
+  "s1.ai.params_unset": { en: "Only the values you set are sent.", de: "Nur gesetzte Werte werden gesendet.", params: [] },
+  "s1.ai.binding": { en: "Binding", de: "Bindung", params: [] },
+  "s1.ai.seal": { en: "Seal binding", de: "Bindung versiegeln", params: [] },
+  "s1.ai.sealed": { en: "Sealed", de: "Versiegelt", params: [] },
+  "s1.ai.r0": { en: "Parts complete", de: "Bausteine vollständig", params: [] },
+  "s1.ai.r1": { en: "Credential", de: "Zugangsdaten", params: [] },
+  "s1.ai.r2": { en: "Profile and contract", de: "Profil und Vertrag", params: [] },
+  "s1.ai.r3": { en: "Run approval", de: "Laufreigabe", params: [] },
+  "s1.ai.r4": { en: "Endpoint reachable", de: "Endpunkt erreichbar", params: [] },
+  "s1.data.way_a": { en: "Own data", de: "Eigene Daten", params: [] },
+  "s1.data.way_b": { en: "Definition library", de: "Definitionsbibliothek", params: [] },
+  "s1.data.selection": { en: "Selection", de: "Auswahl", params: [] },
+  "s1.data.file": { en: "File", de: "Datei", params: [] },
+  "s1.data.upload": { en: "Upload", de: "Hochladen", params: [] },
+  "s1.data.source": { en: "Source", de: "Quelle", params: [] },
+  "s1.data.mapping": { en: "Mapping", de: "Zuordnung", params: [] },
+  "s1.data.preview_mapping": { en: "Preview mapping", de: "Zuordnung vorschauen", params: [] },
+  "s1.data.previewing": { en: "Preview is being computed…", de: "Vorschau wird berechnet…", params: [] },
+  "s1.data.intake": { en: "Take in", de: "Übernehmen", params: [] },
+  "s1.data.derive_hint": { en: "Start from a fixture, an earlier revision or your own content.", de: "Aus einer Vorlage, einer früheren Revision oder eigenem Inhalt beginnen.", params: [] },
+  "s1.data.create": { en: "Create definition", de: "Definition anlegen", params: [] },
+  "s1.data.choose": { en: "Choose", de: "Wählen", params: [] },
+  "s1.data.validate": { en: "Validate", de: "Prüfen", params: [] },
+  "s1.data.validating": { en: "Validation running…", de: "Prüfung läuft…", params: [] },
+  "s1.data.freeze": { en: "Freeze", de: "Einfrieren", params: [] },
+  "s1.data.retire": { en: "Retire", de: "Zurückziehen", params: [] },
+  "s1.data.theta": { en: "Preview observation", de: "Beobachtung vorschauen", params: [] },
+  "s1.data.theta_pending": { en: "Observation preview is being computed…", de: "Beobachtungsvorschau wird berechnet…", params: [] },
+  "s1.data.limits": { en: "Preview limit: {nodes} nodes · {ticks} ticks", de: "Vorschaugrenze: {nodes} Knoten · {ticks} Ticks", params: ["nodes", "ticks"] },
+  "s1.data.visible_nodes": { en: "Visible nodes", de: "Sichtbare Knoten", params: [] },
+  "s1.data.observable_attributes": { en: "Observable attributes", de: "Beobachtbare Attribute", params: [] },
+  "s1.data.target_validity": { en: "Target", de: "Zielbild", params: [] },
+  "s1.data.tick": { en: "Tick", de: "Tick", params: [] },
+  "s1.data.known": { en: "Known", de: "Bekannt", params: [] },
+  "s1.data.unknown": { en: "Unknown", de: "Unbekannt", params: [] },
+  "s1.data.na": { en: "Not applicable", de: "Nicht anwendbar", params: [] },
+  "s1.data.bundle": { en: "Context", de: "Kontext", params: [] },
+  "s1.data.m06": { en: "Observed share", de: "Beobachteter Anteil", params: [] },
+  "s1.data.snapshot": { en: "Freeze dataset", de: "Datensatz einfrieren", params: [] },
+  "s1.data.snapshotting": { en: "Dataset is being frozen…", de: "Datensatz wird eingefroren…", params: [] },
+  "s1.data.snapshot_frozen": { en: "Dataset frozen", de: "Datensatz eingefroren", params: [] },
+  "s1.run.step_config": { en: "1 · Configuration", de: "1 · Konfiguration", params: [] },
+  "s1.run.step_series": { en: "2 · Series", de: "2 · Reihe", params: [] },
+  "s1.run.step_approve": { en: "3 · Check and approve", de: "3 · Prüfen und freigeben", params: [] },
+  "s1.run.step_monitor": { en: "4 · Run", de: "4 · Lauf", params: [] },
+  "s1.run.step_compare": { en: "5 · Comparison", de: "5 · Vergleich", params: [] },
+  "s1.run.snapshot": { en: "Dataset", de: "Datensatz", params: [] },
+  "s1.run.need_snapshot": { en: "Choose a dataset first", de: "Zuerst einen Datensatz wählen", params: [] },
+  "s1.run.need_binding": { en: "Seal an AI binding", de: "Eine KI-Bindung versiegeln", params: [] },
+  "s1.run.no_binding": { en: "No AI (stored results)", de: "Ohne KI (gespeicherte Ergebnisse)", params: [] },
+  "s1.run.all_ticks": { en: "all ticks", de: "alle Ticks", params: [] },
+  "s1.run.stability_off": { en: "off", de: "aus", params: [] },
+  "s1.run.save_config": { en: "Save configuration", de: "Konfiguration speichern", params: [] },
+  "s1.run.replicates": { en: "{n} repeats", de: "{n} Wiederholungen", params: ["n"] },
+  "s1.run.plan_series": { en: "Plan series", de: "Reihe planen", params: [] },
+  "s1.run.cells": { en: "{n} cells", de: "{n} Zellen", params: ["n"] },
+  "s1.run.preflight": { en: "Check plan", de: "Plan prüfen", params: [] },
+  "s1.run.checking": { en: "Plan is being checked…", de: "Plan wird geprüft…", params: [] },
+  "s1.run.planned_calls": { en: "Planned calls", de: "Geplante Aufrufe", params: [] },
+  "s1.run.max_calls": { en: "At most, with retries", de: "Höchstens, mit Wiederholungen", params: [] },
+  "s1.run.in_tokens": { en: "Input tokens at most", de: "Eingabe-Token höchstens", params: [] },
+  "s1.run.out_tokens": { en: "Output tokens at most", de: "Ausgabe-Token höchstens", params: [] },
+  "s1.run.customer_release": { en: "I release customer data for this run.", de: "Ich gebe Kundendaten für diesen Lauf frei.", params: [] },
+  "s1.run.approve": { en: "Approve", de: "Freigeben", params: [] },
+  "s1.run.reject": { en: "Reject", de: "Ablehnen", params: [] },
+  "s1.run.approved": { en: "Owner decision", de: "Entscheidung des Eigentümers", params: [] },
+  "s1.run.start": { en: "Start", de: "Starten", params: [] },
+  "s1.run.cancel": { en: "Cancel", de: "Abbrechen", params: [] },
+  "s1.run.resume": { en: "Resume", de: "Fortsetzen", params: [] },
+  "s1.run.calls": { en: "Calls", de: "Aufrufe", params: [] },
+  "s1.run.open_cell": { en: "Details", de: "Details", params: [] },
+  "s1.run.completed": { en: "Completed", de: "Abgeschlossen", params: [] },
+  "s1.run.partial": { en: "Partial", de: "Teilweise", params: [] },
+  "s1.run.running": { en: "Running", de: "Läuft", params: [] },
+  "s1.run.queued": { en: "Waiting", de: "Wartet", params: [] },
+  "s1.run.sent_unknown": { en: "Sent? unknown", de: "Gesendet? unbekannt", params: [] },
+  "s1.run.interrupted": { en: "Interrupted", de: "Unterbrochen", params: [] },
+  "s1.run.cancelled": { en: "Cancelled", de: "Abgebrochen", params: [] },
+  "s1.run.failed": { en: "Failed", de: "Fehlgeschlagen", params: [] },
+  "s1.run.blocked": { en: "Blocked", de: "Blockiert", params: [] },
+  "s1.run.na": { en: "Not applicable", de: "Nicht anwendbar", params: [] },
+  "s1.run.unknown": { en: "Unknown state", de: "Unbekannter Zustand", params: [] },
+  "s1.cmp.no_ranking": { en: "Pairs side by side – no ranking.", de: "Paare nebeneinander – keine Rangfolge.", params: [] },
+  "s1.cmp.metric": { en: "Metric", de: "Kennzahl", params: [] },
+  "s1.cmp.pair": { en: "Pair", de: "Paar", params: [] },
+  "s1.cmp.controlled": { en: "Controlled", de: "Kontrolliert", params: [] },
+  "s1.cmp.identity": { en: "Identity", de: "Identität", params: [] },
+  "s1.cmp.left": { en: "Left", de: "Links", params: [] },
+  "s1.cmp.right": { en: "Right", de: "Rechts", params: [] },
+  "s1.cmp.state": { en: "State comparison", de: "Zustandsvergleich", params: [] },
+  "s1.cmp.numeric": { en: "Difference", de: "Differenz", params: [] },
+  "s1.sem.dispatch": { en: "Send outcome unknown", de: "Sendeergebnis unbekannt", params: [] },
+  "s1.sem.maturity": { en: "Maturity", de: "Reifegrad", params: [] },
+  "s1.sem.origin": { en: "Origin", de: "Herkunft", params: [] },
+  "s1.sem.preview": { en: "Preview", de: "Vorschau", params: [] },
+  "s1.sem.absent": { en: "Not evaluable", de: "Nicht auswertbar", params: [] },
+  "s1.sem.m10": { en: "Repeat evidence", de: "Wiederholungsnachweis", params: [] },
+  "s1.sem.owner": { en: "Owner decision", de: "Entscheidung des Eigentümers", params: [] },
+  "s1.sem.run": { en: "Run state", de: "Laufzustand", params: [] },
+  "s1.mat.draft": { en: "Draft", de: "Entwurf", params: [] },
+  "s1.mat.valid": { en: "Valid", de: "Gültig", params: [] },
+  "s1.mat.review": { en: "Needs review", de: "Zu prüfen", params: [] },
+  "s1.mat.invalid": { en: "Invalid", de: "Ungültig", params: [] },
+  "s1.mat.frozen": { en: "Frozen", de: "Eingefroren", params: [] },
+  "s1.mat.stale": { en: "Outdated", de: "Veraltet", params: [] },
+  "s1.mat.retired": { en: "Retired", de: "Zurückgezogen", params: [] },
+  "s1.origin.customer": { en: "Customer data", de: "Kundendaten", params: [] },
+  "s1.origin.synthetic": { en: "Synthetic", de: "Synthetisch", params: [] },
+  "s1.absent.zero_den": { en: "No basis (0)", de: "Keine Basis (0)", params: [] },
+  "s1.absent.missing": { en: "Missing", de: "Fehlt", params: [] },
+  "s1.absent.not_planned": { en: "Not planned", de: "Nicht geplant", params: [] },
+  "s1.m10.eligible": { en: "Repeat evidence", de: "Wiederholung belegt", params: [] },
+  "s1.m10.static": { en: "Static case", de: "Statischer Fall", params: [] },
+  "s1.m10.legacy": { en: "Earlier run", de: "Früherer Lauf", params: [] },
+  "s1.m10.not": { en: "No repeat evidence", de: "Keine Wiederholung", params: [] },
+  "s1.f.label": { en: "Label", de: "Bezeichnung", params: [] },
+  "s1.f.id": { en: "Existing id (new revision)", de: "Bestehende ID (neue Revision)", params: [] },
+  "s1.f.family_id": { en: "Interface family", de: "Schnittstellenfamilie", params: [] },
+  "s1.f.endpoint": { en: "Endpoint", de: "Endpunkt", params: [] },
+  "s1.f.endpoint_class": { en: "Endpoint class", de: "Endpunktklasse", params: [] },
+  "s1.f.auth_scheme": { en: "Authentication", de: "Authentifizierung", params: [] },
+  "s1.f.auth_header_name": { en: "Header name", de: "Header-Name", params: [] },
+  "s1.f.settings": { en: "Settings", de: "Einstellungen", params: [] },
+  "s1.f.customer_data_allowed": { en: "Customer data allowed", de: "Kundendaten erlaubt", params: [] },
+  "s1.f.rate_limit_rpm": { en: "Requests per minute", de: "Anfragen pro Minute", params: [] },
+  "s1.f.rate_limit_tpm": { en: "Tokens per minute", de: "Token pro Minute", params: [] },
+  "s1.f.provider": { en: "Provider", de: "Anbieter", params: [] },
+  "s1.f.model": { en: "Model", de: "Modell", params: [] },
+  "s1.f.model_id": { en: "Model id", de: "Modell-ID", params: [] },
+  "s1.f.pinning": { en: "Pinning", de: "Festlegung", params: [] },
+  "s1.f.context_window_tokens": { en: "Context window (tokens)", de: "Kontextfenster (Token)", params: [] },
+  "s1.f.max_output_tokens": { en: "Max. output tokens", de: "Max. Ausgabe-Token", params: [] },
+  "s1.f.context_bound": { en: "Context bound", de: "Kontextgrenze", params: [] },
+  "s1.f.values": { en: "Values", de: "Werte", params: [] },
+  "s1.f.parameters": { en: "Parameters", de: "Parameter", params: [] },
+  "s1.f.profile": { en: "Profile", de: "Profil", params: [] },
+  "s1.f.credential": { en: "Credential", de: "Zugangsdaten", params: [] },
+  "s1.f.alias": { en: "Alias", de: "Alias", params: [] },
+  "s1.f.secret": { en: "Secret", de: "Geheimnis", params: [] },
+  "s1.f.purpose": { en: "Purpose", de: "Zweck", params: [] },
+  "s1.f.forward_instructions": { en: "Instruction forward", de: "Anweisung vorwärts", params: [] },
+  "s1.f.inverse_instructions": { en: "Instruction inverse", de: "Anweisung invers", params: [] },
+  "s1.f.format": { en: "Format", de: "Format", params: [] },
+  "s1.f.origin": { en: "Origin", de: "Herkunft", params: [] },
+  "s1.f.kind": { en: "Kind", de: "Art", params: [] },
+  "s1.f.payload": { en: "Content", de: "Inhalt", params: [] },
+  "s1.f.derive_from_fixture": { en: "From fixture", de: "Aus Vorlage", params: [] },
+  "s1.f.derive_from_revision": { en: "From revision", de: "Aus Revision", params: [] },
+  "s1.f.library_id": { en: "Library id", de: "Bibliotheks-ID", params: [] },
+  "s1.f.source_format": { en: "Source format", de: "Quellformat", params: [] },
+  "s1.f.targets": { en: "Targets", de: "Ziele", params: [] },
+  "s1.f.collections": { en: "Collections", de: "Sammlungen", params: [] },
+  "s1.f.scalars": { en: "Single values", de: "Einzelwerte", params: [] },
+  "s1.f.unmapped_policy": { en: "Unmapped fields", de: "Nicht zugeordnete Felder", params: [] },
+  "s1.f.binding": { en: "AI binding", de: "KI-Bindung", params: [] },
+  "s1.f.sweep_ticks": { en: "Reconstruction ticks", de: "Rekonstruktions-Ticks", params: [] },
+  "s1.f.stability_tick": { en: "Repeat tick", de: "Wiederholungs-Tick", params: [] },
+  "s1.f.max_calls": { en: "Max. calls", de: "Max. Aufrufe", params: [] },
+  "s1.f.max_output_tokens_total": { en: "Max. output tokens total", de: "Max. Ausgabe-Token gesamt", params: [] },
+  "s1.f.rationale": { en: "Rationale", de: "Begründung", params: [] },
+  "s1.f.note": { en: "Note", de: "Notiz", params: [] },
 };
 
 export const TERM_StateSpace = {

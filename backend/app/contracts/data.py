@@ -316,10 +316,18 @@ class ThetaTick(Frozen):
     m06_projection_d: int | None = None
 
 
+class PreviewLimits(Frozen):
+    """The limits the preview was computed under (PreviewEnvelope.limits, v1.1 14.1; T-5 / ADR-S1-09 #5)."""
+
+    max_nodes: int
+    max_ticks: int
+
+
 class ThetaPreview(Frozen):
     """Preview, never persisted, never sent to F05/F08 (v1.1 09.8)."""
 
     kind: Literal["PREVIEW"] = "PREVIEW"
+    limits: PreviewLimits | None = None
     visible_nodes: tuple[StableId, ...]
     observable_attributes: int
     ticks: tuple[ThetaTick, ...]

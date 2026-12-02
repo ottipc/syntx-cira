@@ -799,5 +799,93 @@
     "flag": "AuthorityRecord.decision"
    }
   ]
+ },
+ "SEM-041": {
+  "primitive": "DispatchMark",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.dispatch.SENT_UNKNOWN"
+   }
+  ]
+ },
+ "SEM-042": {
+  "primitive": "MaturityRing",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.definition.status"
+   }
+  ]
+ },
+ "SEM-043": {
+  "primitive": "OriginSeal",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.dataset.origin"
+   }
+  ]
+ },
+ "SEM-044": {
+  "primitive": "PreviewFrame",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.preview"
+   }
+  ]
+ },
+ "SEM-045": {
+  "primitive": "NotEvaluable",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.numeric.not_evaluable"
+   }
+  ]
+ },
+ "SEM-046": {
+  "primitive": "EligibilityMark",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.m10.eligibility"
+   }
+  ]
+ },
+ "SEM-047": {
+  "primitive": "OwnerSeal",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.owner.decision"
+   }
+  ]
+ },
+ "SEM-048": {
+  "primitive": "RunRhythm",
+  "views": [
+   20
+  ],
+  "binds": [
+   {
+    "flag": "S1.run.state"
+   }
+  ]
  }
 }

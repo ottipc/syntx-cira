@@ -44,6 +44,14 @@
 | SEM-038 | Linked to selection | outline-offset-solid | `ink.secondary` | — | — | Focus.resonant | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | ResonanceMark | `focus.linked` | never a similarity, never a value agreement; only documented relations of the focused item (04.4) |
 | SEM-039 | Co-respiration | co-phase | `ink.secondary` | — | — | Organism.co_respiration | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | Halo | `organism.coresp` | never a similarity or a value agreement; only a declared coupling component of the rest graph (ADR-0009, LNP-18) |
 | SEM-040 | Decision seal | seal square solid | `ink.primary` | — | — | AuthorityRecord.decision | 8 | DecisionSeal | `organism.seal` | never without an AuthorityRecord in the projection; never animated; achromatic (LNP-39 R2) |
+| SEM-041 | Dispatch uncertain | ring dashed double-pulse | `space.observed` | ? | dashed.ring | S1.dispatch.SENT_UNKNOWN | 20 | DispatchMark | `s1.sem.dispatch` | never epistemic openness (UNKNOWN, SEM-006) and never FAILED; waits for the owner's reconcile (S₁.3 SEM-S1-01, v1.1 13.5) |
+| SEM-042 | Configuration maturity | contour ring | `ink.secondary` | — | — | S1.definition.status | 20 | MaturityRing | `s1.sem.maturity` | configuration time only (T_cfg); never a run status (S₁.3 SEM-S1-02) |
+| SEM-043 | Dataset origin seal | seal badge | `ink.secondary` | ◇ | — | S1.dataset.origin | 20 | OriginSeal | `s1.sem.origin` | dataset origin (SYNTHETIC | CUSTOMER), inherited through definitions, snapshots and runs; never the S₀ data origin (S₁.3 SEM-S1-03, INV-19) |
+| SEM-044 | Preview frame | dotted frame | `ink.muted` | — | dotted | S1.preview | 20 | PreviewFrame | `s1.sem.preview` | a preview is never a permit and never a stored measurement (S₁.3 SEM-S1-04, v1.1 14.1) |
+| SEM-045 | Not evaluable | empty value slot | `open.absent` | ∅ | — | S1.numeric.not_evaluable | 20 | NotEvaluable | `s1.sem.absent` | never the value 0; zero denominator, missing input and not planned stay distinct (S₁.3 SEM-S1-05) |
+| SEM-046 | Repeat-run evidence | check mark | `eval.coherent` | ✓ | — | S1.m10.eligibility | 20 | EligibilityMark | `s1.sem.m10` | an eligible measurement, a static reproduction and a legacy result stay distinct (S₁.3 SEM-S1-06) |
+| SEM-047 | Owner decision | hand seal | `ink.primary` | ⚑ | — | S1.owner.decision | 20 | OwnerSeal | `s1.sem.owner` | approvals, freezes and reconciles by the owner; never a reconstruction conflict (S₁.3 SEM-S1-07, FB-27) |
+| SEM-048 | Run state rhythm | rhythm pill | `ink.primary` | — | — | S1.run.state | 20 | RunRhythm | `s1.sem.run` | seven states with seven rhythms in the studios; COMPLETED and PARTIAL never share a rhythm (S₁.3 05, COR-14) |
 
 ## Decoration (no sign)
 

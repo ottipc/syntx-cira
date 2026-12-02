@@ -658,3 +658,223 @@
 | `demo.v4` | deep path | What happens with recovery proposals? | Was passiert mit Wiederherstellungsvorschlägen? | deep-dive path |
 | `demo.v5` | deep path | Where are the gaps? | Wo sind die Lücken? | deep-dive path |
 | `authority.pending` | PENDING | Pending | Ausstehend | Decision3 |
+| `s1.nav.label` | ui | Studios | Studios | studio navigation label |
+| `s1.nav.studios` | ui | Studios | Studios | link from the analysis to the S1 studios |
+| `s1.nav.analysis` | ui | Analysis | Analyse | back to the S0 analysis views |
+| `s1.nav.data` | ui | Data | Daten | data studio |
+| `s1.nav.ai` | ui | AI | KI | AI studio |
+| `s1.nav.run` | ui | Run & series | Lauf & Reihe | run and series studio |
+| `s1.step.data` | ui | Choose and freeze the data the run will see. | Daten wählen und einfrieren, die der Lauf sehen wird. | data studio purpose line |
+| `s1.step.ai` | ui | Choose the AI and seal it into a binding. | KI wählen und als Bindung versiegeln. | AI studio purpose line |
+| `s1.step.run` | ui | Plan, approve, run and compare. | Planen, freigeben, laufen lassen, vergleichen. | run studio purpose line |
+| `s1.status.service` | ui | Service | Dienst | liveness of the backend |
+| `s1.status.ready` | ui | Ready | Bereit | readiness ready |
+| `s1.status.not_ready` | ui | Not ready | Nicht bereit | readiness not ready |
+| `s1.status.no_vault` | ui | Secret store unavailable | Geheimnisspeicher nicht verfügbar | vault not available |
+| `s1.status.interrupted` | ui | {n} jobs interrupted at start | {n} Aufträge beim Start unterbrochen | jobs interrupted on process start |
+| `s1.token.label` | ui | Owner token | Eigentümer-Token | owner token input |
+| `s1.token.remember` | ui | Keep for this tab | Für diesen Tab merken | store token in session storage |
+| `s1.token.use` | ui | Use token | Token verwenden | apply token |
+| `s1.token.set` | ui | Owner | Eigentümer | owner token present |
+| `s1.token.clear` | ui | Sign out | Abmelden | forget the owner token |
+| `s1.token.needed` | ui | The studios work with the owner token. | Die Studios arbeiten mit dem Eigentümer-Token. | token missing |
+| `s1.loading` | ui | Loading… | Lädt… | pending read |
+| `s1.schema_unavailable` | ui | Form not available | Formular nicht verfügbar | schema could not be read |
+| `s1.form.unset` | ui | not set | nicht gesetzt | unset field (never filled with a default) |
+| `s1.form.json_invalid` | ui | Not valid JSON | Kein gültiges JSON | json field parse error |
+| `s1.save_revision` | ui | Save revision | Revision speichern | store a new revision |
+| `s1.new_revision` | ui | New revision | Neue Revision | start the next revision from the latest |
+| `s1.remove` | ui | Remove | Entfernen | remove from selection |
+| `s1.to_run` | ui | To run & series | Zu Lauf & Reihe | hand over to the run studio |
+| `s1.open_bench` | ui | Open organism | Organismus öffnen | open the living bench for an experiment |
+| `s1.open_analysis` | ui | Open analysis | Analyse öffnen | open the S0 views for an experiment |
+| `s1.rec.authenticate` | ui | Enter the owner token. | Eigentümer-Token eingeben. | recovery 401 |
+| `s1.rec.approve` | ui | An owner approval is needed. | Eine Freigabe des Eigentümers ist nötig. | recovery 403 |
+| `s1.rec.reload` | ui | Changed meanwhile – reload and try again. | Zwischenzeitlich geändert – neu laden und erneut versuchen. | recovery 409 |
+| `s1.rec.reduce` | ui | Too large for a preview – reduce it. | Zu groß für eine Vorschau – verkleinern. | recovery 413 |
+| `s1.rec.fix` | ui | Correct the marked field. | Das markierte Feld korrigieren. | recovery 422 |
+| `s1.rec.credential` | ui | Provide a valid credential. | Gültige Zugangsdaten hinterlegen. | recovery 424 |
+| `s1.rec.wait` | ui | Service not ready – try again shortly. | Dienst nicht bereit – gleich erneut versuchen. | recovery 503 |
+| `s1.rec.not_found` | ui | Not found. | Nicht gefunden. | recovery 404 |
+| `s1.rec.none` | ui | No further step offered. | Kein weiterer Schritt vorgesehen. | no recovery offered |
+| `s1.rec.not_sent` | ui | Not sent | Nicht gesendet | reconcile MARK_NOT_SENT |
+| `s1.rec.resend` | ui | Allow resend | Erneutes Senden erlauben | reconcile AUTHORIZE_RESEND |
+| `s1.rec.abandon` | ui | Abandon | Aufgeben | reconcile ABANDON |
+| `s1.ai.catalog` | ui | Building blocks | Bausteine | AI building blocks |
+| `s1.ai.providers` | ui | Providers | Anbieter | tab |
+| `s1.ai.credentials` | ui | Credentials | Zugangsdaten | tab |
+| `s1.ai.models` | ui | Models | Modelle | tab |
+| `s1.ai.parameters` | ui | Parameters | Parameter | tab |
+| `s1.ai.profiles` | ui | Profiles | Profile | tab |
+| `s1.ai.presets` | ui | Start from | Ausgehend von | presets fill the form; every value stays editable |
+| `s1.ai.probe` | ui | Check | Prüfen | probe the provider |
+| `s1.ai.models_listed` | ui | {n} models listed | {n} Modelle gelistet | probe model list size |
+| `s1.ai.customer_data` | ui | Customer data | Kundendaten | customer data release of the provider |
+| `s1.ai.customer_on` | ui | Customer data released | Kundendaten freigegeben | provider allows customer data |
+| `s1.ai.customer_off` | ui | Synthetic data only | Nur synthetische Daten | provider blocks customer data |
+| `s1.ai.store_secret` | ui | Store in vault | Im Tresor ablegen | create credential |
+| `s1.ai.secret_note` | ui | The secret goes straight into the vault and is never shown again. | Das Geheimnis geht direkt in den Tresor und wird nie wieder angezeigt. | secret handling |
+| `s1.ai.new_secret` | ui | New secret | Neues Geheimnis | rotation input |
+| `s1.ai.rotate` | ui | Rotate | Rotieren | rotate credential |
+| `s1.ai.revoke` | ui | Revoke | Widerrufen | revoke credential |
+| `s1.ai.params_unset` | ui | Only the values you set are sent. | Nur gesetzte Werte werden gesendet. | unset parameters stay unset |
+| `s1.ai.binding` | ui | Binding | Bindung | sealed binding section |
+| `s1.ai.seal` | ui | Seal binding | Bindung versiegeln | create binding |
+| `s1.ai.sealed` | ui | Sealed | Versiegelt | binding sealed |
+| `s1.ai.r0` | ui | Parts complete | Bausteine vollständig | readiness R0 |
+| `s1.ai.r1` | ui | Credential | Zugangsdaten | readiness R1 |
+| `s1.ai.r2` | ui | Profile and contract | Profil und Vertrag | readiness R2 |
+| `s1.ai.r3` | ui | Run approval | Laufreigabe | readiness R3 |
+| `s1.ai.r4` | ui | Endpoint reachable | Endpunkt erreichbar | readiness R4 |
+| `s1.data.way_a` | ui | Own data | Eigene Daten | way A: customer source |
+| `s1.data.way_b` | ui | Definition library | Definitionsbibliothek | way B: library |
+| `s1.data.selection` | ui | Selection | Auswahl | chosen definitions |
+| `s1.data.file` | ui | File | Datei | upload file |
+| `s1.data.upload` | ui | Upload | Hochladen | create source |
+| `s1.data.source` | ui | Source | Quelle | source picker |
+| `s1.data.mapping` | ui | Mapping | Zuordnung | mapping picker |
+| `s1.data.preview_mapping` | ui | Preview mapping | Zuordnung vorschauen | mapping preview |
+| `s1.data.previewing` | ui | Preview is being computed… | Vorschau wird berechnet… | pending preview |
+| `s1.data.intake` | ui | Take in | Übernehmen | start intake |
+| `s1.data.derive_hint` | ui | Start from a fixture, an earlier revision or your own content. | Aus einer Vorlage, einer früheren Revision oder eigenem Inhalt beginnen. | definition creation hint |
+| `s1.data.create` | ui | Create definition | Definition anlegen | create definition |
+| `s1.data.choose` | ui | Choose | Wählen | select revision |
+| `s1.data.validate` | ui | Validate | Prüfen | validate definition |
+| `s1.data.validating` | ui | Validation running… | Prüfung läuft… | pending validation |
+| `s1.data.freeze` | ui | Freeze | Einfrieren | freeze revision |
+| `s1.data.retire` | ui | Retire | Zurückziehen | retire revision |
+| `s1.data.theta` | ui | Preview observation | Beobachtung vorschauen | theta preview |
+| `s1.data.theta_pending` | ui | Observation preview is being computed… | Beobachtungsvorschau wird berechnet… | pending theta preview |
+| `s1.data.limits` | ui | Preview limit: {nodes} nodes · {ticks} ticks | Vorschaugrenze: {nodes} Knoten · {ticks} Ticks | server preview limits |
+| `s1.data.visible_nodes` | ui | Visible nodes | Sichtbare Knoten | theta |
+| `s1.data.observable_attributes` | ui | Observable attributes | Beobachtbare Attribute | theta |
+| `s1.data.target_validity` | ui | Target | Zielbild | theta target validity |
+| `s1.data.tick` | ui | Tick | Tick | column |
+| `s1.data.known` | ui | Known | Bekannt | column |
+| `s1.data.unknown` | ui | Unknown | Unbekannt | column |
+| `s1.data.na` | ui | Not applicable | Nicht anwendbar | column |
+| `s1.data.bundle` | ui | Context | Kontext | bundle availability |
+| `s1.data.m06` | ui | Observed share | Beobachteter Anteil | m06 projection |
+| `s1.data.snapshot` | ui | Freeze dataset | Datensatz einfrieren | create snapshot |
+| `s1.data.snapshotting` | ui | Dataset is being frozen… | Datensatz wird eingefroren… | pending snapshot |
+| `s1.data.snapshot_frozen` | ui | Dataset frozen | Datensatz eingefroren | snapshot present |
+| `s1.run.step_config` | ui | 1 · Configuration | 1 · Konfiguration | section |
+| `s1.run.step_series` | ui | 2 · Series | 2 · Reihe | section |
+| `s1.run.step_approve` | ui | 3 · Check and approve | 3 · Prüfen und freigeben | section |
+| `s1.run.step_monitor` | ui | 4 · Run | 4 · Lauf | section |
+| `s1.run.step_compare` | ui | 5 · Comparison | 5 · Vergleich | section |
+| `s1.run.snapshot` | ui | Dataset | Datensatz | chosen snapshot |
+| `s1.run.need_snapshot` | ui | Choose a dataset first | Zuerst einen Datensatz wählen | link to data studio |
+| `s1.run.need_binding` | ui | Seal an AI binding | Eine KI-Bindung versiegeln | link to AI studio |
+| `s1.run.no_binding` | ui | No AI (stored results) | Ohne KI (gespeicherte Ergebnisse) | fixture adapter |
+| `s1.run.all_ticks` | ui | all ticks | alle Ticks | sweep ticks unset |
+| `s1.run.stability_off` | ui | off | aus | stability tick unset |
+| `s1.run.save_config` | ui | Save configuration | Konfiguration speichern | create config |
+| `s1.run.replicates` | ui | {n} repeats | {n} Wiederholungen | replicate preset |
+| `s1.run.plan_series` | ui | Plan series | Reihe planen | create series |
+| `s1.run.cells` | ui | {n} cells | {n} Zellen | cell count from the server |
+| `s1.run.preflight` | ui | Check plan | Plan prüfen | preflight / estimate |
+| `s1.run.checking` | ui | Plan is being checked… | Plan wird geprüft… | pending preflight |
+| `s1.run.planned_calls` | ui | Planned calls | Geplante Aufrufe | estimate |
+| `s1.run.max_calls` | ui | At most, with retries | Höchstens, mit Wiederholungen | estimate |
+| `s1.run.in_tokens` | ui | Input tokens at most | Eingabe-Token höchstens | estimate |
+| `s1.run.out_tokens` | ui | Output tokens at most | Ausgabe-Token höchstens | estimate |
+| `s1.run.customer_release` | ui | I release customer data for this run. | Ich gebe Kundendaten für diesen Lauf frei. | approval customer data |
+| `s1.run.approve` | ui | Approve | Freigeben | approval APPROVED |
+| `s1.run.reject` | ui | Reject | Ablehnen | approval REJECTED |
+| `s1.run.approved` | ui | Owner decision | Entscheidung des Eigentümers | approval stored |
+| `s1.run.start` | ui | Start | Starten | start run |
+| `s1.run.cancel` | ui | Cancel | Abbrechen | cancel subject |
+| `s1.run.resume` | ui | Resume | Fortsetzen | resume interrupted job |
+| `s1.run.calls` | ui | Calls | Aufrufe | call protocol |
+| `s1.run.open_cell` | ui | Details | Details | open one cell |
+| `s1.run.completed` | ui | Completed | Abgeschlossen | run state |
+| `s1.run.partial` | ui | Partial | Teilweise | run state |
+| `s1.run.running` | ui | Running | Läuft | run state |
+| `s1.run.queued` | ui | Waiting | Wartet | run state |
+| `s1.run.sent_unknown` | ui | Sent? unknown | Gesendet? unbekannt | dispatch outcome unknown |
+| `s1.run.interrupted` | ui | Interrupted | Unterbrochen | run state |
+| `s1.run.cancelled` | ui | Cancelled | Abgebrochen | run state |
+| `s1.run.failed` | ui | Failed | Fehlgeschlagen | run state |
+| `s1.run.blocked` | ui | Blocked | Blockiert | run state |
+| `s1.run.na` | ui | Not applicable | Nicht anwendbar | run state |
+| `s1.run.unknown` | ui | Unknown state | Unbekannter Zustand | unmapped state |
+| `s1.cmp.no_ranking` | ui | Pairs side by side – no ranking. | Paare nebeneinander – keine Rangfolge. | comparison rule |
+| `s1.cmp.metric` | ui | Metric | Kennzahl | column |
+| `s1.cmp.pair` | ui | Pair | Paar | column |
+| `s1.cmp.controlled` | ui | Controlled | Kontrolliert | column |
+| `s1.cmp.identity` | ui | Identity | Identität | column |
+| `s1.cmp.left` | ui | Left | Links | column |
+| `s1.cmp.right` | ui | Right | Rechts | column |
+| `s1.cmp.state` | ui | State comparison | Zustandsvergleich | column |
+| `s1.cmp.numeric` | ui | Difference | Differenz | column |
+| `s1.sem.dispatch` | ui | Send outcome unknown | Sendeergebnis unbekannt | SEM-041 |
+| `s1.sem.maturity` | ui | Maturity | Reifegrad | SEM-042 |
+| `s1.sem.origin` | ui | Origin | Herkunft | SEM-043 |
+| `s1.sem.preview` | ui | Preview | Vorschau | SEM-044 |
+| `s1.sem.absent` | ui | Not evaluable | Nicht auswertbar | SEM-045 |
+| `s1.sem.m10` | ui | Repeat evidence | Wiederholungsnachweis | SEM-046 |
+| `s1.sem.owner` | ui | Owner decision | Entscheidung des Eigentümers | SEM-047 |
+| `s1.sem.run` | ui | Run state | Laufzustand | SEM-048 |
+| `s1.mat.draft` | ui | Draft | Entwurf | maturity |
+| `s1.mat.valid` | ui | Valid | Gültig | maturity |
+| `s1.mat.review` | ui | Needs review | Zu prüfen | maturity |
+| `s1.mat.invalid` | ui | Invalid | Ungültig | maturity |
+| `s1.mat.frozen` | ui | Frozen | Eingefroren | maturity |
+| `s1.mat.stale` | ui | Outdated | Veraltet | maturity |
+| `s1.mat.retired` | ui | Retired | Zurückgezogen | maturity |
+| `s1.origin.customer` | ui | Customer data | Kundendaten | dataset origin |
+| `s1.origin.synthetic` | ui | Synthetic | Synthetisch | dataset origin |
+| `s1.absent.zero_den` | ui | No basis (0) | Keine Basis (0) | zero denominator |
+| `s1.absent.missing` | ui | Missing | Fehlt | value missing |
+| `s1.absent.not_planned` | ui | Not planned | Nicht geplant | not planned |
+| `s1.m10.eligible` | ui | Repeat evidence | Wiederholung belegt | eligibility |
+| `s1.m10.static` | ui | Static case | Statischer Fall | eligibility |
+| `s1.m10.legacy` | ui | Earlier run | Früherer Lauf | eligibility |
+| `s1.m10.not` | ui | No repeat evidence | Keine Wiederholung | eligibility |
+| `s1.f.label` | ui | Label | Bezeichnung | field |
+| `s1.f.id` | ui | Existing id (new revision) | Bestehende ID (neue Revision) | field |
+| `s1.f.family_id` | ui | Interface family | Schnittstellenfamilie | field |
+| `s1.f.endpoint` | ui | Endpoint | Endpunkt | field |
+| `s1.f.endpoint_class` | ui | Endpoint class | Endpunktklasse | field |
+| `s1.f.auth_scheme` | ui | Authentication | Authentifizierung | field |
+| `s1.f.auth_header_name` | ui | Header name | Header-Name | field |
+| `s1.f.settings` | ui | Settings | Einstellungen | field |
+| `s1.f.customer_data_allowed` | ui | Customer data allowed | Kundendaten erlaubt | field |
+| `s1.f.rate_limit_rpm` | ui | Requests per minute | Anfragen pro Minute | field |
+| `s1.f.rate_limit_tpm` | ui | Tokens per minute | Token pro Minute | field |
+| `s1.f.provider` | ui | Provider | Anbieter | field |
+| `s1.f.model` | ui | Model | Modell | field |
+| `s1.f.model_id` | ui | Model id | Modell-ID | field |
+| `s1.f.pinning` | ui | Pinning | Festlegung | field |
+| `s1.f.context_window_tokens` | ui | Context window (tokens) | Kontextfenster (Token) | field |
+| `s1.f.max_output_tokens` | ui | Max. output tokens | Max. Ausgabe-Token | field |
+| `s1.f.context_bound` | ui | Context bound | Kontextgrenze | field |
+| `s1.f.values` | ui | Values | Werte | field |
+| `s1.f.parameters` | ui | Parameters | Parameter | field |
+| `s1.f.profile` | ui | Profile | Profil | field |
+| `s1.f.credential` | ui | Credential | Zugangsdaten | field |
+| `s1.f.alias` | ui | Alias | Alias | field |
+| `s1.f.secret` | ui | Secret | Geheimnis | field |
+| `s1.f.purpose` | ui | Purpose | Zweck | field |
+| `s1.f.forward_instructions` | ui | Instruction forward | Anweisung vorwärts | field |
+| `s1.f.inverse_instructions` | ui | Instruction inverse | Anweisung invers | field |
+| `s1.f.format` | ui | Format | Format | field |
+| `s1.f.origin` | ui | Origin | Herkunft | field |
+| `s1.f.kind` | ui | Kind | Art | field |
+| `s1.f.payload` | ui | Content | Inhalt | field |
+| `s1.f.derive_from_fixture` | ui | From fixture | Aus Vorlage | field |
+| `s1.f.derive_from_revision` | ui | From revision | Aus Revision | field |
+| `s1.f.library_id` | ui | Library id | Bibliotheks-ID | field |
+| `s1.f.source_format` | ui | Source format | Quellformat | field |
+| `s1.f.targets` | ui | Targets | Ziele | field |
+| `s1.f.collections` | ui | Collections | Sammlungen | field |
+| `s1.f.scalars` | ui | Single values | Einzelwerte | field |
+| `s1.f.unmapped_policy` | ui | Unmapped fields | Nicht zugeordnete Felder | field |
+| `s1.f.binding` | ui | AI binding | KI-Bindung | field |
+| `s1.f.sweep_ticks` | ui | Reconstruction ticks | Rekonstruktions-Ticks | field |
+| `s1.f.stability_tick` | ui | Repeat tick | Wiederholungs-Tick | field |
+| `s1.f.max_calls` | ui | Max. calls | Max. Aufrufe | field |
+| `s1.f.max_output_tokens_total` | ui | Max. output tokens total | Max. Ausgabe-Token gesamt | field |
+| `s1.f.rationale` | ui | Rationale | Begründung | field |
+| `s1.f.note` | ui | Note | Notiz | field |

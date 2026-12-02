@@ -152,3 +152,14 @@ def test_readiness_covers_store_vault_and_workers(tmp_path: Path, monkeypatch: p
         r = c.get("/readiness")
         assert r.status_code == 200 and r.json()["status"] == "ready" and r.json()["checks"]["job_workers"] > 0
         assert r.json()["checks"]["owner_token_configured"] is False, "reported, not required"
+
+
+def test_theta_preview_carries_its_limits(acc: tuple[Any, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    """S₁.2 integration point 1 (Gemini ↔ Claude 2026-12-02): the preview names the limits it ran under, so the UI
+    shows them without hard-wired numbers (INV-24); a requested smaller tick range is reflected."""
+    mod, c = acc
+    lib = mod.fixture_library(c)
+    pv = c.ok("/s1/data/theta-preview", {"definitions": lib})
+    assert pv["kind"] == "PREVIEW" and pv["limits"] == {"max_nodes": 1000, "max_ticks": 50}
+    pv = c.ok("/s1/data/theta-preview", {"definitions": lib, "max_ticks": 10})
+    assert pv["limits"] == {"max_nodes": 1000, "max_ticks": 10}

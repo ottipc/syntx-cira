@@ -3344,6 +3344,1118 @@ terms:
   en: Pending
   de: Ausstehend
   meaning: Decision3
+# S₁.2/S₁.3 studios (F-P0…F-P3)
+- key: s1.nav.label
+  internal: ui
+  en: Studios
+  de: Studios
+  meaning: studio navigation label
+- key: s1.nav.studios
+  internal: ui
+  en: Studios
+  de: Studios
+  meaning: link from the analysis to the S1 studios
+- key: s1.nav.analysis
+  internal: ui
+  en: Analysis
+  de: Analyse
+  meaning: back to the S0 analysis views
+- key: s1.nav.data
+  internal: ui
+  en: Data
+  de: Daten
+  meaning: data studio
+- key: s1.nav.ai
+  internal: ui
+  en: AI
+  de: KI
+  meaning: AI studio
+- key: s1.nav.run
+  internal: ui
+  en: Run & series
+  de: Lauf & Reihe
+  meaning: run and series studio
+- key: s1.step.data
+  internal: ui
+  en: Choose and freeze the data the run will see.
+  de: Daten wählen und einfrieren, die der Lauf sehen wird.
+  meaning: data studio purpose line
+- key: s1.step.ai
+  internal: ui
+  en: Choose the AI and seal it into a binding.
+  de: KI wählen und als Bindung versiegeln.
+  meaning: AI studio purpose line
+- key: s1.step.run
+  internal: ui
+  en: Plan, approve, run and compare.
+  de: Planen, freigeben, laufen lassen, vergleichen.
+  meaning: run studio purpose line
+- key: s1.status.service
+  internal: ui
+  en: Service
+  de: Dienst
+  meaning: liveness of the backend
+- key: s1.status.ready
+  internal: ui
+  en: Ready
+  de: Bereit
+  meaning: readiness ready
+- key: s1.status.not_ready
+  internal: ui
+  en: Not ready
+  de: Nicht bereit
+  meaning: readiness not ready
+- key: s1.status.no_vault
+  internal: ui
+  en: Secret store unavailable
+  de: Geheimnisspeicher nicht verfügbar
+  meaning: vault not available
+- key: s1.status.interrupted
+  internal: ui
+  en: '{n} jobs interrupted at start'
+  de: '{n} Aufträge beim Start unterbrochen'
+  meaning: jobs interrupted on process start
+  params:
+  - n
+- key: s1.token.label
+  internal: ui
+  en: Owner token
+  de: Eigentümer-Token
+  meaning: owner token input
+- key: s1.token.remember
+  internal: ui
+  en: Keep for this tab
+  de: Für diesen Tab merken
+  meaning: store token in session storage
+- key: s1.token.use
+  internal: ui
+  en: Use token
+  de: Token verwenden
+  meaning: apply token
+- key: s1.token.set
+  internal: ui
+  en: Owner
+  de: Eigentümer
+  meaning: owner token present
+- key: s1.token.clear
+  internal: ui
+  en: Sign out
+  de: Abmelden
+  meaning: forget the owner token
+- key: s1.token.needed
+  internal: ui
+  en: The studios work with the owner token.
+  de: Die Studios arbeiten mit dem Eigentümer-Token.
+  meaning: token missing
+- key: s1.loading
+  internal: ui
+  en: Loading…
+  de: Lädt…
+  meaning: pending read
+- key: s1.schema_unavailable
+  internal: ui
+  en: Form not available
+  de: Formular nicht verfügbar
+  meaning: schema could not be read
+- key: s1.form.unset
+  internal: ui
+  en: not set
+  de: nicht gesetzt
+  meaning: unset field (never filled with a default)
+- key: s1.form.json_invalid
+  internal: ui
+  en: Not valid JSON
+  de: Kein gültiges JSON
+  meaning: json field parse error
+- key: s1.save_revision
+  internal: ui
+  en: Save revision
+  de: Revision speichern
+  meaning: store a new revision
+- key: s1.new_revision
+  internal: ui
+  en: New revision
+  de: Neue Revision
+  meaning: start the next revision from the latest
+- key: s1.remove
+  internal: ui
+  en: Remove
+  de: Entfernen
+  meaning: remove from selection
+- key: s1.to_run
+  internal: ui
+  en: To run & series
+  de: Zu Lauf & Reihe
+  meaning: hand over to the run studio
+- key: s1.open_bench
+  internal: ui
+  en: Open organism
+  de: Organismus öffnen
+  meaning: open the living bench for an experiment
+- key: s1.open_analysis
+  internal: ui
+  en: Open analysis
+  de: Analyse öffnen
+  meaning: open the S0 views for an experiment
+- key: s1.rec.authenticate
+  internal: ui
+  en: Enter the owner token.
+  de: Eigentümer-Token eingeben.
+  meaning: recovery 401
+- key: s1.rec.approve
+  internal: ui
+  en: An owner approval is needed.
+  de: Eine Freigabe des Eigentümers ist nötig.
+  meaning: recovery 403
+- key: s1.rec.reload
+  internal: ui
+  en: Changed meanwhile – reload and try again.
+  de: Zwischenzeitlich geändert – neu laden und erneut versuchen.
+  meaning: recovery 409
+- key: s1.rec.reduce
+  internal: ui
+  en: Too large for a preview – reduce it.
+  de: Zu groß für eine Vorschau – verkleinern.
+  meaning: recovery 413
+- key: s1.rec.fix
+  internal: ui
+  en: Correct the marked field.
+  de: Das markierte Feld korrigieren.
+  meaning: recovery 422
+- key: s1.rec.credential
+  internal: ui
+  en: Provide a valid credential.
+  de: Gültige Zugangsdaten hinterlegen.
+  meaning: recovery 424
+- key: s1.rec.wait
+  internal: ui
+  en: Service not ready – try again shortly.
+  de: Dienst nicht bereit – gleich erneut versuchen.
+  meaning: recovery 503
+- key: s1.rec.not_found
+  internal: ui
+  en: Not found.
+  de: Nicht gefunden.
+  meaning: recovery 404
+- key: s1.rec.none
+  internal: ui
+  en: No further step offered.
+  de: Kein weiterer Schritt vorgesehen.
+  meaning: no recovery offered
+- key: s1.rec.not_sent
+  internal: ui
+  en: Not sent
+  de: Nicht gesendet
+  meaning: reconcile MARK_NOT_SENT
+- key: s1.rec.resend
+  internal: ui
+  en: Allow resend
+  de: Erneutes Senden erlauben
+  meaning: reconcile AUTHORIZE_RESEND
+- key: s1.rec.abandon
+  internal: ui
+  en: Abandon
+  de: Aufgeben
+  meaning: reconcile ABANDON
+- key: s1.ai.catalog
+  internal: ui
+  en: Building blocks
+  de: Bausteine
+  meaning: AI building blocks
+- key: s1.ai.providers
+  internal: ui
+  en: Providers
+  de: Anbieter
+  meaning: tab
+- key: s1.ai.credentials
+  internal: ui
+  en: Credentials
+  de: Zugangsdaten
+  meaning: tab
+- key: s1.ai.models
+  internal: ui
+  en: Models
+  de: Modelle
+  meaning: tab
+- key: s1.ai.parameters
+  internal: ui
+  en: Parameters
+  de: Parameter
+  meaning: tab
+- key: s1.ai.profiles
+  internal: ui
+  en: Profiles
+  de: Profile
+  meaning: tab
+- key: s1.ai.presets
+  internal: ui
+  en: Start from
+  de: Ausgehend von
+  meaning: presets fill the form; every value stays editable
+- key: s1.ai.probe
+  internal: ui
+  en: Check
+  de: Prüfen
+  meaning: probe the provider
+- key: s1.ai.models_listed
+  internal: ui
+  en: '{n} models listed'
+  de: '{n} Modelle gelistet'
+  meaning: probe model list size
+  params:
+  - n
+- key: s1.ai.customer_data
+  internal: ui
+  en: Customer data
+  de: Kundendaten
+  meaning: customer data release of the provider
+- key: s1.ai.customer_on
+  internal: ui
+  en: Customer data released
+  de: Kundendaten freigegeben
+  meaning: provider allows customer data
+- key: s1.ai.customer_off
+  internal: ui
+  en: Synthetic data only
+  de: Nur synthetische Daten
+  meaning: provider blocks customer data
+- key: s1.ai.store_secret
+  internal: ui
+  en: Store in vault
+  de: Im Tresor ablegen
+  meaning: create credential
+- key: s1.ai.secret_note
+  internal: ui
+  en: The secret goes straight into the vault and is never shown again.
+  de: Das Geheimnis geht direkt in den Tresor und wird nie wieder angezeigt.
+  meaning: secret handling
+- key: s1.ai.new_secret
+  internal: ui
+  en: New secret
+  de: Neues Geheimnis
+  meaning: rotation input
+- key: s1.ai.rotate
+  internal: ui
+  en: Rotate
+  de: Rotieren
+  meaning: rotate credential
+- key: s1.ai.revoke
+  internal: ui
+  en: Revoke
+  de: Widerrufen
+  meaning: revoke credential
+- key: s1.ai.params_unset
+  internal: ui
+  en: Only the values you set are sent.
+  de: Nur gesetzte Werte werden gesendet.
+  meaning: unset parameters stay unset
+- key: s1.ai.binding
+  internal: ui
+  en: Binding
+  de: Bindung
+  meaning: sealed binding section
+- key: s1.ai.seal
+  internal: ui
+  en: Seal binding
+  de: Bindung versiegeln
+  meaning: create binding
+- key: s1.ai.sealed
+  internal: ui
+  en: Sealed
+  de: Versiegelt
+  meaning: binding sealed
+- key: s1.ai.r0
+  internal: ui
+  en: Parts complete
+  de: Bausteine vollständig
+  meaning: readiness R0
+- key: s1.ai.r1
+  internal: ui
+  en: Credential
+  de: Zugangsdaten
+  meaning: readiness R1
+- key: s1.ai.r2
+  internal: ui
+  en: Profile and contract
+  de: Profil und Vertrag
+  meaning: readiness R2
+- key: s1.ai.r3
+  internal: ui
+  en: Run approval
+  de: Laufreigabe
+  meaning: readiness R3
+- key: s1.ai.r4
+  internal: ui
+  en: Endpoint reachable
+  de: Endpunkt erreichbar
+  meaning: readiness R4
+- key: s1.data.way_a
+  internal: ui
+  en: Own data
+  de: Eigene Daten
+  meaning: 'way A: customer source'
+- key: s1.data.way_b
+  internal: ui
+  en: Definition library
+  de: Definitionsbibliothek
+  meaning: 'way B: library'
+- key: s1.data.selection
+  internal: ui
+  en: Selection
+  de: Auswahl
+  meaning: chosen definitions
+- key: s1.data.file
+  internal: ui
+  en: File
+  de: Datei
+  meaning: upload file
+- key: s1.data.upload
+  internal: ui
+  en: Upload
+  de: Hochladen
+  meaning: create source
+- key: s1.data.source
+  internal: ui
+  en: Source
+  de: Quelle
+  meaning: source picker
+- key: s1.data.mapping
+  internal: ui
+  en: Mapping
+  de: Zuordnung
+  meaning: mapping picker
+- key: s1.data.preview_mapping
+  internal: ui
+  en: Preview mapping
+  de: Zuordnung vorschauen
+  meaning: mapping preview
+- key: s1.data.previewing
+  internal: ui
+  en: Preview is being computed…
+  de: Vorschau wird berechnet…
+  meaning: pending preview
+- key: s1.data.intake
+  internal: ui
+  en: Take in
+  de: Übernehmen
+  meaning: start intake
+- key: s1.data.derive_hint
+  internal: ui
+  en: Start from a fixture, an earlier revision or your own content.
+  de: Aus einer Vorlage, einer früheren Revision oder eigenem Inhalt beginnen.
+  meaning: definition creation hint
+- key: s1.data.create
+  internal: ui
+  en: Create definition
+  de: Definition anlegen
+  meaning: create definition
+- key: s1.data.choose
+  internal: ui
+  en: Choose
+  de: Wählen
+  meaning: select revision
+- key: s1.data.validate
+  internal: ui
+  en: Validate
+  de: Prüfen
+  meaning: validate definition
+- key: s1.data.validating
+  internal: ui
+  en: Validation running…
+  de: Prüfung läuft…
+  meaning: pending validation
+- key: s1.data.freeze
+  internal: ui
+  en: Freeze
+  de: Einfrieren
+  meaning: freeze revision
+- key: s1.data.retire
+  internal: ui
+  en: Retire
+  de: Zurückziehen
+  meaning: retire revision
+- key: s1.data.theta
+  internal: ui
+  en: Preview observation
+  de: Beobachtung vorschauen
+  meaning: theta preview
+- key: s1.data.theta_pending
+  internal: ui
+  en: Observation preview is being computed…
+  de: Beobachtungsvorschau wird berechnet…
+  meaning: pending theta preview
+- key: s1.data.limits
+  internal: ui
+  en: 'Preview limit: {nodes} nodes · {ticks} ticks'
+  de: 'Vorschaugrenze: {nodes} Knoten · {ticks} Ticks'
+  meaning: server preview limits
+  params:
+  - nodes
+  - ticks
+- key: s1.data.visible_nodes
+  internal: ui
+  en: Visible nodes
+  de: Sichtbare Knoten
+  meaning: theta
+- key: s1.data.observable_attributes
+  internal: ui
+  en: Observable attributes
+  de: Beobachtbare Attribute
+  meaning: theta
+- key: s1.data.target_validity
+  internal: ui
+  en: Target
+  de: Zielbild
+  meaning: theta target validity
+- key: s1.data.tick
+  internal: ui
+  en: Tick
+  de: Tick
+  meaning: column
+- key: s1.data.known
+  internal: ui
+  en: Known
+  de: Bekannt
+  meaning: column
+- key: s1.data.unknown
+  internal: ui
+  en: Unknown
+  de: Unbekannt
+  meaning: column
+- key: s1.data.na
+  internal: ui
+  en: Not applicable
+  de: Nicht anwendbar
+  meaning: column
+- key: s1.data.bundle
+  internal: ui
+  en: Context
+  de: Kontext
+  meaning: bundle availability
+- key: s1.data.m06
+  internal: ui
+  en: Observed share
+  de: Beobachteter Anteil
+  meaning: m06 projection
+- key: s1.data.snapshot
+  internal: ui
+  en: Freeze dataset
+  de: Datensatz einfrieren
+  meaning: create snapshot
+- key: s1.data.snapshotting
+  internal: ui
+  en: Dataset is being frozen…
+  de: Datensatz wird eingefroren…
+  meaning: pending snapshot
+- key: s1.data.snapshot_frozen
+  internal: ui
+  en: Dataset frozen
+  de: Datensatz eingefroren
+  meaning: snapshot present
+- key: s1.run.step_config
+  internal: ui
+  en: 1 · Configuration
+  de: 1 · Konfiguration
+  meaning: section
+- key: s1.run.step_series
+  internal: ui
+  en: 2 · Series
+  de: 2 · Reihe
+  meaning: section
+- key: s1.run.step_approve
+  internal: ui
+  en: 3 · Check and approve
+  de: 3 · Prüfen und freigeben
+  meaning: section
+- key: s1.run.step_monitor
+  internal: ui
+  en: 4 · Run
+  de: 4 · Lauf
+  meaning: section
+- key: s1.run.step_compare
+  internal: ui
+  en: 5 · Comparison
+  de: 5 · Vergleich
+  meaning: section
+- key: s1.run.snapshot
+  internal: ui
+  en: Dataset
+  de: Datensatz
+  meaning: chosen snapshot
+- key: s1.run.need_snapshot
+  internal: ui
+  en: Choose a dataset first
+  de: Zuerst einen Datensatz wählen
+  meaning: link to data studio
+- key: s1.run.need_binding
+  internal: ui
+  en: Seal an AI binding
+  de: Eine KI-Bindung versiegeln
+  meaning: link to AI studio
+- key: s1.run.no_binding
+  internal: ui
+  en: No AI (stored results)
+  de: Ohne KI (gespeicherte Ergebnisse)
+  meaning: fixture adapter
+- key: s1.run.all_ticks
+  internal: ui
+  en: all ticks
+  de: alle Ticks
+  meaning: sweep ticks unset
+- key: s1.run.stability_off
+  internal: ui
+  en: 'off'
+  de: aus
+  meaning: stability tick unset
+- key: s1.run.save_config
+  internal: ui
+  en: Save configuration
+  de: Konfiguration speichern
+  meaning: create config
+- key: s1.run.replicates
+  internal: ui
+  en: '{n} repeats'
+  de: '{n} Wiederholungen'
+  meaning: replicate preset
+  params:
+  - n
+- key: s1.run.plan_series
+  internal: ui
+  en: Plan series
+  de: Reihe planen
+  meaning: create series
+- key: s1.run.cells
+  internal: ui
+  en: '{n} cells'
+  de: '{n} Zellen'
+  meaning: cell count from the server
+  params:
+  - n
+- key: s1.run.preflight
+  internal: ui
+  en: Check plan
+  de: Plan prüfen
+  meaning: preflight / estimate
+- key: s1.run.checking
+  internal: ui
+  en: Plan is being checked…
+  de: Plan wird geprüft…
+  meaning: pending preflight
+- key: s1.run.planned_calls
+  internal: ui
+  en: Planned calls
+  de: Geplante Aufrufe
+  meaning: estimate
+- key: s1.run.max_calls
+  internal: ui
+  en: At most, with retries
+  de: Höchstens, mit Wiederholungen
+  meaning: estimate
+- key: s1.run.in_tokens
+  internal: ui
+  en: Input tokens at most
+  de: Eingabe-Token höchstens
+  meaning: estimate
+- key: s1.run.out_tokens
+  internal: ui
+  en: Output tokens at most
+  de: Ausgabe-Token höchstens
+  meaning: estimate
+- key: s1.run.customer_release
+  internal: ui
+  en: I release customer data for this run.
+  de: Ich gebe Kundendaten für diesen Lauf frei.
+  meaning: approval customer data
+- key: s1.run.approve
+  internal: ui
+  en: Approve
+  de: Freigeben
+  meaning: approval APPROVED
+- key: s1.run.reject
+  internal: ui
+  en: Reject
+  de: Ablehnen
+  meaning: approval REJECTED
+- key: s1.run.approved
+  internal: ui
+  en: Owner decision
+  de: Entscheidung des Eigentümers
+  meaning: approval stored
+- key: s1.run.start
+  internal: ui
+  en: Start
+  de: Starten
+  meaning: start run
+- key: s1.run.cancel
+  internal: ui
+  en: Cancel
+  de: Abbrechen
+  meaning: cancel subject
+- key: s1.run.resume
+  internal: ui
+  en: Resume
+  de: Fortsetzen
+  meaning: resume interrupted job
+- key: s1.run.calls
+  internal: ui
+  en: Calls
+  de: Aufrufe
+  meaning: call protocol
+- key: s1.run.open_cell
+  internal: ui
+  en: Details
+  de: Details
+  meaning: open one cell
+- key: s1.run.completed
+  internal: ui
+  en: Completed
+  de: Abgeschlossen
+  meaning: run state
+- key: s1.run.partial
+  internal: ui
+  en: Partial
+  de: Teilweise
+  meaning: run state
+- key: s1.run.running
+  internal: ui
+  en: Running
+  de: Läuft
+  meaning: run state
+- key: s1.run.queued
+  internal: ui
+  en: Waiting
+  de: Wartet
+  meaning: run state
+- key: s1.run.sent_unknown
+  internal: ui
+  en: Sent? unknown
+  de: Gesendet? unbekannt
+  meaning: dispatch outcome unknown
+- key: s1.run.interrupted
+  internal: ui
+  en: Interrupted
+  de: Unterbrochen
+  meaning: run state
+- key: s1.run.cancelled
+  internal: ui
+  en: Cancelled
+  de: Abgebrochen
+  meaning: run state
+- key: s1.run.failed
+  internal: ui
+  en: Failed
+  de: Fehlgeschlagen
+  meaning: run state
+- key: s1.run.blocked
+  internal: ui
+  en: Blocked
+  de: Blockiert
+  meaning: run state
+- key: s1.run.na
+  internal: ui
+  en: Not applicable
+  de: Nicht anwendbar
+  meaning: run state
+- key: s1.run.unknown
+  internal: ui
+  en: Unknown state
+  de: Unbekannter Zustand
+  meaning: unmapped state
+- key: s1.cmp.no_ranking
+  internal: ui
+  en: Pairs side by side – no ranking.
+  de: Paare nebeneinander – keine Rangfolge.
+  meaning: comparison rule
+- key: s1.cmp.metric
+  internal: ui
+  en: Metric
+  de: Kennzahl
+  meaning: column
+- key: s1.cmp.pair
+  internal: ui
+  en: Pair
+  de: Paar
+  meaning: column
+- key: s1.cmp.controlled
+  internal: ui
+  en: Controlled
+  de: Kontrolliert
+  meaning: column
+- key: s1.cmp.identity
+  internal: ui
+  en: Identity
+  de: Identität
+  meaning: column
+- key: s1.cmp.left
+  internal: ui
+  en: Left
+  de: Links
+  meaning: column
+- key: s1.cmp.right
+  internal: ui
+  en: Right
+  de: Rechts
+  meaning: column
+- key: s1.cmp.state
+  internal: ui
+  en: State comparison
+  de: Zustandsvergleich
+  meaning: column
+- key: s1.cmp.numeric
+  internal: ui
+  en: Difference
+  de: Differenz
+  meaning: column
+- key: s1.sem.dispatch
+  internal: ui
+  en: Send outcome unknown
+  de: Sendeergebnis unbekannt
+  meaning: SEM-041
+- key: s1.sem.maturity
+  internal: ui
+  en: Maturity
+  de: Reifegrad
+  meaning: SEM-042
+- key: s1.sem.origin
+  internal: ui
+  en: Origin
+  de: Herkunft
+  meaning: SEM-043
+- key: s1.sem.preview
+  internal: ui
+  en: Preview
+  de: Vorschau
+  meaning: SEM-044
+- key: s1.sem.absent
+  internal: ui
+  en: Not evaluable
+  de: Nicht auswertbar
+  meaning: SEM-045
+- key: s1.sem.m10
+  internal: ui
+  en: Repeat evidence
+  de: Wiederholungsnachweis
+  meaning: SEM-046
+- key: s1.sem.owner
+  internal: ui
+  en: Owner decision
+  de: Entscheidung des Eigentümers
+  meaning: SEM-047
+- key: s1.sem.run
+  internal: ui
+  en: Run state
+  de: Laufzustand
+  meaning: SEM-048
+- key: s1.mat.draft
+  internal: ui
+  en: Draft
+  de: Entwurf
+  meaning: maturity
+- key: s1.mat.valid
+  internal: ui
+  en: Valid
+  de: Gültig
+  meaning: maturity
+- key: s1.mat.review
+  internal: ui
+  en: Needs review
+  de: Zu prüfen
+  meaning: maturity
+- key: s1.mat.invalid
+  internal: ui
+  en: Invalid
+  de: Ungültig
+  meaning: maturity
+- key: s1.mat.frozen
+  internal: ui
+  en: Frozen
+  de: Eingefroren
+  meaning: maturity
+- key: s1.mat.stale
+  internal: ui
+  en: Outdated
+  de: Veraltet
+  meaning: maturity
+- key: s1.mat.retired
+  internal: ui
+  en: Retired
+  de: Zurückgezogen
+  meaning: maturity
+- key: s1.origin.customer
+  internal: ui
+  en: Customer data
+  de: Kundendaten
+  meaning: dataset origin
+- key: s1.origin.synthetic
+  internal: ui
+  en: Synthetic
+  de: Synthetisch
+  meaning: dataset origin
+- key: s1.absent.zero_den
+  internal: ui
+  en: No basis (0)
+  de: Keine Basis (0)
+  meaning: zero denominator
+- key: s1.absent.missing
+  internal: ui
+  en: Missing
+  de: Fehlt
+  meaning: value missing
+- key: s1.absent.not_planned
+  internal: ui
+  en: Not planned
+  de: Nicht geplant
+  meaning: not planned
+- key: s1.m10.eligible
+  internal: ui
+  en: Repeat evidence
+  de: Wiederholung belegt
+  meaning: eligibility
+- key: s1.m10.static
+  internal: ui
+  en: Static case
+  de: Statischer Fall
+  meaning: eligibility
+- key: s1.m10.legacy
+  internal: ui
+  en: Earlier run
+  de: Früherer Lauf
+  meaning: eligibility
+- key: s1.m10.not
+  internal: ui
+  en: No repeat evidence
+  de: Keine Wiederholung
+  meaning: eligibility
+- key: s1.f.label
+  internal: ui
+  en: Label
+  de: Bezeichnung
+  meaning: field
+- key: s1.f.id
+  internal: ui
+  en: Existing id (new revision)
+  de: Bestehende ID (neue Revision)
+  meaning: field
+- key: s1.f.family_id
+  internal: ui
+  en: Interface family
+  de: Schnittstellenfamilie
+  meaning: field
+- key: s1.f.endpoint
+  internal: ui
+  en: Endpoint
+  de: Endpunkt
+  meaning: field
+- key: s1.f.endpoint_class
+  internal: ui
+  en: Endpoint class
+  de: Endpunktklasse
+  meaning: field
+- key: s1.f.auth_scheme
+  internal: ui
+  en: Authentication
+  de: Authentifizierung
+  meaning: field
+- key: s1.f.auth_header_name
+  internal: ui
+  en: Header name
+  de: Header-Name
+  meaning: field
+- key: s1.f.settings
+  internal: ui
+  en: Settings
+  de: Einstellungen
+  meaning: field
+- key: s1.f.customer_data_allowed
+  internal: ui
+  en: Customer data allowed
+  de: Kundendaten erlaubt
+  meaning: field
+- key: s1.f.rate_limit_rpm
+  internal: ui
+  en: Requests per minute
+  de: Anfragen pro Minute
+  meaning: field
+- key: s1.f.rate_limit_tpm
+  internal: ui
+  en: Tokens per minute
+  de: Token pro Minute
+  meaning: field
+- key: s1.f.provider
+  internal: ui
+  en: Provider
+  de: Anbieter
+  meaning: field
+- key: s1.f.model
+  internal: ui
+  en: Model
+  de: Modell
+  meaning: field
+- key: s1.f.model_id
+  internal: ui
+  en: Model id
+  de: Modell-ID
+  meaning: field
+- key: s1.f.pinning
+  internal: ui
+  en: Pinning
+  de: Festlegung
+  meaning: field
+- key: s1.f.context_window_tokens
+  internal: ui
+  en: Context window (tokens)
+  de: Kontextfenster (Token)
+  meaning: field
+- key: s1.f.max_output_tokens
+  internal: ui
+  en: Max. output tokens
+  de: Max. Ausgabe-Token
+  meaning: field
+- key: s1.f.context_bound
+  internal: ui
+  en: Context bound
+  de: Kontextgrenze
+  meaning: field
+- key: s1.f.values
+  internal: ui
+  en: Values
+  de: Werte
+  meaning: field
+- key: s1.f.parameters
+  internal: ui
+  en: Parameters
+  de: Parameter
+  meaning: field
+- key: s1.f.profile
+  internal: ui
+  en: Profile
+  de: Profil
+  meaning: field
+- key: s1.f.credential
+  internal: ui
+  en: Credential
+  de: Zugangsdaten
+  meaning: field
+- key: s1.f.alias
+  internal: ui
+  en: Alias
+  de: Alias
+  meaning: field
+- key: s1.f.secret
+  internal: ui
+  en: Secret
+  de: Geheimnis
+  meaning: field
+- key: s1.f.purpose
+  internal: ui
+  en: Purpose
+  de: Zweck
+  meaning: field
+- key: s1.f.forward_instructions
+  internal: ui
+  en: Instruction forward
+  de: Anweisung vorwärts
+  meaning: field
+- key: s1.f.inverse_instructions
+  internal: ui
+  en: Instruction inverse
+  de: Anweisung invers
+  meaning: field
+- key: s1.f.format
+  internal: ui
+  en: Format
+  de: Format
+  meaning: field
+- key: s1.f.origin
+  internal: ui
+  en: Origin
+  de: Herkunft
+  meaning: field
+- key: s1.f.kind
+  internal: ui
+  en: Kind
+  de: Art
+  meaning: field
+- key: s1.f.payload
+  internal: ui
+  en: Content
+  de: Inhalt
+  meaning: field
+- key: s1.f.derive_from_fixture
+  internal: ui
+  en: From fixture
+  de: Aus Vorlage
+  meaning: field
+- key: s1.f.derive_from_revision
+  internal: ui
+  en: From revision
+  de: Aus Revision
+  meaning: field
+- key: s1.f.library_id
+  internal: ui
+  en: Library id
+  de: Bibliotheks-ID
+  meaning: field
+- key: s1.f.source_format
+  internal: ui
+  en: Source format
+  de: Quellformat
+  meaning: field
+- key: s1.f.targets
+  internal: ui
+  en: Targets
+  de: Ziele
+  meaning: field
+- key: s1.f.collections
+  internal: ui
+  en: Collections
+  de: Sammlungen
+  meaning: field
+- key: s1.f.scalars
+  internal: ui
+  en: Single values
+  de: Einzelwerte
+  meaning: field
+- key: s1.f.unmapped_policy
+  internal: ui
+  en: Unmapped fields
+  de: Nicht zugeordnete Felder
+  meaning: field
+- key: s1.f.binding
+  internal: ui
+  en: AI binding
+  de: KI-Bindung
+  meaning: field
+- key: s1.f.sweep_ticks
+  internal: ui
+  en: Reconstruction ticks
+  de: Rekonstruktions-Ticks
+  meaning: field
+- key: s1.f.stability_tick
+  internal: ui
+  en: Repeat tick
+  de: Wiederholungs-Tick
+  meaning: field
+- key: s1.f.max_calls
+  internal: ui
+  en: Max. calls
+  de: Max. Aufrufe
+  meaning: field
+- key: s1.f.max_output_tokens_total
+  internal: ui
+  en: Max. output tokens total
+  de: Max. Ausgabe-Token gesamt
+  meaning: field
+- key: s1.f.rationale
+  internal: ui
+  en: Rationale
+  de: Begründung
+  meaning: field
+- key: s1.f.note
+  internal: ui
+  en: Note
+  de: Notiz
+  meaning: field
 enum_terms:
   StateSpace:
     A: space.a

@@ -7,7 +7,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from ..contracts.common import Applicability, ObservationStatus
-from ..contracts.data import ThetaPreview, ThetaTick
+from ..contracts.data import PreviewLimits, ThetaPreview, ThetaTick
 from ..contracts.f01 import TopologyDefinition
 from ..contracts.f02 import GovernanceDefinition
 from ..contracts.f03 import ScenarioDefinition
@@ -62,6 +62,7 @@ def theta_preview(topo: TopologyDefinition, gov: GovernanceDefinition, scn: Scen
             validity = "VALID"
         except CiraError as e:
             validity, problems = "INVALID", (e.message[:1000],)
-    return ThetaPreview(visible_nodes=tuple(sorted(n.node_id for n in run.observable_topology.nodes)),
+    return ThetaPreview(limits=PreviewLimits(max_nodes=max_nodes, max_ticks=max_ticks),
+                        visible_nodes=tuple(sorted(n.node_id for n in run.observable_topology.nodes)),
                         observable_attributes=sum(len(n.attributes) for n in run.observable_topology.nodes),
                         ticks=tuple(ticks), target_validity=validity, target_problems=problems)  # type: ignore[arg-type]

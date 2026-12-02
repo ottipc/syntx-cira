@@ -1,4 +1,7 @@
 // F07.2 Projection Access — typed client. Only the local API is contacted (INV-FUN-08).
+// S₁.2: the owner token (when the owner entered one) travels with every request — S₀ writes need it once a token is
+// configured on the server, and S₁ customer experiments are owner-readable only (ADR-S1-02).
+import { authHeader } from "./token";
 export class ApiError extends Error {
   constructor(public status: number, public body: unknown) {
     super(`HTTP ${status}`);
@@ -21,14 +24,14 @@ export function buildPath(path: string, query: Query = {}): string {
 }
 
 export async function getJson<T>(pathWithQuery: string, signal?: AbortSignal): Promise<T> {
-  const r = await fetch(apiBase() + pathWithQuery, { signal, headers: { Accept: "application/json" } });
+  const r = await fetch(apiBase() + pathWithQuery, { signal, headers: { Accept: "application/json", ...authHeader() } });
   const body: unknown = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, body);
   return body as T;
 }
 
 export async function postJson<T>(path: string, body: unknown): Promise<{ status: number; body: T }> {
-  const r = await fetch(apiBase() + path, { method: "POST", headers: { "Content-Type": "application/json" },
+  const r = await fetch(apiBase() + path, { method: "POST", headers: { "Content-Type": "application/json", ...authHeader() },
                                              body: JSON.stringify(body ?? {}) });
   const data: unknown = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, data);

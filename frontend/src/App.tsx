@@ -6,9 +6,10 @@ import { DemoBar, DemoDirector, type DemoConfig } from "./demo";
 import { LanguageProvider } from "./language";
 import { OrganismContext } from "./semiontics";
 import { ProvenanceProvider } from "./provenance";
-import { DEFAULT_SESSION, useSession, type SessionKey, type ViewKey } from "./session";
-import { AppShell, OrganismControls, useOrganismRoot } from "./shell";
+import { DEFAULT_SESSION, studioKey, useSession, type SessionKey, type StudioKey, type ViewKey } from "./session";
+import { AppShell, OrganismControls, StudioShell, useOrganismRoot } from "./shell";
 import { LivingBench } from "./views/00-living/Bench";
+import { STUDIOS } from "./views/s1-studios";
 import emblem from "./shell/assets/emblem-calyx.png";
 import OverviewView from "./views/01-overview/View";
 import TopologyView from "./views/02-topology/View";
@@ -74,10 +75,19 @@ function Bench({ s }: { s: SessionKey }) {
   );
 }
 
+/** S₁.2 studios: their own routes `/studio/{ai|data|run}`, outside VIEW_IDS like the bench (S₀ views unchanged). */
+function Studios({ k }: { k: StudioKey }) {
+  return <LanguageProvider lang={k.lang}><StudioShell k={k} studios={STUDIOS} /></LanguageProvider>;
+}
+
 export function App() {
-  const bench = typeof window !== "undefined" ? benchKey(window.location.pathname, window.location.search) : null;
+  useSession(); // re-render on in-app navigation (studio links push the URL)
+  const loc = typeof window !== "undefined" ? window.location : null;
+  const bench = loc ? benchKey(loc.pathname, loc.search) : null;
+  const studio = loc ? studioKey(loc.pathname, loc.search) : null;
+  if (studio) return <Studios k={studio} />;
   // the joint 80 s demo runs above both GUIs (addendum v1.3.2)
-  const lang = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lang") === "de" ? "de" : "en";
+  const lang = loc !== null && new URLSearchParams(loc.search).get("lang") === "de" ? "de" : "en";
   return (<>{bench ? <Bench s={bench} /> : <Shell />}<LanguageProvider lang={lang}><DemoDirector /></LanguageProvider></>);
 }
 export default App;
