@@ -47,3 +47,10 @@ stehen auf demselben Feld wie die Analyse: Emblem, Netz, Panels, Pillenformen.
 
 `cira_final_daten.png`, `cira_final_ki.png`, `cira_final_lauf.png`, `cira_final_vergleich.png` (1440 × 900, Chrome
 gegen echtes Backend, aus dem Browserlauf).
+
+## Prüfung
+
+`make verify` grün: Backend 377 bestanden + 1 übersprungen (manueller OpenAI-Test), Frontend 962 / 962 inklusive der
+33 S₀-Referenzbilder, des Browserlaufs durch alle drei Studios und der Rollen-, Kontrast- und Architekturprüfungen
+(lint-arch 180 Dateien, 0 Befunde). Ein Gesamtlauf davor hatte einen roten S₀-Bewegungstest (Hover-Echo, Timing
+unter Volllast); einzeln wiederholt und im nächsten Gesamtlauf grün, S₀-Code unverändert.
