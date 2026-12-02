@@ -78,3 +78,7 @@
   über HTTP mit eigenem Backend-Prozess), Befund Job-Ergebnis nach 202 im Hintergrundbetrieb behoben
   (`GET /s1/exec/jobs/{id}/result`), Import-Skript `tools/cira-import.sh`. `make verify` grün: Backend 373 + 1,
   Frontend 483. Präzisierungen ADR-S1-08; Bericht `docs/s1/reports/P6.md`.
+- Konsolidierung `s1/p6-consolidation` (Auftrag über OB, Review GPT): PARTIAL bei blockiertem Kundenlauf als
+  vertragskonform belegt (11.1); `cira_admin.py` ins Image; `docker-compose.s1.yml` in echten Containern geprüft;
+  T-5 gemessen ⇒ Vorschaugrenzen 1000 × 50; `/readiness` nach 14.2. `make verify` 376 + 1 / 483. ADR-S1-09,
+  Bericht `docs/s1/reports/S1_1_CONSOLIDATION.md` mit Owner-Entscheidungen O-1…O-8.
