@@ -82,3 +82,6 @@
   vertragskonform belegt (11.1); `cira_admin.py` ins Image; `docker-compose.s1.yml` in echten Containern geprüft;
   T-5 gemessen ⇒ Vorschaugrenzen 1000 × 50; `/readiness` nach 14.2. `make verify` 376 + 1 / 483. ADR-S1-09,
   Bericht `docs/s1/reports/S1_1_CONSOLIDATION.md` mit Owner-Entscheidungen O-1…O-8.
+- Review GPT zur Konsolidierung: 11.1 bestätigt; Integrationspunkte I-1…I-4 (reguläres Basisimage, Egress-Netzregel,
+  Job-Ergebnis-Recovery für die UI – Recovery-Weg geprüft, Θ-Ladezustände) und GPT-Vorschläge zu O-1…O-8 im
+  Konsolidierungsbericht festgehalten. Nur Doku; fährt mit der nächsten Lieferung mit.

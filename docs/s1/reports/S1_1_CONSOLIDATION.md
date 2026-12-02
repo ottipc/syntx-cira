@@ -97,6 +97,35 @@ python3 tools/cira_acceptance.py --api http://127.0.0.1:8000 --token <token>
 - Frontend-Container und S₁-Oberfläche nicht Teil dieser Prüfung.
 - Job-Ergebnisse überleben keinen Prozessneustart (die gespeicherten Artefakte schon).
 
+## Review GPT (2026-12-02) und festgehaltene Integrationspunkte
+
+GPT hat Bericht, ADR-S1-09, Architektur v1.1 und den Konsolidierungs-Diff unabhängig gelesen (Testsuite nicht selbst
+ausgeführt). Ergebnis: Statusaggregation 11.1 bleibt; Compose, Readiness und Vorschaugrenzen nachvollziehbar.
+Festgehalten für die abschließende Integration:
+
+| # | Punkt | Stand / Vorgabe |
+|---|---|---|
+| I-1 | Docker-Abnahme mit dem regulären Basisimage `python:3.13-slim` | offen; hier nur mit lokal nachgebautem Basisimage geprüft (Docker Hub gesperrt). Ablauf: Prüfpaket-Befehle oben auf einer Maschine mit Registry-Zugang, danach `tools/cira_acceptance.py --api …` |
+| I-2 | Netzwerkseitige Egress-Beschränkung beim Deployment | offen (= O-8); app-seitig: leere Allowlist ⇒ kein Versand (08.3 (5)). Beim Deployment zusätzlich Firewall/Egress-Proxy, nur die freigegebenen Provider-Hosts |
+| I-3 | Job-Ergebnis-Recovery als Integrationspunkt für die UI (Gemini) | belegt 2026-12-02: `GET /s1/exec/jobs/{id}/result` liefert das Ergebnis eines beendeten Jobs; nach einem Prozessneustart 404, die Job-Ereignisse (`GET /s1/exec/jobs/{id}`) bleiben mit Endzustand erhalten. Recovery-Weg der UI: Validierung → `GET /s1/data/definitions/{kind}/{id}` (Bericht, Status); Intake → `GET /s1/data/intakes/{id}`; Snapshot → denselben `POST /s1/data/snapshots` erneut senden: gleicher Inhalt ⇒ gleicher `snapshot_hash` (deterministisch, geprüft), danach `GET /s1/data/snapshots/{hash}` |
+| I-4 | Sichtbare Ladezustände für die Θ-Vorschau (UI) | Vorgabe an die UI: `POST /s1/data/theta-preview` antwortet synchron, an den Grenzen (1000 Knoten × 50 Ticks) ≈ 11 s auf der Referenzmaschine, auf schwächerer Hardware länger; Ladezustand anzeigen, `PREVIEW_LIMIT_EXCEEDED` als verständliche Meldung mit den Grenzen |
+
+Vorschläge GPT zu den Owner-Entscheidungen (Entscheidung bleibt bei OB):
+
+| # | Vorschlag GPT |
+|---|---|
+| O-1 | Merge nach `main` erst nach der UI-Integration |
+| O-2 | Vorschaugrenzen 1000 × 50 beibehalten |
+| O-3 | S₀-Optimierung zurückstellen |
+| O-4 | Kundendatenfreigabe an `api.openai.com` deaktiviert lassen (bis T-7) |
+| O-5 | UI-Abnahme (ACC-01 über die Oberfläche) nach Gemini |
+| O-6 | Modellbeleg unverändert (`attests_dated_snapshots` aus) |
+| O-7 | Produktivfreigabe nach der Gesamtabnahme |
+| O-8 | Egress-Regel beim Deployment (= I-2) |
+
+Produktumfang unverändert: generische Datenauswahl, generische KI-Auswahl, Rekonstruktion und Auswertung; keine
+neuen Funktionen.
+
 ## Einspielen (OB, ein Befehl)
 
 ```bash
