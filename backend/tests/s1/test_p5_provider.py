@@ -491,3 +491,158 @@ def test_form_rules_in_contract_and_live_deviations_stay_rejected(api: Api, stub
     assert isinstance(rejected, TransduceError) and "T08" in rejected.detail
     accepted = OutputTransducer().to_document(json.dumps(echo_document(eip_fw)), SweepDirection.FORWARD)
     assert not isinstance(accepted, TransduceError) and accepted.target_assessment is None
+
+
+# ---- P5.4: output contract ↔ every structural, reference and evidence check -------------------------------------
+def _eips(api: Api, stub: str) -> dict[str, dict[str, Any]]:
+    b = openai_binding(api, stub)
+    run_config(api, live_config(api, snapshot(api), b["binding"]["binding_hash"]))
+    out = {}
+    for x in Stub.seen:
+        if x["path"] == "/v1/chat/completions":
+            eip = json.loads(next(m["content"] for m in x["body"]["messages"] if m["role"] == "user"))
+            out[eip["direction"]] = eip
+    return out
+
+
+def _check(eip: dict[str, Any], doc: Any, direction: str | None = None) -> tuple[str, str]:
+    """Run the unchanged transducer and evidence validator; ('OK', '') or (kind, detail)."""
+    from app.contracts.f05 import SweepDirection
+    from app.contracts.f05_live import CallCorrelation
+    from app.syntx_adapter.evidence import EvidenceValidator
+    from app.syntx_adapter.transducer import OutputTransducer, TransduceError
+    d = SweepDirection(direction or eip["direction"])
+    text = doc if isinstance(doc, str) else json.dumps(doc, ensure_ascii=False)
+    r = OutputTransducer().to_document(text, d)
+    if isinstance(r, TransduceError):
+        return r.kind, r.detail
+    corr = CallCorrelation(experiment_id="exp:audit", direction=d, tick=eip["up_to_tick"], attempt=0)
+    status, violations = EvidenceValidator().validate(r, eip, corr)
+    if violations:
+        return status, "; ".join(f"{a}: {b}" for a, b in violations)
+    if r.merged is not None:
+        return "MERGED", "accepted by the transducer; the LIVE adapter rejects it without merge capability"
+    return "OK", ""
+
+
+@S1("S1T-LIVE-02")
+def test_output_contract_matches_every_check(api: Api, stub: str) -> None:
+    """P5.4 audit: every form rule of the transmitted output contract corresponds to a check of the unchanged
+    transducer / schema / evidence validator / LIVE adapter, and a document breaking it is rejected. The contract-
+    following reference document (fake echo) passes everything. Content deviations are not form rules."""
+    import copy
+
+    from app.syntx_adapter.compiler import OUTPUT_CONTRACT
+    eips = _eips(api, stub)
+    fw, inv = eips["FORWARD"], eips["INVERSE"]
+    assert _check(fw, echo_document(fw)) == ("OK", "") and _check(inv, echo_document(inv)) == ("OK", "")
+    for n in range(1, 11):
+        assert f"({n}) " in OUTPUT_CONTRACT, f"form rule {n} missing"
+
+    goal = inv["target"]["goals"][0]["goal_id"]
+    obs = {o["observation_id"]: o for c in inv["contexts"] for o in c["observations"]}
+
+    def det(doc: dict[str, Any]) -> dict[str, Any]:
+        return next(v for v in doc["output"]["values"] if v["status"] == "DETERMINED")
+
+    def mut(eip: dict[str, Any], f: Any) -> dict[str, Any]:
+        doc = copy.deepcopy(echo_document(eip))
+        f(doc)
+        return doc
+
+    def other_value_obs(doc: dict[str, Any]) -> None:
+        for v in doc["output"]["values"]:
+            if v["status"] != "DETERMINED":
+                continue
+            other = [o for o in obs.values() if o["attribute_ref"] == v["attribute_ref"] and
+                     (o["status"] != "KNOWN" or o["value"] != v["value"])]
+            if other:
+                v["derived_from"] = v["derived_from"] + [other[0]["observation_id"]]
+                return
+        raise AssertionError("synthetic data has an attribute observed with another value or status")
+
+    def two_objects(doc: dict[str, Any]) -> str:
+        return json.dumps(doc) + "\n" + json.dumps({"note": "x"})
+
+    cases: list[tuple[str, dict[str, Any], Any, str]] = [
+        ("1", fw, lambda d: d.update(target_assessment=[]), "SCHEMA"),
+        ("2", inv, lambda d: det(d).update(attribute_ref=goal), "attribute not in the observable topology"),
+        ("2", fw, lambda d: d["output"]["values"].append(dict(det(d))), "attribute reconstructed twice"),
+        ("3", fw, lambda d: det(d).pop("derived_from"), "SOURCE_OBSERVATION without an observation"),
+        ("3", inv, other_value_obs, "SOURCE_OBSERVATION value differs"),
+        ("4", inv, lambda d: det(d).update(derived_from=det(d)["derived_from"] + [goal]),
+         "neither an observation nor an own step"),
+        ("4", inv, lambda d: d["trace"][0].update(input_refs=[goal]), "is not in the engine input"),
+        ("4", fw, lambda d: d["output"].update(relations=[{"relation_key": "rel:x", "source": goal,
+                                                           "target": det(d)["attribute_ref"],
+                                                           "coupling_status": "POSSIBLE",
+                                                           "epistemic_class": "HYPOTHESIS"}]), "is not public"),
+        ("4", inv, lambda d: d["target_assessment"].append({"goal_id": "goal:unknown", "status": "UNDETERMINED"}),
+         "goal not in the target"),
+        ("4", fw, lambda d: d["output"].update(gaps=[{"gap_id": "gap:x", "kind": "k", "subject_refs": [],
+                                                      "source_refs": [det(d)["attribute_ref"]],
+                                                      "epistemic_class": "HYPOTHESIS", "status": "OPEN"}]),
+         "neither an observation nor an own step"),
+        ("4", inv, lambda d: d.update(proposals=[{"proposal_id": "prop:x", "subject_refs": [goal],
+                                                 "description_from_engine": "x"}]), "is not in the engine input"),
+        ("5", fw, lambda d: det(d).pop("value"), "SCHEMA"),
+        ("5", fw, lambda d: next(v for v in d["output"]["values"] if v["status"] != "DETERMINED").update(value="X"),
+         "SCHEMA"),
+        ("5", fw, lambda d: det(d).update(epistemic_class="OPEN_REFERENCE"), "SCHEMA"),
+        ("5", fw, lambda d: det(d).update(value=det(d)["value"].lower()), "SCHEMA"),
+        ("6", fw, lambda d: d["trace"][0].update(step_id="Step 1"), "SCHEMA"),
+        ("6", fw, lambda d: d["trace"].append(dict(d["trace"][0])), "duplicate step_id"),
+        ("6", fw, lambda d: d["trace"][0].update(step_seq="1"), "SCHEMA"),
+        ("7", fw, lambda d: det(d).update(derived_from=None), "SCHEMA"),
+        ("7", fw, lambda d: det(d).update(reference_status=None), "SCHEMA"),
+        ("7", inv, lambda d: d.pop("target_assessment"), "SCHEMA"),
+        ("7", fw, lambda d: d.pop("trace"), "SCHEMA"),
+        ("7", fw, lambda d: d["output"].update(gaps=[{"gap_id": "gap:x", "kind": "k", "subject_refs": [],
+                                                      "source_refs": [], "epistemic_class": "HYPOTHESIS",
+                                                      "status": "OPEN"}]), "SCHEMA"),
+        ("8", fw, lambda d: d.update(merged={"values": []}), "MERGED"),
+        ("9", fw, lambda d: d["trace"][0].update(operator_ref={"namespace": "R", "code": "R19",
+                                                               "registry_version": "v1.8.1"}), "SCHEMA"),
+        ("9", fw, lambda d: d["trace"][0].update(operator_ref={"namespace": "CANONICAL_V181", "symbol": "x",
+                                                               "registry_version": "v1.8.1"}), "SCHEMA"),
+        ("9", fw, lambda d: d["trace"][0].update(sigma_ref={"sigma_id": "Σ31", "registry_version": "v1.8.1"}),
+         "SCHEMA"),
+        ("value sets", fw, lambda d: d["termination"].update(reason="TRUNCATED"), "is set by the execution"),
+    ]
+    for rule, eip, f, expect in cases:
+        kind, detail = _check(eip, mut(eip, f))
+        assert kind != "OK" and (expect in (kind, detail) or expect in detail), (rule, expect, kind, detail)
+    # (10) the response as a whole
+    assert _check(fw, two_objects(echo_document(fw)))[0] == "MULTIPLE_JSON"
+    assert _check(fw, '{"a": 1, "a": 2}')[0] == "SCHEMA"
+    assert _check(fw, json.dumps(echo_document(fw)).replace('"steps_executed": 1', '"steps_executed": NaN'))[0] \
+        == "SCHEMA"
+    assert _check(fw, "Result: {not json")[0] == "NO_JSON"
+    assert _check(fw, echo_document(fw), direction="INVERSE")[0] in ("SCHEMA", "DIRECTION")
+    # a content deviation is not a form error: a contract-conform UNDETERMINED instead of the observed value passes
+    content = mut(fw, lambda d: det(d).update(status="UNDETERMINED", value=None, epistemic_class=None,
+                                              derived_from=[]))
+    assert _check(fw, content) == ("OK", "")
+
+
+@S1("S1T-LIVE-02")
+def test_third_live_run_missing_derived_from_stays_rejected(api: Api, stub: str) -> None:
+    """P5.4 regression of the third live run (2026-12-02 09:41): SOURCE_OBSERVATION values without derived_from are
+    rejected as before (EVIDENCE_INVALID, one send per direction); rule (3) travels in the instruction text."""
+    def as_seen_live(eip: dict[str, Any], doc: dict[str, Any]) -> dict[str, Any]:
+        for v in doc["output"]["values"]:
+            v.pop("derived_from", None)
+        return doc
+    Stub.mutate = as_seen_live
+    b = openai_binding(api, stub)
+    exp = run_config(api, live_config(api, snapshot(api), b["binding"]["binding_hash"]))["experiment_id"]
+    posts = [x for x in Stub.seen if x["path"] == "/v1/chat/completions"]
+    assert len(posts) == 2
+    for x in posts:
+        system = next(m["content"] for m in x["body"]["messages"] if m["role"] == "system")
+        assert "(3) A DETERMINED value with epistemic_class SOURCE_OBSERVATION lists in derived_from the " \
+               "observation_id" in system.replace("\n", " ")
+    slots = {s["slot"]["stage"]: s for s in api.get(f"/s1/experiments/{exp}/status").json()["slots"]}
+    for stage in ("FORWARD", "INVERSE"):
+        assert slots[stage]["status"] == "FAILED" and slots[stage]["error"]["code"] == "EVIDENCE_INVALID"
+        assert "SOURCE_OBSERVATION without an observation of this attribute" in slots[stage]["error"]["message"]

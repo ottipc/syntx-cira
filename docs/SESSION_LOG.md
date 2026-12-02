@@ -69,3 +69,6 @@
   Objektformen und Wertemengen, aus dem Schema generiert.
 - Zweiter OpenAI-Lauf (09:11): FORWARD `target_assessment: []` ⇒ T08, INVERSE Ziel-IDs in `values` ⇒ Evidenz.
   Nachtrag P5.3: zwei Formregeln im Ausgabevertrag, Validierung und Profil unverändert, Regressionstest.
+- Dritter OpenAI-Lauf (09:41): Formregeln 1–2 erfüllt, FORWARD-Werte gleich den beobachteten, `derived_from` fehlt
+  ⇒ Evidenz. Nachtrag P5.4: Abgleich aller Prüfungen mit dem gesendeten Vertrag, Formregeln (1)–(10) gesammelt,
+  Validatoren/Transducer/Profil unverändert, Audit-Test mit 33 Verstoßfällen.
